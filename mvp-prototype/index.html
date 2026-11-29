@@ -6,34 +6,34 @@
 <style>
 /* Layout: a phone-sized app on the right, a presenter side panel (funnel, scope) on the left. Stacks on mobile. */
 :root{
-  --bg:#E9EFEC; --phone:#F6F9F8; --surface:#FFFFFF; --surface2:#EDF3F1; --ink:#12201C; --muted:#586966; --line:#D3DDDA;
+  --bg:#E9EFEC; --phone:#F6F9F8; --surface:#FFFFFF; --surface2:#EDF3F1; --ink:#12201C; --muted:#586966; --line:#D3DDDA; --field-line:#76857F;
   --accent:#0C6A58; --accent-ink:#FFFFFF; --accent-soft:#D9EFE8;
   --warn:#8A5200; --warn-soft:#FAEBCF; --bad:#B0342A; --bad-soft:#F7DEDA; --good:#17703A; --good-soft:#D9EFE0;
   --shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(18,32,28,.10);
   --font:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0C1311; --phone:#111B18; --surface:#18241F; --surface2:#1F2E29; --ink:#E6F0EC; --muted:#9DB0AA; --line:#2B3C36;
+  --bg:#0C1311; --phone:#111B18; --surface:#18241F; --surface2:#1F2E29; --ink:#E6F0EC; --muted:#9DB0AA; --line:#2B3C36; --field-line:#7A8E87;
   --accent:#3FC0A4; --accent-ink:#06201A; --accent-soft:#173A32;
   --warn:#F0B35A; --warn-soft:#3A2B10; --bad:#F08A80; --bad-soft:#3C1A17; --good:#6FD598; --good-soft:#143323;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.4); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0C1311; --phone:#111B18; --surface:#18241F; --surface2:#1F2E29; --ink:#E6F0EC; --muted:#9DB0AA; --line:#2B3C36;
+  --bg:#0C1311; --phone:#111B18; --surface:#18241F; --surface2:#1F2E29; --ink:#E6F0EC; --muted:#9DB0AA; --line:#2B3C36; --field-line:#7A8E87;
   --accent:#3FC0A4; --accent-ink:#06201A; --accent-soft:#173A32;
   --warn:#F0B35A; --warn-soft:#3A2B10; --bad:#F08A80; --bad-soft:#3C1A17; --good:#6FD598; --good-soft:#143323;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.4); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:0.9375rem;line-height:1.5;
   padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3,p{margin:0}
-h1{font-size:20px;font-weight:800;text-wrap:balance}
-h2{font-size:17px;font-weight:700;text-wrap:balance}
-h3{font-size:14px;font-weight:700}
+h1{font-size:1.25rem;font-weight:800;text-wrap:balance}
+h2{font-size:1.0625rem;font-weight:700;text-wrap:balance}
+h3{font-size:0.875rem;font-weight:700}
 .wrap{max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-.top .sub{color:var(--muted);font-size:13px}
+.top .sub{color:var(--muted);font-size:0.8125rem}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
@@ -43,90 +43,128 @@ h3{font-size:14px;font-weight:700}
 .phone{position:relative;height:790px;display:flex;flex-direction:column;background:var(--phone);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;max-width:100%}
 @media (max-width:560px){.phone{height:calc(100dvh - 120px);min-height:560px;border-radius:18px}}
 .ph-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-.ph-head h2{font-size:16px}
-.demo-banner{background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:600;padding:5px 16px;text-align:center}
+.ph-head h2{font-size:1rem}
+.demo-banner{background:var(--warn-soft);color:var(--warn);font-size:0.75rem;font-weight:600;padding:5px 16px;text-align:center}
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;display:flex;flex-direction:column;gap:14px}
 .tabs{display:flex;background:var(--surface);border-top:1px solid var(--line)}
-.tabs button{flex:1;border:0;background:none;padding:11px 4px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);position:relative}
+.tabs button{flex:1;border:0;background:none;padding:11px 4px 12px;cursor:pointer;font-size:0.8125rem;font-weight:600;color:var(--muted);position:relative}
 .tabs button[aria-current="page"]{color:var(--accent)}
 .tabs button[aria-current="page"]::after{content:"";position:absolute;inset-inline:22%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
-.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;line-height:18px;margin-inline-start:4px}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:0.6875rem;line-height:18px;margin-inline-start:4px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card.flat{background:var(--surface2);border-color:transparent}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;min-width:0}
 .row.wrap2{flex-wrap:wrap}
 .stack{display:flex;flex-direction:column;gap:10px}
-.muted{color:var(--muted)} .small{font-size:12.5px} .tiny{font-size:11.5px}
+.muted{color:var(--muted)} .small{font-size:0.7812rem} .tiny{font-size:0.7188rem}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;text-align:center;min-height:42px}
 .btn:hover{border-color:var(--accent)}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.bad{color:var(--bad);border-color:var(--bad)}
-.btn.demo{border-style:dashed;color:var(--muted);font-weight:500;font-size:13px;min-height:36px;padding:7px 10px}
+.btn.demo{border-style:dashed;color:var(--muted);font-weight:500;font-size:0.8125rem;min-height:36px;padding:7px 10px}
 .btn.link{border:0;background:none;color:var(--accent);padding:4px 0;min-height:0;text-align:start}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tabs button:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+main:focus-visible,h2[tabindex]:focus-visible{outline-offset:-2px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}.btns>.btn{flex:1 1 120px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;min-width:0}
-label.f .hint{font-weight:400;color:var(--muted);font-size:12px}
-input[type=text],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:9px 11px;min-height:40px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:0.8125rem;font-weight:600;min-width:0}
+label.f .hint{font-weight:400;color:var(--muted);font-size:0.75rem}
+input[type=text],select,textarea{width:100%;border:1px solid var(--field-line);background:var(--surface2);border-radius:9px;padding:9px 11px;min-height:40px}
 textarea{resize:vertical;min-height:64px}
 input.err{border-color:var(--bad)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .req{color:var(--bad)}
-.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:0.75rem;font-weight:600;background:var(--surface2);color:var(--muted);white-space:nowrap}
 .chip.ok{background:var(--good-soft);color:var(--good)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.acc{background:var(--accent-soft);color:var(--accent)}
 button.chip{border:1px solid var(--line);cursor:pointer;padding:5px 12px}
 button.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.notice{border-radius:10px;padding:10px 12px;font-size:13px;background:var(--surface2)}
+.notice{border-radius:10px;padding:10px 12px;font-size:0.8125rem;background:var(--surface2)}
 .notice.warn{background:var(--warn-soft);color:var(--warn)} .notice.bad{background:var(--bad-soft);color:var(--bad)} .notice.ok{background:var(--good-soft);color:var(--good)} .notice.acc{background:var(--accent-soft);color:var(--accent)}
 .meter{display:flex;gap:3px;direction:ltr}
 .meter i{flex:1;height:8px;border-radius:2px;background:var(--line)}
 .meter i.on{background:var(--accent)}
-.score{display:flex;align-items:baseline;gap:6px}.score b{font-size:26px;line-height:1}
+.score{display:flex;align-items:baseline;gap:6px}.score b{font-size:1.625rem;line-height:1}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat{background:var(--surface2);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
-.stat b{font-size:14px;color:var(--ink);font-weight:700}
+.stat{background:var(--surface2);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:0.75rem;color:var(--muted)}
+.stat b{font-size:0.875rem;color:var(--ink);font-weight:700}
 .nodata{font-style:normal;font-weight:500;color:var(--muted)}
 .ask{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ask div{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 10px;font-size:12px}
-.ask b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.ask div{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 10px;font-size:0.75rem}
+.ask b{display:block;font-size:1.1875rem;font-variant-numeric:tabular-nums}
 .deck{position:relative;min-height:470px;touch-action:pan-y}
 .swc{position:absolute;inset:0 0 auto 0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);cursor:grab;user-select:none;transition:transform .18s ease;will-change:transform}
 .swc.drag{transition:none;cursor:grabbing}
 .swc .tag{position:absolute;top:14px;padding:3px 12px;border:2px solid;border-radius:8px;font-weight:800;opacity:0;pointer-events:none}
 .swc .tag.l{left:14px;color:var(--good);transform:rotate(-8deg)} .swc .tag.p{right:14px;color:var(--bad);transform:rotate(8deg)}
 .deckbtns{display:flex;gap:18px;justify-content:center;direction:ltr;margin-top:6px}
-.round{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-size:22px;cursor:pointer;font-weight:700}
+.round{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-size:1.375rem;cursor:pointer;font-weight:700}
 .round.yes{color:var(--good);border-color:var(--good)} .round.no{color:var(--bad);border-color:var(--bad)}
-.avatar{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
-table{width:100%;border-collapse:collapse;font-size:13px}
+.avatar{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:1.1875rem;flex:none}
+table{width:100%;border-collapse:collapse;font-size:0.8125rem}
 th,td{padding:7px 6px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:12px}
+th{color:var(--muted);font-weight:600;font-size:0.75rem}
+th[scope=row]{color:inherit;font-weight:400;font-size:inherit}
 .scroll-x{overflow-x:auto}
 .steps{display:flex;gap:4px}
-.steps div{flex:1;text-align:center;font-size:11px;color:var(--muted);border-top:3px solid var(--line);padding-top:4px}
+.steps div{flex:1;text-align:center;font-size:0.6875rem;color:var(--muted);border-top:3px solid var(--line);padding-top:4px}
 .steps div.done{border-color:var(--accent);color:var(--accent);font-weight:700}
-.bubble{border-radius:12px;padding:8px 11px;font-size:13px;max-width:92%;background:var(--surface2)}
+.bubble{border-radius:12px;padding:8px 11px;font-size:0.8125rem;max-width:92%;background:var(--surface2)}
 .bubble.biz{background:var(--accent-soft);align-self:flex-start}.bubble.inv{align-self:flex-end}
-.bubble small{display:block;color:var(--muted);font-size:11px}
+.bubble small{display:block;color:var(--muted);font-size:0.6875rem}
 .funnel{display:flex;flex-direction:column;gap:8px}
-.fbar{display:grid;grid-template-columns:90px 1fr 36px;gap:8px;align-items:center;font-size:13px}
+.fbar{display:grid;grid-template-columns:90px 1fr 36px;gap:8px;align-items:center;font-size:0.8125rem}
 .fbar span.t{height:14px;border-radius:4px;background:var(--surface2);position:relative;overflow:hidden}
 .fbar span.t i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px;direction:ltr}
 html[dir=rtl] .fbar span.t i{inset:0 0 0 auto}
 .fbar b{font-variant-numeric:tabular-nums;text-align:end}
-.toast{position:absolute;inset-inline:16px;bottom:70px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;text-align:center;z-index:5}
+.toast{position:absolute;inset-inline:16px;bottom:70px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:0.8125rem;font-weight:600;text-align:center;z-index:5}
 .side{display:flex;flex-direction:column;gap:14px;min-width:0}
 details summary{cursor:pointer;font-weight:700}
 ul.clean{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:3px}
 .sig{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface2)}
-.big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.big{font-size:1.375rem;font-weight:800;font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.swc{transition:none}}
+
+/* ---------- accessibility (IS 5568 / WCAG AA) ---------- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;top:8px;inset-inline-start:8px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+.foot{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center;padding-bottom:64px}
+.a11y-fab{position:fixed;left:16px;bottom:16px;z-index:50;width:52px;height:52px;border-radius:50%;border:2px solid var(--accent-ink);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.a11y-fab svg{width:30px;height:30px}
+dialog.a11y-dlg{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:18px;box-shadow:var(--shadow)}
+dialog.a11y-dlg::backdrop{background:rgba(0,0,0,.45)}
+dialog.a11y-dlg h2{margin-bottom:4px}
+dialog.a11y-dlg h3{margin-top:14px}
+dialog.a11y-dlg p,dialog.a11y-dlg li{font-size:0.875rem}
+.a11y-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.a11y-x{border:1px solid var(--line);background:var(--surface2);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:1.125rem;flex:none}
+.a11y-size{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface2);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.a11y-size .btn{min-width:48px;font-size:1.0625rem}
+.a11y-size .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.a11y-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a11y-grid .btn{font-size:0.8125rem;min-height:48px}
+.a11y-grid .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (max-width:380px){.a11y-grid{grid-template-columns:1fr}}
+/* user options (menu), applied as classes on <html> */
+:root.a11y-contrast{--bg:#000;--phone:#000;--surface:#000;--surface2:#141414;--ink:#FFF;--muted:#FFF;--line:#FFF;--field-line:#FFF;
+  --accent:#FFE14D;--accent-ink:#000;--accent-soft:#1E1E1E;--warn:#FFE14D;--warn-soft:#1E1E1E;--bad:#FF9C94;--bad-soft:#1E1E1E;--good:#8CF5A9;--good-soft:#1E1E1E;--shadow:none;color-scheme:dark}
+:root.a11y-contrast .btn,:root.a11y-contrast .card,:root.a11y-contrast .chip,:root.a11y-contrast .notice{border:1px solid #FFF}
+:root.a11y-gray .wrap,:root.a11y-gray dialog,:root.a11y-gray .a11y-fab{filter:grayscale(1)}
+:root.a11y-links :is(a,button,summary,label.btn){text-decoration:underline!important;text-underline-offset:3px;outline:2px dashed var(--accent);outline-offset:1px}
+:root.a11y-font{--font:Arial,'Helvetica Neue',Helvetica,sans-serif}
+:root.a11y-font body{letter-spacing:.01em}
+:root.a11y-spacing body{line-height:1.9;letter-spacing:.05em;word-spacing:.15em}
+:root.a11y-spacing p,:root.a11y-spacing li{margin-bottom:.4em}
+:root.a11y-still *,:root.a11y-still *::before,:root.a11y-still *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+:root.a11y-focus :focus-visible,:root.a11y-focus .btn:focus-within{outline:4px solid #FFC400!important;outline-offset:2px!important;box-shadow:0 0 0 7px #000!important}
 </style>
 
+<a class="skip" href="#main">דלג לתוכן הראשי</a>
+<div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div class="wrap">
-  <div class="top">
+  <header class="top">
     <div>
       <h1>אב־טיפוס: חיבור בין בעלי עסקים קטנים למשקיעים</h1>
       <p class="sub">הדגמה לחיצה על כל זרימת ה־MVP. נתוני דוגמה, בלי שרת ובלי כסף אמיתי.</p>
@@ -138,15 +176,75 @@ ul.clean{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:co
       </div>
       <button class="btn demo" id="resetBtn" data-act="reset">איפוס הדמו</button>
     </div>
-  </div>
+  </header>
   <div class="grid">
-    <div class="phone" id="phone"></div>
-    <aside class="side" id="side"></aside>
+    <div class="phone" id="phone" role="region" aria-label="מסך האפליקציה"></div>
+    <aside class="side" id="side" aria-label="מידע למציג: מסלול העסקה והמודל"></aside>
   </div>
+  <footer class="foot small">
+    <button type="button" class="btn link" data-a11y="openSt">הצהרת נגישות</button>
+    <span aria-hidden="true" class="muted">·</span>
+    <button type="button" class="btn link" data-a11y="openMenu">תפריט נגישות (Alt+A)</button>
+  </footer>
 </div>
+
+<button type="button" class="a11y-fab" id="a11yFab" data-a11y="openMenu" aria-label="תפריט נגישות" aria-haspopup="dialog" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="12" cy="4" r="2"/><path d="M20.5 7.5c-2.6.7-5.5 1-8.5 1s-5.9-.3-8.5-1l-.5 2c2 .5 4.2.9 6.5 1.1V22h2v-6h1v6h2V10.6c2.3-.2 4.5-.6 6.5-1.1l-.5-2z"/></svg>
+</button>
+
+<dialog class="a11y-dlg" id="a11yMenu" aria-labelledby="a11yMenuT">
+  <div class="a11y-head"><h2 id="a11yMenuT" tabindex="-1">תפריט נגישות</h2><button type="button" class="a11y-x" data-a11y="close" aria-label="סגירת תפריט הנגישות">✕</button></div>
+  <div class="a11y-size" role="group" aria-labelledby="a11ySizeL">
+    <span id="a11ySizeL">גודל טקסט: <b id="a11ySize" class="num">100%</b></span>
+    <span class="btns" style="flex-wrap:nowrap"><button type="button" class="btn" id="a11yDec" data-a11y="size" data-d="-10" aria-label="הקטנת טקסט">א−</button><button type="button" class="btn" id="a11yInc" data-a11y="size" data-d="10" aria-label="הגדלת טקסט">א+</button></span>
+  </div>
+  <div class="a11y-grid" id="a11yToggles"></div>
+  <div class="btns" style="margin-top:12px"><button type="button" class="btn" data-a11y="reset">איפוס הגדרות נגישות</button><button type="button" class="btn" data-a11y="openSt">הצהרת נגישות</button></div>
+  <p class="tiny muted" style="margin-top:10px">ההגדרות נשמרות בדפדפן הזה בלבד. אפשר לפתוח את התפריט בכל מקום בקיצור Alt+A.</p>
+</dialog>
+
+<dialog class="a11y-dlg" id="a11ySt" aria-labelledby="a11yStT">
+  <div class="a11y-head"><h2 id="a11yStT" tabindex="-1">הצהרת נגישות</h2><button type="button" class="a11y-x" data-a11y="close" aria-label="סגירת הצהרת הנגישות">✕</button></div>
+  <p>אנחנו רוצים שכל אחד ואחת יוכלו להשתמש בפלטפורמה, כולל אנשים עם מוגבלות. האתר הונגש לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע״ג־2013, ולפי התקן הישראלי ת״י 5568, ברמה AA. התקן מבוסס על הנחיות WCAG 2.0, ובמידת האפשר יישמנו גם את WCAG 2.1.</p>
+  <h3>מה עשינו באתר</h3>
+  <ul class="clean">
+    <li>שפת העמוד וכיוון הקריאה מוגדרים (עברית, מימין לשמאל), עם מבנה כותרות ואזורים (כותרת, תוכן ראשי, ניווט, צד).</li>
+    <li>קישור ״דלג לתוכן הראשי״, ותפעול מלא במקלדת, כולל החלקת כרטיסים בכפתורים ובחירת קבצים.</li>
+    <li>פוקוס גלוי, והפוקוס עובר לכותרת המסך בכל מעבר מסך.</li>
+    <li>לכל שדה יש תווית. שדות חובה ושגיאות מוכרזים לקוראי מסך.</li>
+    <li>הודעות מערכת מוקראות לקוראי מסך.</li>
+    <li>ניגודיות של 4.5:1 לפחות לטקסט ו־3:1 לגבולות שדות, במצב בהיר ובמצב כהה.</li>
+    <li>כיבוד הגדרת ״הפחתת תנועה״ של מערכת ההפעלה.</li>
+    <li>תפריט נגישות: גודל טקסט, ניגודיות גבוהה, גווני אפור, הדגשת קישורים, גופן קריא, ריווח, עצירת אנימציות ופוקוס מודגש.</li>
+  </ul>
+  <h3>נגישות לפי סוג תוכן</h3>
+  <ul class="clean">
+    <li><b>טקסט:</b> אפשר להגדיל את כל הטקסט עד 200% בדפדפן ועד 150% מתפריט הנגישות, בלי לאבד תוכן.</li>
+    <li><b>תמונות וסמלים:</b> באתר אין תמונות תוכן. לסמלים יש תווית טקסט, ורכיבים קישוטיים מוסתרים מקוראי מסך. מד שלמות הפרופיל מוקרא כטקסט, למשל ״8 מתוך 10״.</li>
+    <li><b>מסמכים (PDF):</b> מסמכי PDF שהפלטפורמה מפיקה, כמו החוזה החתום, יופקו כקבצים נגישים: טקסט אמיתי ולא סריקה, תגיות מבנה, סדר קריאה ושפה מוגדרת. טפסים למילוי לצורך קבלת השירות ומסמכי הסבר למילוי שלהם יהיו נגישים גם אם נוצרו לפני 25.10.2017. קבצים שמשתמשים מעלים בעצמם (רישום עסק, חשבוניות, דוחות) אינם בשליטתנו.</li>
+    <li><b>מסמכים עם מידע אישי:</b> החוזה, לוח ההחזרים והדוחות השנתיים מוצגים באתר כטקסט וכטבלאות נגישות. לפי בקשה נמסור עותק בפורמט נגיש נוסף.</li>
+    <li><b>וידאו:</b> באתר אין כרגע סרטונים. אם החובה תחול עלינו (רשות ציבורית או גוף שמחזורו הממוצע עולה על 5 מיליון ₪), סרטונים שהוכנו אחרי 25.10.2017 יונגשו עם כתוביות.</li>
+    <li><b>אפליקציה:</b> אין אפליקציה נפרדת. השירות כולו ניתן באתר הזה, שמותאם לטלפון חכם ולמחשב לוח.</li>
+    <li><b>רשתות חברתיות:</b> אם נפרסם מידע או שירות ברשתות חברתיות, הוא יונגש ככל שהפלטפורמה מאפשרת, למשל בטקסט חלופי לתמונות, כתוביות, צבעים בולטים וגופן גדול.</li>
+    <li><b>תוכן של צד שלישי:</b> תוכן שלא הופק עבורנו ושולב באתר (למשל סרטון יוטיוב חיצוני) אינו חייב בהנגשה. כרגע הרכיב החיצוני היחיד הוא הגופן Heebo מ־Google Fonts. אם הוא לא נטען, מוצג גופן מערכת.</li>
+  </ul>
+  <h3>מגבלות ידועות</h3>
+  <p>זהו אב־טיפוס להדגמה עם נתוני דוגמה. האתר נבדק במקלדת ובכלי הדפדפן, אך עדיין לא נבדק עם קורא מסך (NVDA או VoiceOver). ייתכן שחלקים עדיין אינם נגישים במלואם, ונשמח לקבל דיווח.</p>
+  <h3>פנייה לרכזת הנגישות</h3>
+  <p>נתקלתם בבעיית נגישות או צריכים מסמך בפורמט נגיש? פנו אלינו, ונענה תוך 14 ימים לכל היותר.</p>
+  <ul class="clean">
+    <li>שם: ורוניקה סובינה</li>
+    <li>טלפון: <a href="tel:0537434766" dir="ltr">053-743-4766</a></li>
+    <li>דוא״ל: <a href="mailto:veronika.sp.16@gmail.com" dir="ltr">veronika.sp.16@gmail.com</a></li>
+  </ul>
+  <p class="tiny muted" style="margin-top:12px">ההצהרה עודכנה לאחרונה ב־29.11.2026.</p>
+  <div class="btns" style="margin-top:12px"><button type="button" class="btn pri" data-a11y="close">סגירה</button></div>
+</dialog>
 
 <script>
 'use strict';
+/* The Artifact wraps this file in its own <html>, so set language and direction here (IS 5568 / WCAG 3.1.1). */
+document.documentElement.lang='he';document.documentElement.dir='rtl';
 const KEY='mvp-demo-v1';
 const SECTORS=['מכולת','מאפייה','בית קפה','מספרה','מסעדה','חנות','סטודיו','שירותים'];
 const FEE=0.008, MAXTERM=10, AUDIT_GAP=5, DROP=0.7;
@@ -193,10 +291,16 @@ const RL={biz:'בעל העסק',inv:'המשקיע'};
 const other=r=>r==='biz'?'inv':'biz';
 const chip=(t,k='')=>`<span class="chip ${k}">${t}</span>`;
 const stat=(l,v,u='')=>`<div class="stat"><span>${l}</span><b>${v==null?'<i class="nodata">אין נתונים</i>':esc(v)+u}</b></div>`;
-const meter=n=>`<div class="meter" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
-const field=(label,id,bind,val,o={})=>`<label class="f">${label}${o.req?' <span class="req">*</span>':''}${o.hint?`<span class="hint">${o.hint}</span>`:''}${
-  o.area?`<textarea id="${id}" data-b="${bind}" ${o.dis?'disabled':''}>${esc(val)}</textarea>`
-  :`<input type="text" id="${id}" data-b="${bind}" value="${esc(val)}" ${o.num?'inputmode="decimal"':''} ${o.dis?'disabled':''} ${o.err?'class="err"':''}>`}</label>`;
+const meter=n=>`<div class="meter" role="img" aria-label="מדד שלמות פרופיל: ${n} מתוך 10">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+/* o.err marks the field invalid and links it to an error message with id `${id}-e`, which the caller renders. */
+const field=(label,id,bind,val,o={})=>{
+  const desc=[o.hint?id+'-h':'',o.err?id+'-e':''].filter(Boolean).join(' ');
+  const a=`id="${id}" data-b="${bind}"${o.req?' aria-required="true"':''}${o.err?' aria-invalid="true"':''}${desc?` aria-describedby="${desc}"`:''}${o.dis?' disabled':''}`;
+  return`<label class="f">${label}${o.req?' <span class="req" aria-hidden="true">*</span><span class="sr-only">(שדה חובה)</span>':''}${o.hint?`<span class="hint" id="${id}-h">${o.hint}</span>`:''}${
+  o.area?`<textarea ${a}>${esc(val)}</textarea>`
+  :`<input type="text" ${a} value="${esc(val)}"${o.num?' inputmode="decimal"':''}${o.err?' class="err"':''}>`}</label>`;
+};
+const REQ_NOTE='<p class="tiny muted">שדות שמסומנים ב־<span class="req" aria-hidden="true">*</span><span class="sr-only">כוכבית</span> הם שדות חובה.</p>';
 
 function bizScore(){
   const p=S.biz.p,keys=['name','sector','turnover','amount','purpose','pct','desc','strengths'];
@@ -226,8 +330,13 @@ let keepScroll=true;
 function go(patch){Object.assign(S,patch);keepScroll=false;render()}
 function toast(msg){
   const ph=$('#phone');if(!ph)return;
-  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;ph.appendChild(t);
+  const t=document.createElement('div');t.className='toast';t.setAttribute('aria-hidden','true');t.textContent=msg;ph.appendChild(t);
   setTimeout(()=>t.remove(),2600);
+  announce(msg);
+}
+/* A persistent live region outside #phone, which render() rebuilds, so screen readers reliably read the message. */
+function announce(msg){
+  const l=$('#sr-live');if(!l)return;l.textContent='';setTimeout(()=>{l.textContent=msg},60);
 }
 function openDeal(id){
   const d=deal(id);
@@ -315,6 +424,7 @@ document.addEventListener('change',e=>{
 });
 
 /* ---------- swipe ---------- */
+function reduceMotion(){return document.documentElement.classList.contains('a11y-still')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function feedList(){
   const v=S.inv,min=num(v.min),max=num(v.max),pmin=num(v.pmin),pmax=num(v.pmax);
   const all=allBiz().filter(b=>!S.swipes[b.id]);
@@ -323,13 +433,13 @@ function feedList(){
 }
 function swipeTop(dir,card){
   const list=feedList().ok;if(!list.length)return;
-  const b=list[0],el=card||document.querySelector('.swc');
-  if(el){el.style.transition='transform .22s ease';el.style.transform=`translateX(${dir==='like'?'':'-'}480px) rotate(${dir==='like'?14:-14}deg)`}
+  const b=list[0],el=card||document.querySelector('.swc'),still=reduceMotion();
+  if(el&&!still){el.style.transition='transform .22s ease';el.style.transform=`translateX(${dir==='like'?'':'-'}480px) rotate(${dir==='like'?14:-14}deg)`}
   setTimeout(()=>{
     S.swipes[b.id]=dir;
     if(dir==='like'){const d=newDeal(b.id,'meInv',b.amount,b.pct);toast(b.mine?'הבעת עניין בעסק שלך. עברו לתצוגת בעל העסק':`הבעת עניין ב־${b.name}`);void d}
     keepScroll=false;render();
-  },200);
+  },still?0:200);
 }
 function wireSwipe(){
   const el=document.querySelector('.swc');if(!el)return;
@@ -357,7 +467,7 @@ function onboardView(){
       <button class="btn pri" data-act="onbNext">המשך לפרופיל העסק</button>`};
   }
   return{title:`הרשמה וזיהוי${isBiz?' (שלב 1 מתוך 2)':''}`,body:`
-    <div class="notice warn">שדות זיהוי (KYC) הם דמו בלבד. אל תזינו פרטים אמיתיים.</div>
+    <div class="notice warn">שדות זיהוי (KYC) הם דמו בלבד. אל תזינו פרטים אמיתיים.</div>${REQ_NOTE}
     ${field('שם מלא','kyc-name',(isBiz?'biz':'inv')+'.fname',o.fname,{req:1})}
     ${field('מספר זהות (דמו)','kyc-id',(isBiz?'biz':'inv')+'.idn',o.idn,{hint:'אין בדיקת תקינות בדמו',num:1})}
     <div class="btns"><button class="btn demo" data-act="onbDemo">מלא נתוני דמו</button><button class="btn pri" data-act="onbNext">המשך</button></div>
@@ -366,8 +476,8 @@ function onboardView(){
 function docRow(label,k){
   const v=S.biz[k];
   return`<div class="card"><div class="row"><b>${label}</b>${v?chip('הועלה','ok'):chip('חסר','warn')}</div>
-   <div class="small muted num">${v?esc(v):'לא נבחר קובץ'}</div>
-   <div class="btns"><label class="btn" style="cursor:pointer">בחירת קובץ<input type="file" data-file="${k}" style="display:none"></label><button class="btn demo" data-act="docDemo" data-arg="${k}">קובץ לדוגמה</button></div></div>`;
+   <div class="small muted num" aria-live="polite">${v?esc(v):'לא נבחר קובץ'}</div>
+   <div class="btns"><label class="btn" style="cursor:pointer">בחירת קובץ<input type="file" class="sr-only" data-file="${k}" id="file-${k}" aria-label="בחירת קובץ: ${label}"></label><button class="btn demo" data-act="docDemo" data-arg="${k}">קובץ לדוגמה</button></div></div>`;
 }
 
 function bizProfileView(){
@@ -380,7 +490,7 @@ function bizProfileView(){
   return{title:'פרופיל העסק',body:`${banner}
    <div class="card"><div class="row"><h3>מדד שלמות פרופיל</h3><div class="score"><b class="num">${sc.score}</b><span class="muted">/10</span></div></div>${meter(sc.score)}
     <div class="small muted">מילוי ${sc.fill}% · ${b.verified?'מאומת':'לא מאומת'}. המדד מראה כמה הפרופיל מלא ומאומת. הוא לא מעיד על כדאיות ההשקעה ואינו ייעוץ השקעות או דירוג אשראי.</div></div>
-   <div class="card">
+   <div class="card">${REQ_NOTE}
     ${field('שם העסק','p-name','biz.p.name',p.name,{req:1})}
     <label class="f">תחום<select id="p-sector" data-b="biz.p.sector">${SECTORS.map(s=>`<option ${s===p.sector?'selected':''}>${s}</option>`).join('')}</select></label>
     ${field('מחזור שנתי משוער (₪)','p-turn','biz.p.turnover',p.turnover,{num:1})}
@@ -432,8 +542,8 @@ function feedView(){
   if(!ok.length)return{title:'גילוי עסקים',body:`${head}<div class="notice">אין עוד עסקים שמתאימים לטווחים שלכם. אפשר להרחיב את הטווח בפרופיל.</div>`};
   const b=ok[0];
   return{title:'גילוי עסקים',body:`${head}
-  <div class="deck"><div class="swc" role="group" aria-label="כרטיס עסק">
-    <span class="tag l">מעוניין</span><span class="tag p">דלג</span>
+  <div class="deck"><div class="swc" role="group" aria-label="כרטיס עסק: ${esc(b.name)}">
+    <span class="tag l" aria-hidden="true">מעוניין</span><span class="tag p" aria-hidden="true">דלג</span>
     <div class="row"><div style="display:flex;gap:10px;align-items:center;min-width:0"><div class="avatar" aria-hidden="true">${esc(b.name[0])}</div><div style="min-width:0"><h2>${esc(b.name)}</h2><div class="small muted">${esc(b.sector)} · ${esc(b.hood)}</div></div></div>
       <div style="text-align:center"><div class="score"><b class="num">${b.score}</b><span class="muted">/10</span></div><div class="tiny muted">שלמות פרופיל</div></div></div>
     ${meter(b.score)}
@@ -445,8 +555,8 @@ function feedView(){
     <div class="stats">${stat('עסקאות מוצלחות',b.stats.deals)}${stat('משקיעים מרוצים',b.stats.happy)}${stat('זמן באפליקציה',b.stats.months,' חודשים')}${stat('טווחי השקעה',b.stats.range)}</div>
     <div class="tiny muted">המדד אינו ייעוץ השקעות ואינו דירוג אשראי. השקעה בעסק עלולה לאבד את כולה.</div>
   </div></div>
-  <div class="deckbtns"><button class="round no" aria-label="דלג" data-act="swipe" data-arg="pass">✕</button><button class="round yes" aria-label="מעוניין" data-act="swipe" data-arg="like">✓</button></div>
-  <p class="tiny muted" style="text-align:center">אפשר גם לגרור את הכרטיס ימינה (מעוניין) או שמאלה (דלג)</p>`};
+  <div class="deckbtns"><button class="round no" aria-label="דלג על ${esc(b.name)}" data-act="swipe" data-arg="pass">✕</button><button class="round yes" aria-label="מעוניין ב־${esc(b.name)}" data-act="swipe" data-arg="like">✓</button></div>
+  <p class="tiny muted" style="text-align:center">לחצו ✓ (מעוניין) או ✕ (דלג), או גררו את הכרטיס ימינה או שמאלה</p>`};
 }
 
 /* ----- deal screen ----- */
@@ -482,7 +592,7 @@ function negBody(d,role){
    <div class="card"><h3>הצעה נגדית</h3>
     <div class="two">${field('סכום (₪)','n-amt','nf.amount',n.amount,{num:1})}${field('אחוז מהרווח','n-pct','nf.pct',n.pct,{num:1})}</div>
     ${field('תקופה (שנים)','n-term','nf.term',n.term,{num:1,err:termErr,hint:`עד ${MAXTERM} שנים`})}
-    ${termErr?`<div class="notice bad">התקופה חייבת להיות בין שנה ל־${MAXTERM} שנים.</div>`:''}
+    ${termErr?`<div class="notice bad" id="n-term-e">התקופה חייבת להיות בין שנה ל־${MAXTERM} שנים.</div>`:''}
     <button class="btn pri" data-act="propose" ${termErr?'disabled':''}>שלח הצעה</button></div>
    <button class="btn bad" data-act="noagree">אין הסכמה, חזרה להתאמה</button>`;
 }
@@ -493,21 +603,22 @@ function contractBody(d,role){
   if(c.closure==='agreed'&&!c.closureText.trim())miss.push('הסדר פיצוי בסגירת העסק');
   const needRisk=role==='inv'&&!c.riskAck;
   const canSign=!miss.length&&!needRisk&&!c['sig'+role];
-  const termStr=String(t.term);
-  return`<div class="card"><h3>חוזה אחיד: שדות חובה</h3><div class="scroll-x"><table>
-   <tr><th>שדה</th><th>ערך</th></tr>
-   <tr><td>סכום ההשקעה</td><td class="num"><b>${fmt(t.amount)}</b></td></tr>
-   <tr><td>אחוז מהרווח השנתי</td><td class="num"><b>${t.pct}%</b></td></tr>
-   <tr><td>תקופה (עד ${MAXTERM} שנים)</td><td><input type="text" id="c-term" inputmode="numeric" data-b="d:${d.id}.terms.term" value="${esc(termStr)}" ${locked?'disabled':''} class="${miss.includes('תקופה (עד 10 שנים)')?'err':''}" style="width:90px"></td></tr>
-   <tr><td>ייעוד הכסף</td><td><input type="text" id="c-purpose" data-b="d:${d.id}.c.purpose" value="${esc(c.purpose)}" ${locked?'disabled':''} class="${c.purpose.trim()?'':'err'}"></td></tr>
-   <tr><td>תדירות דיווח</td><td><select id="c-freq" data-b="d:${d.id}.c.freq" ${locked?'disabled':''}>${['שנתי','חצי שנתי','רבעוני'].map(f=>`<option ${f===c.freq?'selected':''}>${f}</option>`).join('')}</select><div class="tiny muted">ברירת מחדל שנתי. דוחות ביניים נועדו למידע, הרווח החוזי נקבע לפי הדוח השנתי.</div></td></tr>
-   <tr><td>מדידת הרווח</td><td class="small">רווח חוזי: רווח לפני מס לפי הדוח שהוגש לרשות המסים ואושר על ידי רו״ח או יועץ מס, בתוספת שכר בעלים מעל המוסכם, הוצאות פרטיות, תשלומים לצדדים קשורים מעל מחיר שוק והחזרי הלוואות בעלים. (חלק קבוע בתבנית)</td></tr>
-   <tr><td>זכות ביקורת</td><td class="small">המשקיע רשאי לדרוש בדיקת רו״ח מטעמו. פער מעל ${AUDIT_GAP}% מחייב את העסק בעלות הבדיקה. (חלק קבוע בתבנית)</td></tr>
-   <tr><td>סגירה או הפסד של העסק</td><td><select id="c-clo" data-b="d:${d.id}.c.closure" ${locked?'disabled':''}><option value="none" ${c.closure==='none'?'selected':''}>אין פיצוי למשקיע</option><option value="agreed" ${c.closure==='agreed'?'selected':''}>הסדר אחר שהוסכם</option></select>
-     ${c.closure==='agreed'?`<input type="text" id="c-clot" data-b="d:${d.id}.c.closureText" value="${esc(c.closureText)}" placeholder="פרטו את ההסדר" ${locked?'disabled':''} style="margin-top:6px">`:''}</td></tr>
+  const termStr=String(t.term),termBad=miss.includes('תקופה (עד 10 שנים)'),purpBad=!c.purpose.trim();
+  const inv=bad=>bad?' aria-invalid="true" aria-describedby="c-miss"':'';
+  return`<div class="card"><h3 id="c-title">חוזה אחיד: שדות חובה</h3><div class="scroll-x"><table aria-labelledby="c-title">
+   <tr><th scope="col">שדה</th><th scope="col">ערך</th></tr>
+   <tr><th scope="row">סכום ההשקעה</th><td class="num"><b>${fmt(t.amount)}</b></td></tr>
+   <tr><th scope="row">אחוז מהרווח השנתי</th><td class="num"><b>${t.pct}%</b></td></tr>
+   <tr><th scope="row" id="cl-term">תקופה (עד ${MAXTERM} שנים)</th><td><input type="text" id="c-term" inputmode="numeric" aria-labelledby="cl-term" aria-required="true"${inv(termBad)} data-b="d:${d.id}.terms.term" value="${esc(termStr)}" ${locked?'disabled':''} class="${termBad?'err':''}" style="width:90px"></td></tr>
+   <tr><th scope="row" id="cl-purpose">ייעוד הכסף</th><td><input type="text" id="c-purpose" aria-labelledby="cl-purpose" aria-required="true"${inv(purpBad)} data-b="d:${d.id}.c.purpose" value="${esc(c.purpose)}" ${locked?'disabled':''} class="${purpBad?'err':''}"></td></tr>
+   <tr><th scope="row" id="cl-freq">תדירות דיווח</th><td><select id="c-freq" aria-labelledby="cl-freq" aria-describedby="c-freq-h" data-b="d:${d.id}.c.freq" ${locked?'disabled':''}>${['שנתי','חצי שנתי','רבעוני'].map(f=>`<option ${f===c.freq?'selected':''}>${f}</option>`).join('')}</select><div class="tiny muted" id="c-freq-h">ברירת מחדל שנתי. דוחות ביניים נועדו למידע, הרווח החוזי נקבע לפי הדוח השנתי.</div></td></tr>
+   <tr><th scope="row">מדידת הרווח</th><td class="small">רווח חוזי: רווח לפני מס לפי הדוח שהוגש לרשות המסים ואושר על ידי רו״ח או יועץ מס, בתוספת שכר בעלים מעל המוסכם, הוצאות פרטיות, תשלומים לצדדים קשורים מעל מחיר שוק והחזרי הלוואות בעלים. (חלק קבוע בתבנית)</td></tr>
+   <tr><th scope="row">זכות ביקורת</th><td class="small">המשקיע רשאי לדרוש בדיקת רו״ח מטעמו. פער מעל ${AUDIT_GAP}% מחייב את העסק בעלות הבדיקה. (חלק קבוע בתבנית)</td></tr>
+   <tr><th scope="row" id="cl-clo">סגירה או הפסד של העסק</th><td><select id="c-clo" aria-labelledby="cl-clo" data-b="d:${d.id}.c.closure" ${locked?'disabled':''}><option value="none" ${c.closure==='none'?'selected':''}>אין פיצוי למשקיע</option><option value="agreed" ${c.closure==='agreed'?'selected':''}>הסדר אחר שהוסכם</option></select>
+     ${c.closure==='agreed'?`<input type="text" id="c-clot" aria-label="פירוט הסדר הפיצוי בסגירת העסק" aria-required="true"${inv(!c.closureText.trim())} data-b="d:${d.id}.c.closureText" value="${esc(c.closureText)}" placeholder="פרטו את ההסדר" ${locked?'disabled':''} style="margin-top:6px">`:''}</td></tr>
   </table></div>
-  ${miss.length?`<div class="notice bad">אי אפשר לחתום. שדות חובה חסרים או לא תקינים: ${miss.join(', ')}.</div>`:''}</div>
-  ${role==='inv'?`<div class="notice bad"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="c-risk" data-b="d:${d.id}.c.riskAck" ${c.riskAck?'checked':''} style="margin-top:4px;width:18px;height:18px;flex:none">
+  ${miss.length?`<div class="notice bad" id="c-miss">אי אפשר לחתום. שדות חובה חסרים או לא תקינים: ${miss.join(', ')}.</div>`:''}</div>
+  ${role==='inv'?`<div class="notice bad"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="c-risk" aria-required="true" data-b="d:${d.id}.c.riskAck" ${c.riskAck?'checked':''} style="margin-top:4px;width:18px;height:18px;flex:none">
     <span><b>אתה עלול לאבד את כל ההשקעה.</b><br>חלוקה ברווחים היא חלוקה בסיכונים. ההחזר הראשון יגיע לכל המוקדם אחרי הדוח השנתי הראשון, ואין אפשרות יציאה. אני מאשר/ת שקראתי והבנתי.</span></label></div>`:''}
   <div class="card"><h3>חתימות</h3>
    <div class="sig"><span>בעל העסק</span>${c.sigbiz?chip('חתם','ok'):chip('ממתין','warn')}</div>
@@ -520,9 +631,9 @@ function payBody(d,role){
   const t=d.terms,f=fee(t.amount);
   return`<div class="notice warn">סביבת בדיקות. אין כסף אמיתי. בהפעלה אמיתית ההעברה תעבור דרך ספק תשלומים או נאמנות מורשה, אחרי בדיקה משפטית.</div>
   <div class="card"><h3>הפקדה והעברה</h3>
-   <table><tr><td>סכום ההשקעה</td><td class="num"><b>${fmt(t.amount)}</b></td></tr>
-   <tr><td>עמלת פלטפורמה 0.8% (משולמת על ידי בעל העסק)</td><td class="num"><b>${fmt(f)}</b></td></tr>
-   <tr><td>הסכום נטו שמגיע לעסק</td><td class="num"><b>${fmt(t.amount-f)}</b></td></tr></table>
+   <table><caption class="sr-only">פירוט ההפקדה</caption><tr><th scope="row">סכום ההשקעה</th><td class="num"><b>${fmt(t.amount)}</b></td></tr>
+   <tr><th scope="row">עמלת פלטפורמה 0.8% (משולמת על ידי בעל העסק)</th><td class="num"><b>${fmt(f)}</b></td></tr>
+   <tr><th scope="row">הסכום נטו שמגיע לעסק</th><td class="num"><b>${fmt(t.amount-f)}</b></td></tr></table>
    <p class="tiny muted">הכסף עובר רק אחרי חתימה של שני הצדדים. העסקה נחשבת סגורה כשהחוזה חתום והכסף הופקד.</p>
    ${role==='inv'?`<button class="btn pri" id="payBtn" data-act="pay">הפקד ${fmt(t.amount)} דרך ספק התשלומים (דמו)</button>`
    :`<div class="notice">ממתין להפקדת המשקיע.</div><button class="btn demo" data-act="demoPay">דמו: המשקיע מפקיד</button>`}</div>`;
@@ -531,7 +642,7 @@ function dueDate(d,n){const x=new Date(d.startAt);x.setFullYear(x.getFullYear()+
 function closedBody(d,role){
   const t=d.terms,f=fee(t.amount),n=d.reports.length+1,due=n<=t.term&&d.simYear>=n;
   const sched=Array.from({length:t.term},(_,i)=>{const y=i+1,r=d.reports[i];
-    return`<tr><td>שנה ${y}</td><td class="num">${fmtDate(dueDate(d,y))}</td><td>${r?`${chip('שולם','ok')}<div class="num small">${fmt(r.share)}</div>`:(y===n&&due?chip('הדוח מחכה','warn'):chip('ממתין לדוח'))}</td></tr>`}).join('');
+    return`<tr><th scope="row">שנה ${y}</th><td class="num">${fmtDate(dueDate(d,y))}</td><td>${r?`${chip('שולם','ok')}<div class="num small">${fmt(r.share)}</div>`:(y===n&&due?chip('הדוח מחכה','warn'):chip('ממתין לדוח'))}</td></tr>`}).join('');
   const reps=d.reports.map((r,i)=>`<div class="card flat"><div class="row"><b>דוח שנה ${r.year}</b>${r.audit?chip('נשלחה בקשת בדיקה','warn'):''}</div>
     <div class="small num">רווח חוזי: ${fmt(r.con)} · חלק המשקיע (${t.pct}%): <b>${fmt(r.share)}</b></div>
     ${r.expl?`<div class="tiny muted">הסבר העסק לירידה ברווח: ${esc(r.expl)}</div>`:''}
@@ -541,7 +652,7 @@ function closedBody(d,role){
    <div class="stats"><div class="stat"><span>הופקד</span><b class="num">${fmt(t.amount)}</b></div><div class="stat"><span>${role==='biz'?'נטו אחרי עמלה':'עמלה (משולמת מהעסק)'}</span><b class="num">${fmt(role==='biz'?t.amount-f:f)}</b></div>
    <div class="stat"><span>אחוז מהרווח החוזי</span><b class="num">${t.pct}%</b></div><div class="stat"><span>תקופה · דיווח</span><b>${t.term} שנים · ${esc(d.c.freq)}</b></div></div>
    <div class="notice acc">החזר ראשון צפוי לכל המוקדם: <b>${fmtDate(dueDate(d,1))}</b>, אחרי הדוח השנתי הראשון.${role==='inv'?' עד אז אין נתונים על העסק, אלא אם הצדדים הסכימו על דוחות ביניים.':''}</div></div>
-  <div class="card"><h3>לוח החזרים</h3><div class="scroll-x"><table><tr><th>שנה</th><th>מועד הגשה</th><th>סטטוס</th></tr>${sched}</table></div></div>
+  <div class="card"><h3>לוח החזרים</h3><div class="scroll-x"><table><caption class="sr-only">לוח החזרים</caption><tr><th scope="col">שנה</th><th scope="col">מועד הגשה</th><th scope="col">סטטוס</th></tr>${sched}</table></div></div>
   ${reps}
   ${role==='biz'?reportForm(d,n,due):''}
   <button class="btn demo" data-act="year" ${d.simYear>=t.term?'disabled':''}>דמו: קדם שנה בחוזה (עכשיו שנה ${d.simYear})</button>
@@ -555,7 +666,7 @@ function reportForm(d,n,due){
   const ok=r.pre!==''&&r.file&&r.ack&&(!drop||r.expl.trim());
   return`<div class="card"><div class="row"><h3>דוח שנתי: שנה ${n}</h3>${chip('תזכורת: עד '+fmtDate(dueDate(d,n)),'warn')}</div>
    <div class="row small"><span>${r.file?esc(r.file):'לא הועלה דוח רווח והפסד מאושר'}</span></div>
-   <div class="btns"><label class="btn" style="cursor:pointer">העלאת דוח<input type="file" data-file="rf" style="display:none"></label><button class="btn demo" data-act="repDemo">קובץ לדוגמה</button></div>
+   <div class="btns"><label class="btn" style="cursor:pointer">העלאת דוח<input type="file" class="sr-only" data-file="rf" id="file-rf" aria-label="העלאת דוח רווח והפסד מאושר"></label><button class="btn demo" data-act="repDemo">קובץ לדוגמה</button></div>
    ${field('רווח לפני מס לפי הדוח (₪)','r-pre','rf.pre',r.pre,{num:1,req:1})}
    <div class="small muted" style="font-weight:600">התאמות לרווח החוזי</div>
    ${field('(א) שכר בעלים מעל המוסכם','r-a','rf.a',r.a,{num:1})}${field('(ב) הוצאות פרטיות','r-b','rf.b',r.b,{num:1})}
@@ -581,7 +692,7 @@ function currentView(){
 function tabsHtml(){
   const isBiz=S.role==='biz',cur=isBiz?S.tabBiz:S.tabInv;
   const cnt=isBiz?myDeals('biz').filter(d=>d.status==='interested').length:0;
-  const list=isBiz?[['profile','פרופיל'],['leads','מתעניינים'+(cnt?`<span class="badge">${cnt}</span>`:'')],['deals','עסקאות']]:[['feed','גילוי'],['mine','העסקאות שלי'],['profile','פרופיל']];
+  const list=isBiz?[['profile','פרופיל'],['leads','מתעניינים'+(cnt?`<span class="badge">${cnt}<span class="sr-only"> חדשים</span></span>`:'')],['deals','עסקאות']]:[['feed','גילוי'],['mine','העסקאות שלי'],['profile','פרופיל']];
   return`<nav class="tabs" aria-label="ניווט ראשי">${list.map(([k,l])=>`<button data-act="tab" data-arg="${k}" ${!S.screen&&cur===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>`;
 }
 function funnel(){
@@ -589,12 +700,12 @@ function funnel(){
   const match=S.deals.filter(d=>d.matched).length,neg=S.deals.filter(d=>d.negot).length,signed=S.deals.filter(d=>d.status==='signed'||d.status==='closed').length,dep=S.deals.filter(d=>d.status==='closed').length;
   const rows=[['החלקה',swipes],['התאמה',match],['משא ומתן',neg],['חוזה חתום',signed],['עסקה (הופקד)',dep]],mx=Math.max(1,swipes);
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'אין נתונים';
-  return`<div class="card"><h3>מסלול העסקה (נתוני הדמו)</h3><div class="funnel">${rows.map(([l,n])=>`<div class="fbar"><span>${l}</span><span class="t"><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join('')}</div>
-   <div class="scroll-x"><table><tr><th>מדד</th><th>בדמו</th><th>יעד ראשוני</th></tr>
-   <tr><td>התאמה שהופכת למשא ומתן</td><td class="num">${pct(neg,match)}</td><td>50%</td></tr>
-   <tr><td>התאמה שהופכת לעסקה</td><td class="num">${pct(dep,match)}</td><td>5%–10% ב־3 חודשים</td></tr>
-   <tr><td>זמן מהתאמה לחתימה</td><td>—</td><td>עד 14 ימים</td></tr>
-   <tr><td>דוחות שנתיים בזמן</td><td>—</td><td>90%</td></tr></table></div>
+  return`<div class="card"><h3>מסלול העסקה (נתוני הדמו)</h3><div class="funnel">${rows.map(([l,n])=>`<div class="fbar"><span>${l}</span><span class="t" aria-hidden="true"><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join('')}</div>
+   <div class="scroll-x"><table><caption class="sr-only">מדדי הצלחה: הדמו מול היעד</caption><tr><th scope="col">מדד</th><th scope="col">בדמו</th><th scope="col">יעד ראשוני</th></tr>
+   <tr><th scope="row">התאמה שהופכת למשא ומתן</th><td class="num">${pct(neg,match)}</td><td>50%</td></tr>
+   <tr><th scope="row">התאמה שהופכת לעסקה</th><td class="num">${pct(dep,match)}</td><td>5%–10% ב־3 חודשים</td></tr>
+   <tr><th scope="row">זמן מהתאמה לחתימה</th><td>—</td><td>עד 14 ימים</td></tr>
+   <tr><th scope="row">דוחות שנתיים בזמן</th><td>—</td><td>90%</td></tr></table></div>
    <p class="tiny muted">היעדים הם השערות עבודה לכיול אחרי שלב האימות.</p></div>`;
 }
 function sidePanel(){
@@ -609,18 +720,85 @@ function sidePanel(){
    <li>אימות מתקדם: רשות המסים, רשם החברות, קופה</li><li>פיצול סכום בין כמה משקיעים</li><li>שוק משני, דירוגים וביקורות, חוזים מותאמים</li></ul></details>
   <div class="notice warn small">דורש בדיקה משפטית לפני כסף אמיתי: רישוי, הלבנת הון, ניכוי מס, אישור תבנית החוזה והגדרת הרווח החוזי.</div>`;
 }
+/* Which screen is showing. When it changes, focus moves to the screen title (WCAG 2.4.3). */
+let lastView=null;
+function viewKey(){const isBiz=S.role==='biz';return[S.role,isBiz?S.biz.onb:S.inv.onb,S.screen?'d'+S.screen.deal:(isBiz?S.tabBiz:S.tabInv)].join('|')}
 function render(){
   const ph=$('#phone'),scr=ph.querySelector('.screen'),top=scr&&keepScroll?scr.scrollTop:0;
-  const a=document.activeElement,fid=a&&a.id&&ph.contains(a)?a.id:null;
+  const a=document.activeElement,inPh=!!(a&&ph.contains(a)),fid=inPh&&a.id?a.id:null;
+  /* Buttons have no id, so they are found again by their action and argument. */
+  const fkey=inPh&&!fid&&a.dataset&&a.dataset.act?`[data-act="${a.dataset.act}"]`+(a.dataset.arg!=null?`[data-arg="${a.dataset.arg}"]`:''):null;
+  const lost=!a||a===document.body;
   let ss=null,se=null;if(fid&&a.setSelectionRange){try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}}
-  const{v,tabs}=currentView();
-  ph.innerHTML=`<div class="ph-head"><h2>${v.title}</h2>${chip(S.role==='biz'?'בעל עסק':'משקיע','acc')}</div><div class="demo-banner">גרסת דמו · נתוני דוגמה · ללא כסף אמיתי</div>
-    <main class="screen">${v.body}</main>${tabs?tabsHtml():''}`;
+  const{v,tabs}=currentView(),vk=viewKey(),changed=lastView!==null&&vk!==lastView;lastView=vk;
+  ph.innerHTML=`<div class="ph-head"><h2 id="scrTitle" tabindex="-1">${v.title}</h2>${chip(S.role==='biz'?'בעל עסק':'משקיע','acc')}</div><div class="demo-banner">גרסת דמו · נתוני דוגמה · ללא כסף אמיתי</div>
+    <main class="screen" id="main" tabindex="-1" aria-labelledby="scrTitle">${v.body}</main>${tabs?tabsHtml():''}`;
   const ns=ph.querySelector('.screen');if(ns)ns.scrollTop=top;
-  if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(ss!=null&&el.setSelectionRange){try{el.setSelectionRange(ss,se)}catch(e){}}}}
+  const title=$('#scrTitle');
+  if(changed&&(inPh||lost))title.focus({preventScroll:true});
+  else if(fid||fkey){
+    const el=fid?document.getElementById(fid):ph.querySelector(fkey);
+    if(el&&!el.disabled){el.focus({preventScroll:true});if(ss!=null&&el.setSelectionRange){try{el.setSelectionRange(ss,se)}catch(e){}}}
+    else title.focus({preventScroll:true});
+  }
   $('#side').innerHTML=sidePanel();
   $('#roleBiz').setAttribute('aria-pressed',S.role==='biz');$('#roleInv').setAttribute('aria-pressed',S.role==='inv');
   keepScroll=true;save();wireSwipe();
 }
 render();
+
+/* ---------- accessibility menu and statement ----------
+   Kept apart from S/render() on purpose: own localStorage key, so the settings survive "איפוס הדמו",
+   and its own [data-a11y] listener, so the ACT map is untouched. */
+const A11Y_KEY='mvp-a11y-v1';
+const A11Y_TOGGLES=[['contrast','ניגודיות גבוהה'],['gray','גווני אפור'],['links','הדגשת קישורים וכפתורים'],['font','גופן קריא'],['spacing','ריווח שורות ואותיות'],['still','עצירת אנימציות'],['focus','פוקוס מודגש']];
+let A11Y;
+try{A11Y=JSON.parse(localStorage.getItem(A11Y_KEY)||'null')}catch(e){A11Y=null}
+if(!A11Y||typeof A11Y!=='object')A11Y={};
+if(!(A11Y.size>=90&&A11Y.size<=150))A11Y.size=100;
+function a11ySave(){try{localStorage.setItem(A11Y_KEY,JSON.stringify(A11Y))}catch(e){}}
+function a11yApply(){
+  const r=document.documentElement;
+  r.style.fontSize=A11Y.size===100?'':A11Y.size+'%';
+  A11Y_TOGGLES.forEach(([k])=>r.classList.toggle('a11y-'+k,!!A11Y[k]));
+  document.querySelectorAll('[data-a11y="toggle"]').forEach(b=>b.setAttribute('aria-pressed',String(!!A11Y[b.dataset.k])));
+  $('#a11ySize').textContent=A11Y.size+'%';
+  $('#a11yDec').setAttribute('aria-disabled',String(A11Y.size<=90));
+  $('#a11yInc').setAttribute('aria-disabled',String(A11Y.size>=150));
+}
+$('#a11yToggles').innerHTML=A11Y_TOGGLES.map(([k,l])=>`<button type="button" class="btn" data-a11y="toggle" data-k="${k}" aria-pressed="false">${l}</button>`).join('');
+let a11yRet=null;
+function a11yOpen(id){
+  const cur=document.querySelector('dialog.a11y-dlg[open]');
+  if(cur){cur.dataset.keep='1';cur.close()}else a11yRet=document.activeElement;
+  const d=document.getElementById(id);
+  if(d.showModal)d.showModal();else d.setAttribute('open','');
+  $('#a11yFab').setAttribute('aria-expanded',String(id==='a11yMenu'));
+  const h=d.querySelector('h2');if(h)h.focus();
+}
+document.querySelectorAll('dialog.a11y-dlg').forEach(d=>{
+  d.addEventListener('close',()=>{
+    if(d.dataset.keep){delete d.dataset.keep;return}
+    $('#a11yFab').setAttribute('aria-expanded','false');
+    if(a11yRet&&document.contains(a11yRet)&&a11yRet.focus)a11yRet.focus();
+    a11yRet=null;
+  });
+  d.addEventListener('click',e=>{if(e.target===d)d.close()}); /* click on the backdrop */
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a11y]');if(!t)return;
+  const k=t.dataset.a11y;
+  if(k==='openMenu')a11yOpen('a11yMenu');
+  else if(k==='openSt')a11yOpen('a11ySt');
+  else if(k==='close'){const d=t.closest('dialog');if(d)d.close()}
+  else if(k==='toggle'){A11Y[t.dataset.k]=!A11Y[t.dataset.k];a11ySave();a11yApply();announce(t.textContent+(A11Y[t.dataset.k]?' הופעלה':' בוטלה'))}
+  else if(k==='size'){if(t.getAttribute('aria-disabled')==='true')return;A11Y.size=Math.max(90,Math.min(150,A11Y.size+(+t.dataset.d)));a11ySave();a11yApply();announce('גודל טקסט '+A11Y.size+'%')}
+  else if(k==='reset'){A11Y={size:100};a11ySave();a11yApply();announce('הגדרות הנגישות אופסו')}
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyA'){e.preventDefault();const m=$('#a11yMenu');if(m.open)m.close();else a11yOpen('a11yMenu')}
+});
+/* The skip link targets #main, which render() recreates, so focus it directly instead of relying on the hash. */
+document.querySelector('.skip').addEventListener('click',e=>{const m=$('#main');if(m){e.preventDefault();m.focus()}});
+a11yApply();
 </script>
