@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniVest – הרשמה</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#E9EFEC,#0C1311); --surface:light-dark(#FFFFFF,#18241F); --surface2:light-dark(#EDF3F1,#1F2E29);
+  --ink:light-dark(#12201C,#E6F0EC); --muted:light-dark(#586966,#9DB0AA); --line:light-dark(#B9C7C3,#3A4D47);
+  --accent:light-dark(#0C6A58,#3FC0A4); --accent-ink:light-dark(#FFFFFF,#06201A); --accent-soft:light-dark(#D9EFE8,#173A32);
+  --bad:light-dark(#B0342A,#F08A80); --bad-soft:light-dark(#F7DEDA,#3C1A17); --good:light-dark(#17703A,#6FD598); --good-soft:light-dark(#D9EFE0,#143323);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+.brand{font-weight:700;color:var(--accent);margin:0 0 4px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}
+h1:focus{outline:none}
+p{margin:0 0 16px;color:var(--muted)}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600}
+.hint{font-weight:400;font-size:14px;color:var(--muted)}
+input{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+input[aria-invalid=true]{border-color:var(--bad)}
+input.code{font-size:24px;letter-spacing:.4em;text-align:center;direction:ltr}
+input[type=email],input[type=password]{direction:ltr;text-align:right}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.link{border:0;background:none;color:var(--accent);text-decoration:underline;padding:10px 4px}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{padding:10px 12px;border-radius:10px;margin:0 0 14px}
+.msg.bad{background:var(--bad-soft);color:var(--bad)}
+.msg.ok{background:var(--good-soft);color:var(--good)}
+.msg:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+.req{color:var(--bad)}
+.addr{display:inline-block;overflow-wrap:anywhere;color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin:18px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+{
+/* Neon Auth on MiniVest branch feature/signup-auth (br-orange-violet-bgrh7l59). */
+const AUTH = 'https://ep-lingering-hat-bgx0t85b.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
+const MIN_PW = 8, RESEND_SEC = 60;
+
+const app = document.getElementById('app');
+const live = document.getElementById('live');
+const st = { step: 'signup', email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0 };
+let timer = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function announce(t) { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 60); }
+
+const ERR = {
+  USER_ALREADY_EXISTS: 'כבר קיים חשבון עם האימייל הזה. אפשר להתחבר.',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'כבר קיים חשבון עם האימייל הזה. אפשר להתחבר.',
+  INVALID_EMAIL: 'כתובת האימייל לא תקינה.',
+  INVALID_EMAIL_OR_PASSWORD: 'האימייל או הסיסמה שגויים.',
+  PASSWORD_TOO_SHORT: `הסיסמה צריכה להכיל לפחות ${MIN_PW} תווים.`,
+  PASSWORD_TOO_LONG: 'הסיסמה ארוכה מדי.',
+  EMAIL_NOT_VERIFIED: 'צריך לאמת את האימייל לפני ההתחברות. שלחנו לך קוד חדש.',
+  INVALID_OTP: 'הקוד שגוי. בדקו את המייל ונסו שוב.',
+  OTP_EXPIRED: 'תוקף הקוד פג. אפשר לשלוח קוד חדש.',
+  TOO_MANY_ATTEMPTS: 'יותר מדי ניסיונות. שלחו קוד חדש ונסו שוב.',
+};
+
+async function call(path, body) {
+  let res;
+  try {
+    res = await fetch(AUTH + path, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+  } catch (e) {
+    throw { code: 'NETWORK', message: 'אין חיבור לשרת ההרשמה. בדקו את החיבור ונסו שוב.' };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const code = data?.code || ('HTTP_' + res.status);
+    throw { code, message: ERR[code] || (res.status === 429 ? 'יותר מדי בקשות. נסו שוב בעוד דקה.' : 'משהו השתבש. נסו שוב.') };
+  }
+  return data;
+}
+
+function startWait() {
+  st.wait = RESEND_SEC; clearInterval(timer);
+  timer = setInterval(() => {
+    st.wait--; const b = document.getElementById('resend');
+    if (b) { b.disabled = st.wait > 0 || st.busy; b.textContent = resendLabel(); }
+    if (st.wait <= 0) clearInterval(timer);
+  }, 1000);
+}
+const resendLabel = () => st.wait > 0 ? `שליחת קוד חדש (${st.wait})` : 'שליחת קוד חדש';
+
+function msgHtml() { return `<div class="msg ${st.kind}" role="${st.kind === 'bad' ? 'alert' : 'status'}">${esc(st.msg)}</div>`; }
+function field(id, label, type, o = {}) {
+  return `<label for="${id}"><span>${label}${o.req ? ' <span class="req" aria-hidden="true">*</span><span class="sr-only">(שדה חובה)</span>' : ''}</span>
+    ${o.hint ? `<span class="hint" id="${id}-h">${o.hint}</span>` : ''}
+    <input id="${id}" name="${id}" type="${type}" ${o.req ? 'required aria-required="true"' : ''} ${o.hint ? `aria-describedby="${id}-h"` : ''}
+      ${o.auto ? `autocomplete="${o.auto}"` : ''} ${o.attrs || ''} value="${esc(o.val || '')}"></label>`;
+}
+
+const VIEWS = {
+  signup: () => `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">הרשמה</h1>
+    <p>פותחים חשבון כדי לחבר בין עסקים קטנים בירושלים למשקיעים פרטיים.</p>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('name', 'שם מלא', 'text', { req: 1, auto: 'name', val: st.name })}
+      ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
+      ${field('pw', 'סיסמה', 'password', { req: 1, auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
+      ${field('pw2', 'אימות סיסמה', 'password', { req: 1, auto: 'new-password' })}
+      <button class="pri" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'יוצרים חשבון…' : 'הרשמה'}</button>
+    </form>
+    <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>`,
+
+  signin: () => `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">התחברות</h1>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
+      ${field('pw', 'סיסמה', 'password', { req: 1, auto: 'current-password' })}
+      <button class="pri" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'מתחברים…' : 'התחברות'}</button>
+    </form>
+    <div class="row"><span>אין לך חשבון?</span><button class="link" data-go="signup">להרשמה</button></div>`,
+
+  verify: () => `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">אימות האימייל</h1>
+    <p>שלחנו קוד בן 6 ספרות אל:<br><strong dir="ltr" class="addr">${esc(st.email)}</strong><br>הקוד בתוקף ל־15 דקות.</p>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('otp', 'קוד אימות', 'text', { req: 1, auto: 'one-time-code', attrs: 'class="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"' })}
+      <button class="pri" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'בודקים…' : 'אימות'}</button>
+    </form>
+    <div class="row">
+      <button id="resend" type="button" ${st.wait > 0 || st.busy ? 'disabled' : ''}>${resendLabel()}</button>
+      <button class="link" data-go="signup">אימייל אחר</button>
+    </div>
+    <p class="note">לא הגיע? כדאי לבדוק גם בתיקיית הספאם. המייל נשלח מ־<bdi dir="ltr">auth@mail.myneon.app</bdi>.</p>`,
+
+  done: () => `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">ברוכים הבאים${st.user?.name ? ', ' + esc(st.user.name) : ''}</h1>
+    <div class="msg ok" role="status">האימייל אומת והחשבון פעיל.</div>
+    <p>מחוברים בתור <bdi dir="ltr">${esc(st.user?.email || st.email)}</bdi>.</p>
+    <button id="out" type="button">התנתקות</button>`,
+};
+
+function render(focusTitle) {
+  app.innerHTML = VIEWS[st.step]();
+  if (focusTitle) document.getElementById('title').focus();
+}
+function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
+function fail(msg, focusId) {
+  st.msg = msg; st.kind = 'bad'; st.busy = false; const vals = keep(); render(false); restore(vals);
+  if (focusId) { const el = document.getElementById(focusId); el.setAttribute('aria-invalid', 'true'); el.focus(); }
+}
+const keep = () => Object.fromEntries([...app.querySelectorAll('input')].map(i => [i.id, i.value]));
+const restore = v => { for (const k in v) { const el = document.getElementById(k); if (el) el.value = v[k]; } };
+function setBusy(b) { st.busy = b; const vals = keep(); render(false); restore(vals); }
+
+async function onSignup(v) {
+  st.name = v.name.trim(); st.email = v.email.trim().toLowerCase();
+  if (!st.name) return fail('צריך למלא שם מלא.', 'name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.email)) return fail('כתובת האימייל לא תקינה.', 'email');
+  if (v.pw.length < MIN_PW) return fail(ERR.PASSWORD_TOO_SHORT, 'pw');
+  if (v.pw !== v.pw2) return fail('הסיסמאות לא זהות.', 'pw2');
+  setBusy(true);
+  try {
+    const d = await call('/sign-up/email', { name: st.name, email: st.email, password: v.pw });
+    st.busy = false;
+    if (d?.user?.emailVerified) { st.user = d.user; return go('done'); }
+    startWait(); go('verify', 'החשבון נוצר. שלחנו קוד אימות למייל.', 'ok');
+  } catch (e) {
+    if (e.code?.startsWith('USER_ALREADY_EXISTS')) { st.busy = false; return go('signin', e.message); }
+    fail(e.message, e.code === 'INVALID_EMAIL' ? 'email' : e.code?.startsWith('PASSWORD') ? 'pw' : null);
+  }
+}
+
+async function onSignin(v) {
+  st.email = v.email.trim().toLowerCase();
+  if (!st.email || !v.pw) return fail('צריך למלא אימייל וסיסמה.', st.email ? 'pw' : 'email');
+  setBusy(true);
+  try {
+    const d = await call('/sign-in/email', { email: st.email, password: v.pw });
+    st.busy = false; st.user = d?.user || null; go('done');
+  } catch (e) {
+    st.busy = false;
+    if (e.code === 'EMAIL_NOT_VERIFIED') { startWait(); return go('verify', e.message, 'ok'); }
+    fail(e.message, 'pw');
+  }
+}
+
+async function onVerify(v) {
+  const otp = v.otp.replace(/\D/g, '');
+  if (otp.length !== 6) return fail('הקוד צריך להכיל 6 ספרות.', 'otp');
+  setBusy(true);
+  try {
+    const d = await call('/email-otp/verify-email', { email: st.email, otp });
+    st.busy = false; clearInterval(timer);
+    if (d?.user || d?.session) { st.user = d.user || d.session?.user || { email: st.email }; return go('done'); }
+    go('signin', 'האימייל אומת. אפשר להתחבר.', 'ok');
+  } catch (e) { fail(e.message, 'otp'); }
+}
+
+async function onResend() {
+  setBusy(true);
+  try {
+    await call('/email-otp/send-verification-otp', { email: st.email, type: 'email-verification' });
+    st.busy = false; startWait(); st.msg = 'שלחנו קוד חדש.'; st.kind = 'ok'; render(false); announce(st.msg);
+    document.getElementById('otp').focus();
+  } catch (e) { fail(e.message, null); }
+}
+
+async function onSignout() {
+  try { await call('/sign-out', {}); } catch (e) {}
+  st.user = null; go('signin', 'התנתקת.', 'ok');
+}
+
+app.addEventListener('submit', e => {
+  e.preventDefault(); if (st.busy) return;
+  const v = keep();
+  ({ signup: onSignup, signin: onSignin, verify: onVerify })[st.step]?.(v);
+});
+app.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || st.busy) return;
+  if (t.dataset.go) { clearInterval(timer); st.wait = 0; go(t.dataset.go); }
+  else if (t.id === 'resend') onResend();
+  else if (t.id === 'out') onSignout();
+});
+app.addEventListener('input', e => { if (e.target.matches('input')) e.target.removeAttribute('aria-invalid'); });
+
+/* Already signed in? Show the account instead of the form. */
+fetch(AUTH + '/get-session', { credentials: 'include' })
+  .then(r => r.ok ? r.json() : null)
+  .then(d => { if (d?.user) { st.user = d.user; st.step = 'done'; } render(false); })
+  .catch(() => render(false));
+}
+</script>
+</body>
+</html>

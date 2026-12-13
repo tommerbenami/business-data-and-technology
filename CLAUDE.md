@@ -15,6 +15,11 @@ Coursework folder for a second-year university course, "Business Data and Techno
 - Deliverable (built): a clickable MVP prototype, one self-contained Hebrew RTL HTML page with demo data and no backend. Source: `mvp-prototype/index.html`. Published (private) as a claude.ai Artifact at https://claude.ai/artifact/NdPUVTiYKMDWpLAm3XdwY1. To update it, edit the file and republish with the Artifact tool using that URL. Plans: `C:\Users\ASUS\.claude\plans\c-users-asus-downloads-graceful-fog.md` and `...floating-robin.md`. The script has not been syntax-checked or click-tested yet.
 - The Artifact tool wraps the file in its own skeleton, so the file has no `<!doctype>`, `<html>` or `<body>` tags. Opening it directly in the built-in browser pane does not work (it refuses local files); test via the published artifact instead.
 
+## Sign-up page (`auth/index.html`)
+
+- Real sign-up, email-code (OTP) verification and sign-in against Neon Auth (Better Auth REST API) on MiniVest project `small-sky-66058389`, branch `feature/signup-auth` (`br-orange-violet-bgrh7l59`). The base URL is the `AUTH` constant in the script.
+- It cannot run as a claude.ai Artifact (artifacts block requests to other hosts). Serve it locally: `powershell -ExecutionPolicy Bypass -File auth/serve.ps1`, then open http://localhost:5173 (Neon Auth allows localhost on this branch). `.claude/launch.json` has the same server as `auth`.
+
 ## Prototype architecture (`mvp-prototype/index.html`)
 
 - One global state object `S`, persisted to localStorage under `mvp-demo-v1` (try/catch), and a single `render()` that rebuilds the phone and side panel from `S` as HTML strings. Inputs carry `data-b="path"` and a delegated `input` handler writes to `S` and re-renders. `render()` restores focus, selection and scroll, so every input needs a stable `id`. Buttons use `data-act` and are dispatched through the `ACT` map.
