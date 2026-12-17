@@ -3,6 +3,7 @@
 -- and the Data API never returns them to a user.
 -- swipes, deals, contracts, payments and annual_reports are empty.
 -- To load into an empty database, run as one transaction.
+-- The demo rows count as already reviewed by the team (review_status 'approved'), like in the live database.
 
 insert into public.businesses
   (id, name, neighborhood, sector, annual_turnover, requested_amount, offered_pct, purpose, description, strengths, profile_score, verified, published)
@@ -28,3 +29,6 @@ values
  ('i3','משקיע ג׳','תלפיות','רואה חשבון, מבין בדוחות',20000.00,25000.00,8.00,15.00,'{}'),
  ('i4','משקיעה ד׳','קריית יובל','שכנה, קונה בעסק כל שבוע',20000.00,25000.00,8.00,15.00,'{}'),
  ('i5','משקיע ה׳','הר נוף','משקיע פרטי בעסקים קטנים',20000.00,25000.00,8.00,15.00,'{}');
+
+update public.businesses set review_status = 'approved' where owner_user_id is null;
+update public.investors  set review_status = 'approved' where user_id is null;

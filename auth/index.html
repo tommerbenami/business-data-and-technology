@@ -80,6 +80,19 @@ button.item{display:grid;gap:2px;text-align:right;width:100%;font-weight:400}
 button.item b{font-weight:700}
 .chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface2);color:var(--muted)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
+.card{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px;background:var(--surface);touch-action:pan-y;user-select:none;cursor:grab}
+.card.drag{cursor:grabbing}
+.card h2{margin:0;padding-inline-end:84px}
+.card p{color:var(--ink);margin:0 0 10px}
+.card .hint{color:var(--muted)}
+.tag{position:absolute;top:14px;padding:2px 10px;border:2px solid;border-radius:8px;font-weight:700;font-size:14px;pointer-events:none}
+.tag.like{inset-inline-end:14px;color:var(--good);opacity:var(--like,0)}
+.tag.pass{inset-inline-end:14px;color:var(--bad);opacity:var(--pass,0)}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.ask div{background:var(--surface2);border-radius:10px;padding:8px 10px;display:grid}
+.ask span{font-size:13px;color:var(--muted)}
+.ask b{font-size:20px}
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -97,23 +110,28 @@ const MAX_FILE = 4 * 1024 * 1024, REVIEW_HOURS = 48; /* same limit as business_d
 /* Same list as the businesses_sector_check constraint and the prototype's SECTORS. */
 const SECTORS = ['מכולת', 'מאפייה', 'בית קפה', 'מספרה', 'מסעדה', 'חנות', 'סטודיו', 'שירותים'];
 const HOODS = ['בית הכרם', 'בקעה', 'גבעת שאול', 'גילה', 'האוניברסיטה', 'מחנה יהודה', 'נחלאות', 'עמק רפאים', 'קטמון', 'רחביה', 'תלפיות'];
-/* The documents a business owner uploads before the team reviews the business (spec: KYC, registration, latest invoice). */
-const DOCS = [
+/* The documents each user uploads before the team reviews them (spec: KYC, and for a business also registration and latest invoice). */
+const BIZ_DOCS = [
   { kind: 'id_card', label: 'צילום תעודת זהות', hint: 'של בעל העסק, כולל הספח' },
   { kind: 'registration', label: 'מסמך רישום עסק', hint: 'תעודת עוסק מורשה / פטור או תעודת התאגדות' },
   { kind: 'invoice', label: 'חשבונית אחרונה', hint: 'חשבונית שהעסק הוציא לאחרונה' },
 ];
+const INV_DOCS = [{ kind: 'id_card', label: 'צילום תעודת זהות', hint: 'כולל הספח' }];
+const docsFor = role => role === 'inv' ? INV_DOCS : BIZ_DOCS;
 const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
 const STATUS = { draft: 'טיוטה', pending: 'ממתין לבדיקה', approved: 'אושר', rejected: 'הוחזר לתיקון' };
+const DEAL = { interested: 'ממתין לתגובת העסק', negotiating: 'במשא ומתן', contract: 'בשלב החוזה', signed: 'נחתם', closed: 'נסגר', rejected: 'העסק דחה', ended: 'הסתיים' };
+const SWIPE_PX = 90; /* how far a card is dragged before it counts as a swipe */
 document.getElementById('hoods').innerHTML = HOODS.map(h => `<option value="${h}">`).join('');
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
-/* profile: null (none yet) or { role: 'biz' | 'inv', row, kyc, docs } from the database.
+/* profile: null (none yet) or { role: 'biz' | 'inv', row, kyc, docs, interests (investors) } from the database.
    upl: per document kind, 'busy' or an error message while a file uploads.
-   team: the review screen's tab, list and the business opened in it. */
+   feed: the investor's feed from investor_feed(), or null while it loads.
+   team: the review screen's account type (biz / inv), status tab, list and the item opened in it. */
 const st = { step: 'signup', email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
-  profile: null, editing: false, loadErr: false, upl: {}, team: { tab: 'pending', list: [], open: null } };
+  profile: null, editing: false, loadErr: false, upl: {}, feed: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -146,6 +164,9 @@ const DB_ERR = {
   BAD_ID: 'מספר הזהות לא תקין. בדקו את 9 הספרות.',
   NAME_REQUIRED: 'צריך למלא שם מלא.',
   NO_BUSINESS: 'צריך קודם ליצור פרופיל עסק.',
+  NO_PROFILE: 'צריך קודם ליצור פרופיל.',
+  KYC_FIRST: 'קודם משלימים את אימות הזהות ושולחים אותו לבדיקה.',
+  NOT_APPROVED: 'אפשר להביע עניין אחרי שהצוות יאשר את הזהות שלך.',
   BAD_TYPE: 'אפשר להעלות רק קובץ PDF, JPG או PNG.',
   TOO_BIG: 'הקובץ גדול מ־4MB. אפשר לסרוק ברזולוציה נמוכה יותר או לשמור כ־PDF.',
   BAD_FILE: 'הקובץ ריק או פגום.',
@@ -216,17 +237,17 @@ const rpc = (fn, body = {}) => db('/rpc/' + fn, 'POST', body);
 
 async function loadProfile() {
   const [b] = await db('/businesses?select=*&limit=1');
-  if (b) {
-    const [kyc] = await db('/owner_kyc?select=full_name,id_number');
-    const docs = await db('/business_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at');
-    return { role: 'biz', row: b, kyc: kyc || null, docs };
-  }
-  const [i] = await db('/investors?select=*&limit=1');
-  return i ? { role: 'inv', row: i } : null;
+  const [i] = b ? [] : await db('/investors?select=*&limit=1');
+  if (!b && !i) return null;
+  const [kyc] = await db('/owner_kyc?select=full_name,id_number');
+  const docs = await db(`/${b ? 'business' : 'investor'}_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at`);
+  const p = { role: b ? 'biz' : 'inv', row: b || i, kyc: kyc || null, docs };
+  if (i) p.interests = await rpc('my_interests');
+  return p;
 }
 const docOf = kind => st.profile?.docs?.find(d => d.kind === kind);
 const editable = () => ['draft', 'rejected'].includes(st.profile?.row?.review_status);
-const complete = () => !!st.profile?.kyc && DOCS.every(d => docOf(d.kind));
+const complete = () => !!st.profile?.kyc && docsFor(st.profile.role).every(d => docOf(d.kind));
 
 function startWait() {
   st.wait = RESEND_SEC; clearInterval(timer);
@@ -260,6 +281,12 @@ const cur = () => (st.editing && st.profile?.row) || {};
 const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 const bizRows = r => [['שם העסק', r.name], ['תחום', r.sector], ['שכונה', r.neighborhood], ['סכום מבוקש', money(r.requested_amount)],
   ['אחוז מהרווח', Number(r.offered_pct) + '%'], ['ייעוד הכסף', r.purpose], ['מחזור שנתי', r.annual_turnover == null ? 'לא צוין' : money(r.annual_turnover)]];
+/* Ranges in words: a dash between two numbers is shown reversed in right-to-left text. */
+const amountRange = r => `${money(r.min_amount)} עד ${money(r.max_amount)}`;
+const pctRange = r => `${Number(r.min_pct)}% עד ${Number(r.max_pct)}%`;
+const invRows = r => [['שם לתצוגה', r.name], ['שכונה', r.neighborhood || 'לא צוינה'],
+  ['טווח סכום', amountRange(r)], ['טווח אחוז מהרווח', pctRange(r)],
+  ['תחומים', r.sectors?.length ? r.sectors.join(', ') : 'כל התחומים']];
 const anyUploading = () => Object.values(st.upl).includes('busy');
 
 function docRow(d) {
@@ -352,18 +379,21 @@ const VIEWS = {
     <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
     ${who()}`; },
 
-  /* Step 2 for a business: KYC details and the three documents the team checks. Files upload as soon as they are chosen. */
-  docs: () => { const k = st.profile?.kyc || {}; return `
+  /* Step 2: KYC details and the documents the team checks (three for a business, the ID card for an investor).
+     Files upload as soon as they are chosen. */
+  docs: () => { const k = st.profile?.kyc || {}, inv = st.profile?.role === 'inv'; return `
     <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">פרטי זיהוי ומסמכים</h1>
-    <p>${st.profile?.kyc ? '' : 'שלב 2 מתוך 2. '}לפני שהעסק נחשף למשקיעים, הצוות בודק את הזהות שלך ואת מסמכי העסק. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה.</p>
+    <h1 id="title" tabindex="-1">${inv ? 'אימות זהות' : 'פרטי זיהוי ומסמכים'}</h1>
+    <p>${st.profile?.kyc ? '' : 'שלב 2 מתוך 2. '}${inv
+      ? `לפני שאפשר להביע עניין בעסקים, הצוות בודק את הזהות שלך. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה, ובינתיים כבר אפשר לעיין בעסקים.`
+      : `לפני שהעסק נחשף למשקיעים, הצוות בודק את הזהות שלך ואת מסמכי העסק. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה.`}</p>
     <div class="box warn">גרסת בדיקה: אל תעלו מסמכים אמיתיים ואל תזינו מספר זהות אמיתי.</div>
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('kname', 'שם מלא כפי שמופיע בתעודת הזהות', 'text', { req: 1, auto: 'name', val: k.full_name ?? st.user?.name })}
       ${field('kid', 'מספר זהות', 'text', { req: 1, hint: '9 ספרות, כולל ספרת ביקורת', attrs: 'class="ltr" inputmode="numeric" maxlength="9" autocomplete="off"', val: k.id_number })}
-      <h2>מסמכים</h2>
-      ${DOCS.map(docRow).join('')}
+      <h2>${inv ? 'מסמך' : 'מסמכים'}</h2>
+      ${docsFor(st.profile?.role).map(docRow).join('')}
       ${busyBtn('שמירה וחזרה לסיכום', 'שומרים…', anyUploading())}
     </form>
     <div class="row"><button class="link" data-go="home">חזרה בלי לשמור את פרטי הזיהוי</button></div>
@@ -372,7 +402,7 @@ const VIEWS = {
   inv: () => { const r = cur(); const chosen = r.sectors || []; return `
     <p class="brand">MiniVest</p>
     <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל המשקיע' : 'פרופיל המשקיע'}</h1>
-    <p>הטווחים קובעים אילו עסקים יופיעו לכם בפיד.</p>
+    <p>${st.editing ? '' : 'שלב 1 מתוך 2. '}הטווחים קובעים אילו עסקים יופיעו לכם בפיד.</p>
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('iname', 'השם שיוצג לעסקים', 'text', { req: 1, auto: 'name', val: r.name ?? st.user?.name })}
@@ -390,7 +420,7 @@ const VIEWS = {
         <div class="checks">${SECTORS.map((s, n) => `<label for="sec-${n}"><input type="checkbox" id="sec-${n}" value="${esc(s)}"${chosen.includes(s) ? ' checked' : ''}>${esc(s)}</label>`).join('')}</div>
       </fieldset>
       ${area('strengths', 'מה אני מביא חוץ מכסף', { hint: 'למשל: ניסיון בשיווק, קשרים בשכונה', val: r.strengths })}
-      ${busyBtn('שמירת הפרופיל', 'שומרים…')}
+      ${busyBtn(st.editing ? 'שמירת הפרופיל' : 'שמירה והמשך לאימות זהות', 'שומרים…')}
     </form>
     <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
     ${who()}`; },
@@ -398,64 +428,101 @@ const VIEWS = {
   home: () => {
     const head = `<p class="brand">MiniVest</p><h1 id="title" tabindex="-1">שלום${st.user?.name ? ', ' + esc(st.user.name) : ''}</h1>${msgHtml()}`;
     if (st.loadErr) return `${head}<div class="btns"><button id="retry" class="pri" type="button">נסו שוב</button></div>${who()}`;
-    const p = st.profile, r = p.row;
-    if (p.role === 'inv') return `${head}${dl([['סוג חשבון', 'משקיע'], ['שם לתצוגה', r.name], ['שכונה', r.neighborhood || 'לא צוינה'],
-        ['טווח סכום', `${money(r.min_amount)} – ${money(r.max_amount)}`], ['טווח אחוז מהרווח', `${Number(r.min_pct)}% – ${Number(r.max_pct)}%`],
-        ['תחומים', r.sectors?.length ? r.sectors.join(', ') : 'כל התחומים']])}
-      <p>השלב הבא: זיהוי (KYC). אחר כך יוצג פיד של עסקים בתוך הטווחים שלך.</p>
-      <div class="btns"><button id="edit" type="button">עריכת הפרופיל</button></div>${who()}`;
-
-    const s = r.review_status;
+    const p = st.profile, r = p.row, s = r.review_status, inv = p.role === 'inv';
     const status = s === 'pending'
-        ? `<div class="box warn" role="status"><b>העסק בבדיקת הצוות.</b> נשלח ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). עד אז אי אפשר לשנות פרטים.</div>`
-      : s === 'approved' ? `<div class="box ok" role="status"><b>העסק אומת</b> ומוצג למשקיעים שהטווחים שלהם מתאימים לו.</div>`
+        ? (inv ? `<div class="box warn" role="status"><b>פרטי הזיהוי בבדיקת הצוות.</b> נשלחו ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). בינתיים אפשר לעיין בעסקים, והבעת עניין תיפתח אחרי האישור.</div>`
+               : `<div class="box warn" role="status"><b>העסק בבדיקת הצוות.</b> נשלח ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). עד אז אי אפשר לשנות פרטים.</div>`)
+      : s === 'approved' ? (inv ? `<div class="box ok" role="status"><b>הזהות שלך אומתה.</b> אפשר להביע עניין בעסקים שמתאימים לך.</div>`
+               : `<div class="box ok" role="status"><b>העסק אומת</b> ומוצג למשקיעים שהטווחים שלהם מתאימים לו.</div>`)
       : s === 'rejected' ? `<div class="box bad" role="status"><b>הצוות החזיר את הבקשה לתיקון:</b><br>${esc(r.review_note)}</div>`
-      : `<div class="box">כדי שהעסק ייחשף למשקיעים, משלימים את הרשימה ושולחים לבדיקת הצוות.</div>`;
-    const items = [['פרופיל העסק', true], ['פרטי זיהוי (שם ומספר זהות)', !!p.kyc], ...DOCS.map(d => [d.label, !!docOf(d.kind)])];
+      : `<div class="box">${inv ? 'כדי לראות עסקים, משלימים את אימות הזהות ושולחים לבדיקת הצוות.' : 'כדי שהעסק ייחשף למשקיעים, משלימים את הרשימה ושולחים לבדיקת הצוות.'}</div>`;
+    const items = [[inv ? 'פרופיל המשקיע' : 'פרופיל העסק', true], ['פרטי זיהוי (שם ומספר זהות)', !!p.kyc], ...docsFor(p.role).map(d => [d.label, !!docOf(d.kind)])];
     const checklist = editable() ? `<ul class="check">${items.map(([t, ok]) => `<li class="${ok ? 'done' : 'todo'}"><span class="mark" aria-hidden="true">${ok ? '✓' : '○'}</span><span>${t}<span class="sr-only">: ${ok ? 'הושלם' : 'חסר'}</span></span></li>`).join('')}</ul>` : '';
-    const actions = editable() ? `<div class="btns">
-        <button id="submit-review" class="pri" type="button" ${complete() && !st.busy ? '' : 'disabled'} ${complete() ? '' : 'aria-describedby="submit-h"'}>${st.busy ? 'שולחים…' : s === 'rejected' ? 'שליחה מחדש לבדיקה' : 'שליחה לבדיקת הצוות'}</button>
-        <button type="button" data-go="docs">פרטי זיהוי ומסמכים</button>
-        <button id="edit" type="button">עריכת הפרופיל</button>
-      </div>${complete() ? '' : '<p class="hint" id="submit-h" style="margin-top:8px">אפשר לשלוח אחרי שכל הסעיפים ברשימה מסומנים.</p>'}` : '';
-    return `${head}${status}${checklist}${actions}<h2>פרטי העסק</h2>${dl(bizRows(r))}${who()}`;
+    /* Investors can browse the feed once they have sent their details; the profile ranges stay editable. */
+    const feed = inv && s !== 'draft';
+    const btns = [
+      feed ? `<button type="button" data-go="feed" class="${editable() ? '' : 'pri'}">לעסקים שמתאימים לי</button>` : '',
+      editable() ? `<button id="submit-review" class="pri" type="button" ${complete() && !st.busy ? '' : 'disabled'} ${complete() ? '' : 'aria-describedby="submit-h"'}>${st.busy ? 'שולחים…' : s === 'rejected' ? 'שליחה מחדש לבדיקה' : 'שליחה לבדיקת הצוות'}</button>` : '',
+      editable() ? `<button type="button" data-go="docs">${inv ? 'אימות זהות' : 'פרטי זיהוי ומסמכים'}</button>` : '',
+      inv || editable() ? '<button id="edit" type="button">עריכת הפרופיל</button>' : '',
+    ].join('');
+    const actions = `<div class="btns">${btns}</div>${editable() && !complete() ? '<p class="hint" id="submit-h" style="margin-top:8px">אפשר לשלוח אחרי שכל הסעיפים ברשימה מסומנים.</p>' : ''}`;
+    const interests = inv && p.interests?.length ? `<h2>עסקים שהבעתי בהם עניין</h2><div class="list">${p.interests.map(x => `<div class="doc">
+      <b>${esc(x.name)}</b><span class="st">${esc(x.sector)} · ${esc(x.neighborhood)} · ${money(x.amount)} תמורת ${Number(x.pct)}% מהרווח</span>
+      <div><span class="chip">${DEAL[x.status] || x.status}</span></div></div>`).join('')}</div>` : '';
+    return `${head}${status}${checklist}${actions}${interests}<h2>${inv ? 'הפרופיל שלי' : 'פרטי העסק'}</h2>${dl(inv ? invRows(r) : bizRows(r))}${who()}`;
   },
 
-  /* The team's review screen. The database checks the team role again on every call. */
-  team: () => { const T = st.team; return `
+  /* The investor's feed: verified businesses inside the investor's ranges, one card at a time.
+     Drag the card or use the buttons. "Interested" opens once the team has approved the investor. */
+  feed: () => { const F = st.feed, r = st.profile.row;
+    const head = `<p class="brand">MiniVest</p><h1 id="title" tabindex="-1">עסקים שמתאימים לך</h1>
+      <p class="hint">הטווחים שלך: ${amountRange(r)} · ${pctRange(r)} · ${r.sectors?.length ? esc(r.sectors.join(', ')) : 'כל התחומים'}</p>
+      ${msgHtml()}`;
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" id="ranges" type="button">שינוי הטווחים</button></div>${who()}`;
+    if (!F) return `${head}<p role="status">טוענים עסקים…</p>${foot}`;
+    const lock = F.can_like ? '' : `<div class="box warn" id="like-h">אפשר לעיין ולדלג. הבעת עניין תיפתח אחרי שהצוות יאשר את הזהות שלך.</div>`;
+    if (!F.items.length) return `${head}${lock}
+      <div class="box">${F.outside ? `אין כרגע עוד עסקים בטווחים שלך. עוד ${F.outside} עסקים מאומתים נמצאים מחוץ לטווח, ואפשר להרחיב אותו.` : 'אין כרגע עוד עסקים מאומתים להצגה. כדאי לחזור בהמשך.'}</div>
+      ${F.passed ? `<div class="btns"><button id="unpass" type="button" ${st.busy ? 'disabled' : ''}>להציג שוב ${F.passed} עסקים שדילגתי עליהם</button></div>` : ''}${foot}`;
+    const b = F.items[0];
+    return `${head}${lock}
+      <p class="hint">עסק 1 מתוך ${F.items.length}${F.outside ? ` · עוד ${F.outside} מחוץ לטווח שלך` : ''}</p>
+      <article class="card" id="card" aria-labelledby="card-name">
+        <span class="tag like" aria-hidden="true">מעוניין</span><span class="tag pass" aria-hidden="true">דלג</span>
+        <h2 id="card-name">${esc(b.name)}</h2>
+        <p class="hint">${esc(b.sector)} · ${esc(b.neighborhood)}</p>
+        <div class="ask"><div><span>מבקש</span><b>${money(b.requested_amount)}</b></div><div><span>מציע מהרווח השנתי</span><b>${Number(b.offered_pct)}%</b></div></div>
+        <p><b>ייעוד הכסף:</b> ${esc(b.purpose)}</p>
+        ${b.description ? `<p>${esc(b.description)}</p>` : ''}
+        ${b.strengths ? `<p><b>חוזקות:</b> ${esc(b.strengths)}</p>` : ''}
+        <p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל ${b.profile_score}/10` : ''}</p>
+        <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p>
+      </article>
+      <div class="deck">
+        <button id="pass" type="button" ${st.busy ? 'disabled' : ''}>✕ דלג</button>
+        <button id="like" class="pri" type="button" ${st.busy || !F.can_like ? 'disabled' : ''} ${F.can_like ? '' : 'aria-describedby="like-h"'}>✓ מעוניין</button>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:8px">אפשר גם לגרור את הכרטיס: ימינה למעוניין, שמאלה לדלג.</p>
+      ${foot}`; },
+
+  /* The team's review screen, for businesses and investors. The database checks the team role again on every call. */
+  team: () => { const T = st.team, inv = T.who === 'inv'; return `
     <p class="brand">MiniVest · צוות</p>
-    <h1 id="title" tabindex="-1">בדיקת עסקים</h1>
+    <h1 id="title" tabindex="-1">${inv ? 'בדיקת משקיעים' : 'בדיקת עסקים'}</h1>
     ${msgHtml()}
+    <div class="tabs" role="group" aria-label="סוג חשבון">${[['biz', 'עסקים'], ['inv', 'משקיעים']].map(([w, l]) =>
+      `<button type="button" class="small" data-who="${w}" aria-pressed="${T.who === w}">${l}</button>`).join('')}</div>
     <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${['pending', 'rejected', 'approved'].map(t =>
       `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${STATUS[t]}</button>`).join('')}</div>
     ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map((b, n) => {
       const h = b.submitted_at ? workHours(b.submitted_at) : 0, late = T.tab === 'pending' && h > REVIEW_HOURS;
-      return `<button type="button" class="item" data-biz="${n}"><b>${esc(b.name)}</b>
-        <span class="hint">${esc(b.sector)} · ${esc(b.neighborhood)} · <bdi dir="ltr">${esc(b.owner_email)}</bdi></span>
+      return `<button type="button" class="item" data-item="${n}"><b>${esc(inv ? b.kyc_name || b.name : b.name)}</b>
+        <span class="hint">${inv ? amountRange(b) : `${esc(b.sector)} · ${esc(b.neighborhood)}`} · <bdi dir="ltr">${esc(b.owner_email)}</bdi></span>
         <span class="hint">${T.tab === 'pending' ? `נשלח ב־${when(b.submitted_at)} · ${h} שעות עבודה` : `נבדק ב־${when(b.reviewed_at)}`}
         ${late ? ' <span class="chip warn">עבר את 48 השעות</span>' : ''}</span></button>`; }).join('')}</div>`
-      : `<p>אין עסקים בסטטוס "${STATUS[T.tab]}".</p>`}
+      : `<p>אין ${inv ? 'משקיעים' : 'עסקים'} בסטטוס "${STATUS[T.tab]}".</p>`}
     <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
     ${who()}`; },
 
-  teamBiz: () => { const b = st.team.open, pending = b.review_status === 'pending'; return `
+  teamItem: () => { const b = st.team.open, inv = st.team.who === 'inv', pending = b.review_status === 'pending'; return `
     <p class="brand">MiniVest · צוות</p>
-    <h1 id="title" tabindex="-1">${esc(b.name)}</h1>
+    <h1 id="title" tabindex="-1">${esc(inv ? b.kyc_name || b.name : b.name)}</h1>
     <p><span class="chip${pending ? ' warn' : ''}">${STATUS[b.review_status]}</span>
       ${b.submitted_at ? ` נשלח ב־${when(b.submitted_at)} (${workHours(b.submitted_at)} שעות עבודה)` : ''}</p>
     ${msgHtml()}
-    <h2>בעל העסק</h2>
+    <h2>${inv ? 'המשקיע' : 'בעל העסק'}</h2>
     ${dl([['חשבון', `${b.owner_name || ''} (${b.owner_email})`], ['שם בתעודת הזהות', b.kyc_name || 'חסר'], ['מספר זהות', b.kyc_id || 'חסר']])}
-    <h2>מסמכים</h2>
-    <div class="list">${DOCS.map(d => { const f = (b.docs || []).find(x => x.kind === d.kind); return `<div class="doc">
+    <h2>${inv ? 'מסמך' : 'מסמכים'}</h2>
+    <div class="list">${docsFor(st.team.who).map(d => { const f = (b.docs || []).find(x => x.kind === d.kind); return `<div class="doc">
       <b>${d.label}</b>${f ? `<span class="st"><bdi>${esc(f.file_name)}</bdi> (${kb(f.size_bytes)})</span>
       <div><button class="small" type="button" data-doc="${f.id}">פתיחת הקובץ</button></div>` : '<span class="st err">לא הועלה</span>'}</div>`; }).join('')}</div>
-    <h2>פרטי העסק</h2>
-    ${dl([...bizRows(b), ['על העסק', b.description || '—'], ['חוזקות', b.strengths || '—']])}
+    <h2>${inv ? 'פרופיל המשקיע' : 'פרטי העסק'}</h2>
+    ${dl(inv ? [...invRows(b), ['מה מביא חוץ מכסף', b.strengths || '—']] : [...bizRows(b), ['על העסק', b.description || '—'], ['חוזקות', b.strengths || '—']])}
     ${pending ? `<form id="f" novalidate>
-      ${area('note', 'הערה לבעל העסק', { hint: 'חובה כשמחזירים לתיקון: מה חסר או לא תקין. בעל העסק יראה אותה.' })}
+      ${area('note', inv ? 'הערה למשקיע' : 'הערה לבעל העסק', { hint: `חובה כשמחזירים לתיקון: מה חסר או לא תקין. ${inv ? 'המשקיע' : 'בעל העסק'} יראה אותה.` })}
       <div class="btns">
-        <button id="approve" class="pri" type="button" ${st.busy ? 'disabled' : ''}>אישור העסק</button>
+        <button id="approve" class="pri" type="button" ${st.busy ? 'disabled' : ''}>${inv ? 'אישור המשקיע' : 'אישור העסק'}</button>
         <button id="reject" class="danger" type="button" ${st.busy ? 'disabled' : ''}>החזרה לתיקון</button>
       </div></form>` : b.review_note ? `<div class="box">הערת הצוות: ${esc(b.review_note)}</div>` : ''}
     <div class="row"><button class="link" data-go="team">חזרה לרשימה</button></div>
@@ -465,6 +532,7 @@ const VIEWS = {
 function render(focusTitle) {
   app.removeAttribute('aria-busy');
   app.innerHTML = VIEWS[st.step]();
+  if (st.step === 'feed') wireDrag();
   /* On the code screen the only thing to do is type the code, so go straight to its field. */
   if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
@@ -564,8 +632,8 @@ async function save(table, row) {
       st.profile = { role: 'biz', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], row: res[0] };
       return isNew ? go('docs', 'הפרופיל נשמר. נשארו פרטי זיהוי ומסמכים.', 'ok') : go('home', 'הפרופיל נשמר.', 'ok');
     }
-    st.profile = { role: 'inv', row: res[0] };
-    go('home', 'הפרופיל נשמר.', 'ok');
+    st.profile = { role: 'inv', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0] };
+    isNew ? go('docs', 'הפרופיל נשמר. נשאר לאמת את הזהות.', 'ok') : go('home', 'הפרופיל נשמר.', 'ok');
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
@@ -641,7 +709,7 @@ async function onSubmitReview() {
   try {
     const d = await rpc('submit_for_review');
     Object.assign(st.profile.row, d, { review_note: null });
-    st.busy = false; go('home', 'נשלח לבדיקת הצוות.', 'ok');
+    st.busy = false; go('home', st.profile.role === 'inv' ? 'נשלח לבדיקת הצוות. בינתיים אפשר לעיין בעסקים.' : 'נשלח לבדיקת הצוות.', 'ok');
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
@@ -658,26 +726,95 @@ async function openDoc(id) {
   } catch (e) { w?.close(); if (!lostSession(e)) { st.msg = e.message; st.kind = 'bad'; repaint(); announce(e.message); } }
 }
 
+/* ---------- Investor feed ---------- */
+async function openFeed(msg = '', kind = 'ok') {
+  st.feed = null; go('feed', msg, kind);
+  try { st.feed = await rpc('investor_feed'); repaint(); }
+  catch (e) { if (!lostSession(e)) { st.feed = { items: [], outside: 0, passed: 0, can_like: false }; fail(e.message, null); } }
+}
+
+/* Record a swipe on the top card. The card slides out while the database saves it. */
+async function onSwipe(dir) {
+  const F = st.feed, b = F?.items[0];
+  if (!b || st.busy || (dir === 'like' && !F.can_like)) return;
+  st.busy = true;
+  const card = document.getElementById('card');
+  if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    card.style.transition = 'transform .2s ease, opacity .2s ease';
+    card.style.transform = `translateX(${dir === 'like' ? '' : '-'}120%) rotate(${dir === 'like' ? 8 : -8}deg)`;
+    card.style.opacity = '0';
+  }
+  try {
+    await rpc('swipe', { p_business_id: b.id, p_direction: dir });
+    F.items.shift();
+    if (dir === 'pass') F.passed++;
+    else st.profile.interests = [{ name: b.name, sector: b.sector, neighborhood: b.neighborhood, amount: b.requested_amount,
+      pct: b.offered_pct, status: 'interested' }, ...(st.profile.interests || [])];
+    st.busy = false; st.msg = dir === 'like' ? `הבעת עניין ב"${b.name}". אפשר לראות את זה בחשבון שלך.` : ''; st.kind = 'ok';
+    render(false);
+    announce(dir === 'like' ? st.msg : `דילגת על ${b.name}.`);
+    (document.getElementById(dir) && !document.getElementById(dir).disabled ? document.getElementById(dir) : document.getElementById('title'))?.focus();
+  } catch (e) { st.busy = false; if (!lostSession(e)) { render(false); fail(e.message, null); } }
+}
+
+/* Drag the card: right for interested, left to skip. Short drags snap back. Vertical scrolling still works (touch-action). */
+function wireDrag() {
+  const el = document.getElementById('card'); if (!el) return;
+  let x0 = null, dx = 0;
+  const reset = () => { el.style.transform = ''; el.style.setProperty('--like', 0); el.style.setProperty('--pass', 0); };
+  el.addEventListener('pointerdown', e => {
+    if (st.busy || e.button !== 0) return;
+    x0 = e.clientX; dx = 0; el.classList.add('drag');
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener('pointermove', e => {
+    if (x0 == null) return;
+    dx = e.clientX - x0;
+    if (dx > 0 && !st.feed.can_like) dx = Math.min(dx, 30); /* cannot swipe "interested" yet */
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+    el.style.setProperty('--like', Math.max(0, Math.min(1, dx / SWIPE_PX)));
+    el.style.setProperty('--pass', Math.max(0, Math.min(1, -dx / SWIPE_PX)));
+  });
+  const end = () => {
+    if (x0 == null) return;
+    x0 = null; el.classList.remove('drag');
+    if (dx >= SWIPE_PX) onSwipe('like');
+    else if (dx <= -SWIPE_PX) onSwipe('pass');
+    else reset();
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+
+async function onUnpass() {
+  setBusy(true);
+  try { const n = await rpc('reset_passes'); st.busy = false; openFeed(`${n} עסקים חזרו לרשימה.`); }
+  catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
-  try { st.team.list = await rpc('team_businesses', { p_status: tab }); st.busy = false; repaint(); }
+  try { st.team.list = await rpc(st.team.who === 'inv' ? 'team_investors' : 'team_businesses', { p_status: tab }); st.busy = false; repaint(); }
   catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
 }
 async function onReview(approve) {
-  const b = st.team.open, note = (document.getElementById('note')?.value || '').trim();
+  const b = st.team.open, inv = st.team.who === 'inv', note = (document.getElementById('note')?.value || '').trim();
   if (!approve && !note) return fail(DB_ERR.NOTE_REQUIRED, 'note');
   setBusy(true);
   try {
-    await rpc('review_business', { p_business_id: b.id, p_approve: approve, p_note: note || null });
+    if (inv) await rpc('review_investor', { p_investor_id: b.id, p_approve: approve, p_note: note || null });
+    else await rpc('review_business', { p_business_id: b.id, p_approve: approve, p_note: note || null });
     st.busy = false;
-    openTeam('pending', approve ? `"${b.name}" אושר ומוצג למשקיעים.` : `"${b.name}" הוחזר לבעל העסק לתיקון.`);
+    const name = inv ? b.kyc_name || b.name : b.name;
+    openTeam('pending', approve
+      ? (inv ? `החשבון של "${name}" אושר. מעכשיו אפשר להביע בו עניין בעסקים.` : `"${name}" אושר ומוצג למשקיעים.`)
+      : `הבקשה של "${name}" הוחזרה לתיקון.`);
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; st.profile = null; st.editing = false; st.upl = {}; jwt = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.feed = null; st.editing = false; st.upl = {}; jwt = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {
@@ -688,12 +825,17 @@ app.addEventListener('submit', e => {
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
   if (t.dataset.go === 'team') openTeam(st.team.tab);
+  else if (t.dataset.go === 'feed') openFeed();
   else if (t.dataset.go) { clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
   else if (t.dataset.role) { st.editing = false; go(t.dataset.role); }
   else if (t.dataset.doc) openDoc(t.dataset.doc);
+  else if (t.dataset.who) { st.team.who = t.dataset.who; openTeam('pending'); }
   else if (t.dataset.tab) openTeam(t.dataset.tab);
-  else if (t.dataset.biz) { st.team.open = st.team.list[+t.dataset.biz]; go('teamBiz'); }
-  else if (t.id === 'edit') { st.editing = true; go(st.profile.role); }
+  else if (t.dataset.item) { st.team.open = st.team.list[+t.dataset.item]; go('teamItem'); }
+  else if (t.id === 'edit' || t.id === 'ranges') { st.editing = true; go(st.profile.role); }
+  else if (t.id === 'like') onSwipe('like');
+  else if (t.id === 'pass') onSwipe('pass');
+  else if (t.id === 'unpass') onUnpass();
   else if (t.id === 'submit-review') onSubmitReview();
   else if (t.id === 'approve') onReview(true);
   else if (t.id === 'reject') onReview(false);

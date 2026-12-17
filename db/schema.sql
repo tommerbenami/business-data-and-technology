@@ -52,6 +52,13 @@ create table public.investors (
   -- signup-auth: investor account (null for seed rows), last edit
   user_id       uuid unique default auth.uid() references neon_auth."user"(id) on delete cascade,
   updated_at    timestamptz not null default now(),
+  -- signup-auth: the team's KYC review, as for businesses. Seed rows are 'approved'. Only an approved
+  -- investor can express interest; from 'pending' on, the investor can already browse the feed.
+  review_status text not null default 'draft' check (review_status in ('draft','pending','approved','rejected')),
+  submitted_at  timestamptz,
+  reviewed_at   timestamptz,
+  reviewed_by   uuid references neon_auth."user"(id) on delete set null,
+  review_note   text,
   check (min_amount <= max_amount),
   check (min_pct <= max_pct)
 );
@@ -84,6 +91,19 @@ create table public.business_documents (
   content      bytea not null,
   uploaded_at  timestamptz not null default now(),
   unique (business_id, kind)
+);
+
+-- The investor's ID card. Ids come from the same sequence as business_documents, so get_document() can take either.
+create table public.investor_documents (
+  id           bigint primary key default nextval('public.business_documents_id_seq'),
+  investor_id  text not null references public.investors(id) on delete cascade,
+  kind         text not null check (kind in ('id_card')),
+  file_name    text not null,
+  mime_type    text not null check (mime_type in ('application/pdf','image/jpeg','image/png')),
+  size_bytes   integer not null check (size_bytes > 0 and size_bytes <= 4194304),
+  content      bytea not null,
+  uploaded_at  timestamptz not null default now(),
+  unique (investor_id, kind)
 );
 
 -- ---------------------------------------------------------------- matching and deals
@@ -223,6 +243,7 @@ alter table public.businesses         enable row level security;
 alter table public.investors          enable row level security;
 alter table public.owner_kyc          enable row level security;
 alter table public.business_documents enable row level security;
+alter table public.investor_documents enable row level security;
 
 create policy businesses_select on public.businesses for select to authenticated using (owner_user_id = auth.uid() or public.is_team());
 create policy businesses_own_insert on public.businesses for insert to authenticated with check (owner_user_id = auth.uid());
@@ -233,7 +254,10 @@ create policy businesses_own_update on public.businesses for update to authentic
 create policy owner_kyc_select on public.owner_kyc for select to authenticated using (user_id = auth.uid() or public.is_team());
 create policy business_documents_select on public.business_documents for select to authenticated
   using (public.is_team() or exists (select 1 from public.businesses b where b.id = business_id and b.owner_user_id = auth.uid()));
-create policy investors_own_select  on public.investors  for select to authenticated using (user_id = auth.uid());
+create policy investor_documents_select on public.investor_documents for select to authenticated
+  using (public.is_team() or exists (select 1 from public.investors i where i.id = investor_id and i.user_id = auth.uid()));
+-- Investors don't read businesses directly: their feed comes from investor_feed(), with only the public columns.
+create policy investors_select      on public.investors  for select to authenticated using (user_id = auth.uid() or public.is_team());
 create policy investors_own_insert  on public.investors  for insert to authenticated with check (user_id = auth.uid());
 create policy investors_own_update  on public.investors  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
@@ -247,18 +271,20 @@ grant insert (name, neighborhood, strengths, min_amount, max_amount, min_pct, ma
 -- KYC and documents are written only through the functions below; the file content is read only through get_document().
 grant select on public.owner_kyc to authenticated;
 grant select (id, business_id, kind, file_name, mime_type, size_bytes, uploaded_at) on public.business_documents to authenticated;
--- The other tables have no grants yet, so the Data API cannot reach them.
+grant select (id, investor_id, kind, file_name, mime_type, size_bytes, uploaded_at) on public.investor_documents to authenticated;
+-- The other tables (swipes, deals, ...) have no grants, so the Data API reaches them only through the functions below.
 
 -- ---------------------------------------------------------------- signup-auth: functions the page calls (POST /rpc/<name>)
 -- security definer, so each one checks the caller itself. Errors are raised as short codes
 -- (LOCKED, BAD_ID, BAD_TYPE, TOO_BIG, MISSING:..., NOT_TEAM, ...) that the page turns into Hebrew messages.
 
--- Owner: save name and ID number. Locked while the business is pending or approved.
+-- Business owner or investor: save name and ID number. Locked while their review is pending or approved.
 create function public.save_kyc(p_full_name text, p_id_number text) returns json language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'NOT_SIGNED_IN' using errcode = '42501'; end if;
-  if exists (select 1 from businesses where owner_user_id = uid and review_status in ('pending','approved')) then raise exception 'LOCKED'; end if;
+  if exists (select 1 from businesses where owner_user_id = uid and review_status in ('pending','approved'))
+     or exists (select 1 from investors where user_id = uid and review_status in ('pending','approved')) then raise exception 'LOCKED'; end if;
   if coalesce(btrim(p_full_name), '') = '' then raise exception 'NAME_REQUIRED'; end if;
   if not il_id_valid(p_id_number) then raise exception 'BAD_ID'; end if;
   insert into owner_kyc (user_id, full_name, id_number) values (uid, btrim(p_full_name), p_id_number)
@@ -266,16 +292,18 @@ begin
   return json_build_object('full_name', btrim(p_full_name), 'id_number', p_id_number);
 end $$;
 
--- Owner: upload (or replace) one document, sent as base64. Checks the type by the file's first bytes, not only its name.
+-- Business owner or investor: upload (or replace) one document, sent as base64.
+-- Checks the type by the file's first bytes, not only its name. Investors upload only the ID card.
 create function public.upload_document(p_kind text, p_file_name text, p_mime_type text, p_data text) returns json language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); bid text; st text; bytes bytea;
+declare uid uuid := auth.uid(); bid text; iid text; st text; bytes bytea;
         fname text := left(coalesce(nullif(btrim(p_file_name), ''), 'file'), 200); doc_id bigint;
 begin
   if uid is null then raise exception 'NOT_SIGNED_IN' using errcode = '42501'; end if;
   select b.id, b.review_status into bid, st from businesses b where b.owner_user_id = uid;
-  if bid is null then raise exception 'NO_BUSINESS'; end if;
+  if bid is null then select i.id, i.review_status into iid, st from investors i where i.user_id = uid; end if;
+  if bid is null and iid is null then raise exception 'NO_PROFILE'; end if;
   if st not in ('draft','rejected') then raise exception 'LOCKED'; end if;
-  if p_kind not in ('id_card','registration','invoice') then raise exception 'BAD_KIND'; end if;
+  if (bid is not null and p_kind not in ('id_card','registration','invoice')) or (iid is not null and p_kind <> 'id_card') then raise exception 'BAD_KIND'; end if;
   begin bytes := decode(p_data, 'base64'); exception when others then raise exception 'BAD_FILE'; end;
   if bytes is null or octet_length(bytes) = 0 then raise exception 'BAD_FILE'; end if;
   if octet_length(bytes) > 4194304 then raise exception 'TOO_BIG'; end if;
@@ -284,39 +312,61 @@ begin
        or (p_mime_type = 'image/jpeg'      and substring(bytes from 1 for 3) = '\xffd8ff'::bytea)) then
     raise exception 'BAD_TYPE';
   end if;
-  insert into business_documents (business_id, kind, file_name, mime_type, size_bytes, content)
-  values (bid, p_kind, fname, p_mime_type, octet_length(bytes), bytes)
-  on conflict (business_id, kind) do update set file_name = excluded.file_name, mime_type = excluded.mime_type,
-    size_bytes = excluded.size_bytes, content = excluded.content, uploaded_at = now()
-  returning id into doc_id;
+  if bid is not null then
+    insert into business_documents (business_id, kind, file_name, mime_type, size_bytes, content)
+    values (bid, p_kind, fname, p_mime_type, octet_length(bytes), bytes)
+    on conflict (business_id, kind) do update set file_name = excluded.file_name, mime_type = excluded.mime_type,
+      size_bytes = excluded.size_bytes, content = excluded.content, uploaded_at = now()
+    returning id into doc_id;
+  else
+    insert into investor_documents (investor_id, kind, file_name, mime_type, size_bytes, content)
+    values (iid, p_kind, fname, p_mime_type, octet_length(bytes), bytes)
+    on conflict (investor_id, kind) do update set file_name = excluded.file_name, mime_type = excluded.mime_type,
+      size_bytes = excluded.size_bytes, content = excluded.content, uploaded_at = now()
+    returning id into doc_id;
+  end if;
   return json_build_object('id', doc_id, 'kind', p_kind, 'file_name', fname, 'mime_type', p_mime_type,
                            'size_bytes', octet_length(bytes), 'uploaded_at', now());
 end $$;
 
--- Owner: send for review once KYC and all three documents are in.
+-- Business owner or investor: send for review once KYC and the documents are in
+-- (a business: ID card, registration, invoice; an investor: ID card).
 create function public.submit_for_review() returns json language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); b businesses%rowtype; k text; missing text[] := '{}';
+declare uid uuid := auth.uid(); b businesses%rowtype; i investors%rowtype; k text; missing text[] := '{}';
 begin
   if uid is null then raise exception 'NOT_SIGNED_IN' using errcode = '42501'; end if;
-  select * into b from businesses where owner_user_id = uid;
-  if not found then raise exception 'NO_BUSINESS'; end if;
-  if b.review_status not in ('draft','rejected') then raise exception 'LOCKED'; end if;
   if not exists (select 1 from owner_kyc where user_id = uid) then missing := missing || 'kyc'::text; end if;
-  foreach k in array array['id_card','registration','invoice'] loop
-    if not exists (select 1 from business_documents where business_id = b.id and kind = k) then missing := missing || k; end if;
-  end loop;
+  select * into b from businesses where owner_user_id = uid;
+  if found then
+    if b.review_status not in ('draft','rejected') then raise exception 'LOCKED'; end if;
+    foreach k in array array['id_card','registration','invoice'] loop
+      if not exists (select 1 from business_documents where business_id = b.id and kind = k) then missing := missing || k; end if;
+    end loop;
+    if cardinality(missing) > 0 then raise exception 'MISSING:%', array_to_string(missing, ','); end if;
+    update businesses set review_status = 'pending', submitted_at = now(), review_note = null where id = b.id;
+    return json_build_object('review_status', 'pending', 'submitted_at', now());
+  end if;
+  select * into i from investors where user_id = uid;
+  if not found then raise exception 'NO_PROFILE'; end if;
+  if i.review_status not in ('draft','rejected') then raise exception 'LOCKED'; end if;
+  if not exists (select 1 from investor_documents where investor_id = i.id and kind = 'id_card') then missing := missing || 'id_card'::text; end if;
   if cardinality(missing) > 0 then raise exception 'MISSING:%', array_to_string(missing, ','); end if;
-  update businesses set review_status = 'pending', submitted_at = now(), review_note = null where id = b.id;
+  update investors set review_status = 'pending', submitted_at = now(), review_note = null where id = i.id;
   return json_build_object('review_status', 'pending', 'submitted_at', now());
 end $$;
 
--- Owner or team: one document's content, as base64.
+-- The document's owner or the team: one document's content (business or investor), as base64.
 create function public.get_document(p_id bigint) returns json language plpgsql security definer set search_path = public as $$
 declare r record;
 begin
-  select d.file_name, d.mime_type, d.content, b.owner_user_id into r
+  select d.file_name, d.mime_type, d.content, b.owner_user_id as uid into r
   from business_documents d join businesses b on b.id = d.business_id where d.id = p_id;
-  if not found or not (r.owner_user_id = auth.uid() or is_team()) then raise exception 'NOT_FOUND'; end if;
+  if not found then
+    select d.file_name, d.mime_type, d.content, i.user_id as uid into r
+    from investor_documents d join investors i on i.id = d.investor_id where d.id = p_id;
+    if not found then raise exception 'NOT_FOUND'; end if;
+  end if;
+  if not (r.uid = auth.uid() or is_team()) then raise exception 'NOT_FOUND'; end if;
   return json_build_object('file_name', r.file_name, 'mime_type', r.mime_type, 'data', translate(encode(r.content, 'base64'), E'\n', ''));
 end $$;
 
@@ -350,10 +400,116 @@ begin
     where b.review_status = p_status and b.owner_user_id is not null) x), '[]'::json);
 end $$;
 
+-- Team: approve an investor (they can then express interest) or send back with a note.
+create function public.review_investor(p_investor_id text, p_approve boolean, p_note text) returns json language plpgsql security definer set search_path = public as $$
+declare note text := nullif(btrim(p_note), '');
+begin
+  if not is_team() then raise exception 'NOT_TEAM' using errcode = '42501'; end if;
+  if not p_approve and note is null then raise exception 'NOTE_REQUIRED'; end if;
+  update investors set review_status = case when p_approve then 'approved' else 'rejected' end,
+    reviewed_at = now(), reviewed_by = auth.uid(), review_note = note
+  where id = p_investor_id and review_status = 'pending';
+  if not found then raise exception 'NOT_PENDING'; end if;
+  return json_build_object('review_status', case when p_approve then 'approved' else 'rejected' end);
+end $$;
+
+-- Team: investors with accounts in one review status, with account, KYC and document details.
+create function public.team_investors(p_status text) returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_team() then raise exception 'NOT_TEAM' using errcode = '42501'; end if;
+  return coalesce((select json_agg(x order by x.submitted_at) from (
+    select i.id, i.name, i.neighborhood, i.min_amount, i.max_amount, i.min_pct, i.max_pct, i.sectors, i.strengths,
+           i.review_status, i.submitted_at, i.reviewed_at, i.review_note,
+           u.email as owner_email, u.name as owner_name, k.full_name as kyc_name, k.id_number as kyc_id,
+           (select json_agg(json_build_object('id', d.id, 'kind', d.kind, 'file_name', d.file_name,
+                   'mime_type', d.mime_type, 'size_bytes', d.size_bytes) order by d.kind)
+            from investor_documents d where d.investor_id = i.id) as docs
+    from investors i
+    left join neon_auth."user" u on u.id = i.user_id
+    left join owner_kyc k on k.user_id = i.user_id
+    where i.review_status = p_status and i.user_id is not null) x), '[]'::json);
+end $$;
+
+-- ---------------------------------------------------------------- signup-auth: the investor's feed and swipes
+
+-- Investor (after sending KYC): verified businesses inside their amount, % and sector ranges that they haven't
+-- swiped yet, best profile first, with only the columns investors may see. Also how many verified businesses
+-- are outside the ranges, how many were skipped, and whether the investor may express interest yet.
+create function public.investor_feed() returns json language plpgsql stable security definer set search_path = public as $$
+declare i investors%rowtype;
+begin
+  select * into i from investors where user_id = auth.uid();
+  if not found then raise exception 'NO_PROFILE'; end if;
+  if i.review_status = 'draft' then raise exception 'KYC_FIRST'; end if;
+  return json_build_object(
+    'can_like', i.review_status = 'approved',
+    'items', coalesce((select json_agg(x) from (
+      select b.id, b.name, b.sector, b.neighborhood, b.requested_amount, b.offered_pct, b.purpose,
+             b.description, b.strengths, b.annual_turnover, b.profile_score
+      from businesses b
+      where b.published and b.verified
+        and b.requested_amount between i.min_amount and i.max_amount
+        and b.offered_pct between i.min_pct and i.max_pct
+        and (cardinality(i.sectors) = 0 or b.sector = any (i.sectors))
+        and not exists (select 1 from swipes s where s.investor_id = i.id and s.business_id = b.id)
+      order by b.profile_score desc nulls last, b.created_at, b.id) x), '[]'::json),
+    'outside', (select count(*) from businesses b where b.published and b.verified
+        and not exists (select 1 from swipes s where s.investor_id = i.id and s.business_id = b.id)
+        and not (b.requested_amount between i.min_amount and i.max_amount
+                 and b.offered_pct between i.min_pct and i.max_pct
+                 and (cardinality(i.sectors) = 0 or b.sector = any (i.sectors)))),
+    'passed', (select count(*) from swipes s where s.investor_id = i.id and s.direction = 'pass'));
+end $$;
+
+-- Investor: swipe a business. 'pass' is allowed from 'pending' on; 'like' only once approved, and it opens an
+-- 'interested' deal at the business's requested amount and %.
+create function public.swipe(p_business_id text, p_direction text) returns json language plpgsql security definer set search_path = public as $$
+declare i investors%rowtype; b businesses%rowtype;
+begin
+  select * into i from investors where user_id = auth.uid();
+  if not found then raise exception 'NO_PROFILE'; end if;
+  if i.review_status = 'draft' then raise exception 'KYC_FIRST'; end if;
+  if p_direction not in ('like','pass') then raise exception 'BAD_DIRECTION'; end if;
+  if p_direction = 'like' and i.review_status <> 'approved' then raise exception 'NOT_APPROVED'; end if;
+  select * into b from businesses where id = p_business_id and published and verified;
+  if not found then raise exception 'NOT_FOUND'; end if;
+  insert into swipes (investor_id, business_id, direction) values (i.id, b.id, p_direction)
+  on conflict (investor_id, business_id) do update set direction = excluded.direction, created_at = now();
+  if p_direction = 'like' then
+    insert into deals (business_id, investor_id, amount, pct) values (b.id, i.id, b.requested_amount, b.offered_pct)
+    on conflict (business_id, investor_id) do nothing;
+  end if;
+  return json_build_object('business_id', b.id, 'direction', p_direction);
+end $$;
+
+-- Investor: bring skipped businesses back into the feed. Returns how many.
+create function public.reset_passes() returns integer language plpgsql security definer set search_path = public as $$
+declare iid text; n integer;
+begin
+  select id into iid from investors where user_id = auth.uid();
+  if iid is null then raise exception 'NO_PROFILE'; end if;
+  delete from swipes where investor_id = iid and direction = 'pass';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- Investor: their deals (the businesses they expressed interest in), newest first.
+create function public.my_interests() returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  return coalesce((select json_agg(x order by x.created_at desc) from (
+    select d.id, d.status, d.amount, d.pct, d.created_at, b.name, b.sector, b.neighborhood
+    from deals d join investors i on i.id = d.investor_id join businesses b on b.id = d.business_id
+    where i.user_id = auth.uid()) x), '[]'::json);
+end $$;
+
 revoke execute on function public.is_team(), public.il_id_valid(text), public.save_kyc(text, text),
   public.upload_document(text, text, text, text), public.submit_for_review(), public.get_document(bigint),
-  public.review_business(text, boolean, text), public.team_businesses(text) from public;
+  public.review_business(text, boolean, text), public.team_businesses(text),
+  public.review_investor(text, boolean, text), public.team_investors(text), public.investor_feed(),
+  public.swipe(text, text), public.reset_passes(), public.my_interests() from public;
 grant execute on function public.is_team(), public.il_id_valid(text), public.save_kyc(text, text),
   public.upload_document(text, text, text, text), public.submit_for_review(), public.get_document(bigint),
-  public.review_business(text, boolean, text), public.team_businesses(text) to authenticated;
+  public.review_business(text, boolean, text), public.team_businesses(text),
+  public.review_investor(text, boolean, text), public.team_investors(text), public.investor_feed(),
+  public.swipe(text, text), public.reset_passes(), public.my_interests() to authenticated;
 -- After changing tables or functions, refresh the Data API schema cache (Neon's update_data_api, or the Console).
