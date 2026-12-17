@@ -197,14 +197,14 @@ async function call(path, body) {
 }
 
 /* ---------- Data API: a short-lived JWT from Neon Auth; row-level security and the database functions decide what each user may do ---------- */
-let jwt = null, jwtExp = 0;
+let jwt = null, jwtExp = 0, uid = null; /* uid: the signed-in user's id, from the token */
 async function token() {
   if (jwt && Date.now() < jwtExp - 30000) return jwt;
   let r;
   try { r = await fetch(AUTH + '/token', { credentials: 'include' }); } catch (e) { r = null; }
   if (!r?.ok) throw { code: 'NO_SESSION', message: 'החיבור לחשבון פג. צריך להתחבר מחדש.' };
   jwt = (await r.json()).token;
-  try { jwtExp = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; }
+  try { const c = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); jwtExp = c.exp * 1000; uid = c.sub; }
   catch (e) { jwtExp = Date.now() + 60000; }
   return jwt;
 }
@@ -235,12 +235,17 @@ async function db(path, method = 'GET', body) {
 }
 const rpc = (fn, body = {}) => db('/rpc/' + fn, 'POST', body);
 
+/* Always filter by the user's own id: the team may read every row, so "the first row I can see" is not enough. */
 async function loadProfile() {
-  const [b] = await db('/businesses?select=*&limit=1');
-  const [i] = b ? [] : await db('/investors?select=*&limit=1');
+  await token();
+  if (!uid) throw { code: 'NO_SESSION', message: 'החיבור לחשבון פג. צריך להתחבר מחדש.' };
+  const me = encodeURIComponent(uid);
+  const [b] = await db(`/businesses?select=*&owner_user_id=eq.${me}`);
+  const [i] = b ? [] : await db(`/investors?select=*&user_id=eq.${me}`);
   if (!b && !i) return null;
-  const [kyc] = await db('/owner_kyc?select=full_name,id_number');
-  const docs = await db(`/${b ? 'business' : 'investor'}_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at`);
+  const [kyc] = await db(`/owner_kyc?select=full_name,id_number&user_id=eq.${me}`);
+  const docs = await db(b ? `/business_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&business_id=eq.${encodeURIComponent(b.id)}`
+    : `/investor_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&investor_id=eq.${encodeURIComponent(i.id)}`);
   const p = { role: b ? 'biz' : 'inv', row: b || i, kyc: kyc || null, docs };
   if (i) p.interests = await rpc('my_interests');
   return p;
@@ -587,7 +592,7 @@ async function onSignin(v) {
   setBusy(true);
   try {
     const d = await call('/sign-in/email', { email: st.email, password: v.pw });
-    st.user = d?.user || null; jwt = null; enter();
+    st.user = d?.user || null; jwt = null; uid = null; enter();
   } catch (e) {
     st.busy = false;
     if (e.code === 'EMAIL_NOT_VERIFIED') { startWait(); return go('verify', e.message, 'ok'); }
@@ -814,7 +819,7 @@ async function onReview(approve) {
 
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; st.profile = null; st.feed = null; st.editing = false; st.upl = {}; jwt = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.feed = null; st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {
