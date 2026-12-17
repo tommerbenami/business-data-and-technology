@@ -44,13 +44,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<main id="app" aria-live="off"></main>
+<main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script>
 {
 /* Neon Auth on MiniVest branch feature/signup-auth (br-orange-violet-bgrh7l59). */
 const AUTH = 'https://ep-lingering-hat-bgx0t85b.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
-const MIN_PW = 8, RESEND_SEC = 60;
+const MIN_PW = 8, RESEND_SEC = 60, OTP_MIN = 5; /* Neon Auth email OTP lifetime, in minutes */
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
@@ -139,7 +139,7 @@ const VIEWS = {
   verify: () => `
     <p class="brand">MiniVest</p>
     <h1 id="title" tabindex="-1">אימות האימייל</h1>
-    <p>שלחנו קוד בן 6 ספרות אל:<br><strong dir="ltr" class="addr">${esc(st.email)}</strong><br>הקוד בתוקף ל־15 דקות.</p>
+    <p>מקלידים כאן את הקוד בן 6 הספרות שנשלח אל:<br><strong dir="ltr" class="addr">${esc(st.email)}</strong><br>הקוד בתוקף ל־${OTP_MIN} דקות.</p>
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('otp', 'קוד אימות', 'text', { req: 1, auto: 'one-time-code', attrs: 'class="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"' })}
@@ -149,6 +149,7 @@ const VIEWS = {
       <button id="resend" type="button" ${st.wait > 0 || st.busy ? 'disabled' : ''}>${resendLabel()}</button>
       <button class="link" data-go="signup">אימייל אחר</button>
     </div>
+    <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>
     <p class="note">לא הגיע? כדאי לבדוק גם בתיקיית הספאם. המייל נשלח מ־<bdi dir="ltr">auth@mail.myneon.app</bdi>.</p>`,
 
   done: () => `
@@ -160,8 +161,10 @@ const VIEWS = {
 };
 
 function render(focusTitle) {
+  app.removeAttribute('aria-busy');
   app.innerHTML = VIEWS[st.step]();
-  if (focusTitle) document.getElementById('title').focus();
+  /* On the code screen the only thing to do is type the code, so go straight to its field. */
+  if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title')).focus();
 }
 function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {
@@ -183,7 +186,9 @@ async function onSignup(v) {
     const d = await call('/sign-up/email', { name: st.name, email: st.email, password: v.pw });
     st.busy = false;
     if (d?.user?.emailVerified) { st.user = d.user; return go('done'); }
-    startWait(); go('verify', 'החשבון נוצר. שלחנו קוד אימות למייל.', 'ok');
+    /* Neon Auth answers the same way when the email is already registered (no code is sent then),
+       so the message cannot claim a new account was created. */
+    startWait(); go('verify', 'אם זה חשבון חדש, שלחנו קוד אימות למייל. אם כבר נרשמת עם האימייל הזה, אפשר להתחבר.', 'ok');
   } catch (e) {
     if (e.code?.startsWith('USER_ALREADY_EXISTS')) { st.busy = false; return go('signin', e.message); }
     fail(e.message, e.code === 'INVALID_EMAIL' ? 'email' : e.code?.startsWith('PASSWORD') ? 'pw' : null);
@@ -241,7 +246,12 @@ app.addEventListener('click', e => {
   else if (t.id === 'resend') onResend();
   else if (t.id === 'out') onSignout();
 });
-app.addEventListener('input', e => { if (e.target.matches('input')) e.target.removeAttribute('aria-invalid'); });
+app.addEventListener('input', e => {
+  if (!e.target.matches('input')) return;
+  e.target.removeAttribute('aria-invalid');
+  /* An error is stale once the user starts fixing it. */
+  if (st.msg && st.kind === 'bad') { st.msg = ''; const m = app.querySelector('.msg'); if (m) m.textContent = ''; }
+});
 
 /* Already signed in? Show the account instead of the form. */
 fetch(AUTH + '/get-session', { credentials: 'include' })
