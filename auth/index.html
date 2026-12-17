@@ -11,24 +11,30 @@
   --ink:light-dark(#12201C,#E6F0EC); --muted:light-dark(#586966,#9DB0AA); --line:light-dark(#B9C7C3,#3A4D47);
   --accent:light-dark(#0C6A58,#3FC0A4); --accent-ink:light-dark(#FFFFFF,#06201A); --accent-soft:light-dark(#D9EFE8,#173A32);
   --bad:light-dark(#B0342A,#F08A80); --bad-soft:light-dark(#F7DEDA,#3C1A17); --good:light-dark(#17703A,#6FD598); --good-soft:light-dark(#D9EFE0,#143323);
+  --warn:light-dark(#7A5200,#F2C46D); --warn-soft:light-dark(#FBEFD5,#3A2D12);
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:24px 16px}
-main{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+main{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
 .brand{font-weight:700;color:var(--accent);margin:0 0 4px}
 h1{font-size:28px;line-height:1.15;margin:0 0 6px}
 h1:focus{outline:none}
+h2{font-size:18px;margin:6px 0 0}
 p{margin:0 0 16px;color:var(--muted)}
 form{display:grid;gap:14px}
 label{display:grid;gap:4px;font-weight:600}
 .hint{font-weight:400;font-size:14px;color:var(--muted)}
-input{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
-input[aria-invalid=true]{border-color:var(--bad)}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+input[type=file]{font-size:14px;padding:6px}
+textarea{resize:vertical}
+[aria-invalid=true]{border-color:var(--bad)}
 input.code{font-size:24px;letter-spacing:.4em;text-align:center;direction:ltr}
-input[type=email],input[type=password]{direction:ltr;text-align:right}
+input[type=email],input[type=password],input[type=number],input.ltr{direction:ltr;text-align:right}
 button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--bad);border-color:var(--bad)}
 button.link{border:0;background:none;color:var(--accent);text-decoration:underline;padding:10px 4px}
+button.small{min-height:36px;padding:4px 12px;font-size:14px}
 button:disabled{opacity:.55;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .msg{padding:10px 12px;border-radius:10px;margin:0 0 14px}
@@ -40,24 +46,86 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .addr{display:inline-block;overflow-wrap:anywhere;color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .note{font-size:13px;color:var(--muted);margin:18px 0 0}
+.choices{display:grid;gap:12px;margin:0 0 8px}
+button.choice{display:grid;gap:4px;text-align:right;padding:16px;border-width:2px;border-radius:12px}
+button.choice:hover{border-color:var(--accent);background:var(--accent-soft)}
+.choice span{font-weight:400;font-size:14px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px 12px;margin:0}
+legend{font-weight:600;padding:0 4px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:400;min-height:36px}
+.checks input{width:20px;height:20px;min-height:0;margin:0}
+.box{padding:10px 12px;border-radius:10px;margin:0 0 14px;background:var(--surface2);color:var(--ink)}
+.box.warn{background:var(--warn-soft);color:var(--warn)}
+.box.ok{background:var(--good-soft);color:var(--good)}
+.box.bad{background:var(--bad-soft);color:var(--bad)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.doc .st{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.doc .st.ok{color:var(--good)}
+.doc .st.err{color:var(--bad)}
+ul.check{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:4px}
+ul.check li{display:flex;gap:8px;align-items:baseline}
+ul.check .mark{width:1.2em;font-weight:700;text-align:center}
+ul.check .done .mark{color:var(--good)}
+ul.check .todo .mark{color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.list{display:grid;gap:8px;margin:0 0 14px}
+button.item{display:grid;gap:2px;text-align:right;width:100%;font-weight:400}
+button.item b{font-weight:700}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface2);color:var(--muted)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
 <div id="live" class="sr-only" aria-live="polite"></div>
+<datalist id="hoods"></datalist>
 <script>
 {
-/* Neon Auth on MiniVest branch feature/signup-auth (br-orange-violet-bgrh7l59). */
+/* Neon Auth and Data API on MiniVest branch feature/signup-auth (br-orange-violet-bgrh7l59). */
 const AUTH = 'https://ep-lingering-hat-bgx0t85b.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
+const DATA = 'https://ep-lingering-hat-bgx0t85b.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
 const MIN_PW = 8, RESEND_SEC = 60, OTP_MIN = 5; /* Neon Auth email OTP lifetime, in minutes */
+const MAX_FILE = 4 * 1024 * 1024, REVIEW_HOURS = 48; /* same limit as business_documents.size_bytes */
+/* Same list as the businesses_sector_check constraint and the prototype's SECTORS. */
+const SECTORS = ['מכולת', 'מאפייה', 'בית קפה', 'מספרה', 'מסעדה', 'חנות', 'סטודיו', 'שירותים'];
+const HOODS = ['בית הכרם', 'בקעה', 'גבעת שאול', 'גילה', 'האוניברסיטה', 'מחנה יהודה', 'נחלאות', 'עמק רפאים', 'קטמון', 'רחביה', 'תלפיות'];
+/* The documents a business owner uploads before the team reviews the business (spec: KYC, registration, latest invoice). */
+const DOCS = [
+  { kind: 'id_card', label: 'צילום תעודת זהות', hint: 'של בעל העסק, כולל הספח' },
+  { kind: 'registration', label: 'מסמך רישום עסק', hint: 'תעודת עוסק מורשה / פטור או תעודת התאגדות' },
+  { kind: 'invoice', label: 'חשבונית אחרונה', hint: 'חשבונית שהעסק הוציא לאחרונה' },
+];
+const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+const STATUS = { draft: 'טיוטה', pending: 'ממתין לבדיקה', approved: 'אושר', rejected: 'הוחזר לתיקון' };
+document.getElementById('hoods').innerHTML = HOODS.map(h => `<option value="${h}">`).join('');
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
-const st = { step: 'signup', email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0 };
+/* profile: null (none yet) or { role: 'biz' | 'inv', row, kyc, docs } from the database.
+   upl: per document kind, 'busy' or an error message while a file uploads.
+   team: the review screen's tab, list and the business opened in it. */
+const st = { step: 'signup', email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
+  profile: null, editing: false, loadErr: false, upl: {}, team: { tab: 'pending', list: [], open: null } };
 let timer = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => Number(n).toLocaleString('he-IL') + ' ₪';
+const num = s => { s = String(s ?? '').replace(/[,\s₪%]/g, ''); return s === '' ? null : Number(s); };
+const when = t => new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const kb = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1024 / 1024).toFixed(1) + ' MB';
+/* Israeli ID: 9 digits (shorter ones are left-padded with zeros) with a check digit. */
+const idNorm = s => { s = String(s).replace(/\D/g, ''); return s.length >= 5 && s.length <= 9 ? s.padStart(9, '0') : s; };
+const idValid = id => /^\d{9}$/.test(id) && [...id].reduce((sum, c, i) => { const n = +c * (i % 2 + 1); return sum + (n > 9 ? n - 9 : n); }, 0) % 10 === 0;
+/* Working hours since a time, counting Sunday to Thursday only. */
+function workHours(from) { let h = 0; for (let t = new Date(from).getTime() + 3600e3; t <= Date.now(); t += 3600e3) { const d = new Date(t).getDay(); if (d !== 5 && d !== 6) h++; } return h; }
 function announce(t) { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 60); }
 
 const ERR = {
@@ -72,6 +140,21 @@ const ERR = {
   OTP_EXPIRED: 'תוקף הקוד פג. אפשר לשלוח קוד חדש.',
   TOO_MANY_ATTEMPTS: 'יותר מדי ניסיונות. שלחו קוד חדש ונסו שוב.',
 };
+/* Errors raised by the database functions (db/schema.sql), by their message. */
+const DB_ERR = {
+  LOCKED: 'אי אפשר לשנות פרטים בזמן שהעסק בבדיקה או אחרי שאושר.',
+  BAD_ID: 'מספר הזהות לא תקין. בדקו את 9 הספרות.',
+  NAME_REQUIRED: 'צריך למלא שם מלא.',
+  NO_BUSINESS: 'צריך קודם ליצור פרופיל עסק.',
+  BAD_TYPE: 'אפשר להעלות רק קובץ PDF, JPG או PNG.',
+  TOO_BIG: 'הקובץ גדול מ־4MB. אפשר לסרוק ברזולוציה נמוכה יותר או לשמור כ־PDF.',
+  BAD_FILE: 'הקובץ ריק או פגום.',
+  NOTE_REQUIRED: 'כשמחזירים לתיקון צריך לכתוב לבעל העסק מה לתקן.',
+  NOT_PENDING: 'העסק כבר לא ממתין לבדיקה. רעננו את הרשימה.',
+  NOT_TEAM: 'הפעולה הזו מותרת רק לצוות.',
+  NOT_FOUND: 'המסמך לא נמצא.',
+};
+const MISSING = { kyc: 'פרטי זיהוי', id_card: 'צילום תעודת זהות', registration: 'מסמך רישום עסק', invoice: 'חשבונית אחרונה' };
 
 async function call(path, body) {
   let res;
@@ -92,6 +175,59 @@ async function call(path, body) {
   return data;
 }
 
+/* ---------- Data API: a short-lived JWT from Neon Auth; row-level security and the database functions decide what each user may do ---------- */
+let jwt = null, jwtExp = 0;
+async function token() {
+  if (jwt && Date.now() < jwtExp - 30000) return jwt;
+  let r;
+  try { r = await fetch(AUTH + '/token', { credentials: 'include' }); } catch (e) { r = null; }
+  if (!r?.ok) throw { code: 'NO_SESSION', message: 'החיבור לחשבון פג. צריך להתחבר מחדש.' };
+  jwt = (await r.json()).token;
+  try { jwtExp = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; }
+  catch (e) { jwtExp = Date.now() + 60000; }
+  return jwt;
+}
+async function db(path, method = 'GET', body) {
+  const auth = 'Bearer ' + await token();
+  let res;
+  try {
+    res = await fetch(DATA + path, {
+      method, body: body ? JSON.stringify(body) : undefined,
+      headers: { Authorization: auth, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    });
+  } catch (e) {
+    throw { code: 'NETWORK', message: 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const c = data?.code, m = data?.message || '';
+    let message = DB_ERR[m];
+    if (!message && m.startsWith('MISSING:')) message = 'חסר עוד: ' + m.slice(8).split(',').map(k => MISSING[k] || k).join(', ') + '.';
+    if (!message) message = res.status === 413 ? DB_ERR.TOO_BIG
+      : c === '23505' ? 'לחשבון הזה כבר יש פרופיל. כל חשבון הוא בעל עסק או משקיע, לא שניהם.'
+      : c === '23514' ? 'אחד הערכים לא תקין. בדקו את השדות ונסו שוב.'
+      : 'השמירה נכשלה. נסו שוב.';
+    throw { code: c || ('HTTP_' + res.status), message };
+  }
+  return data;
+}
+const rpc = (fn, body = {}) => db('/rpc/' + fn, 'POST', body);
+
+async function loadProfile() {
+  const [b] = await db('/businesses?select=*&limit=1');
+  if (b) {
+    const [kyc] = await db('/owner_kyc?select=full_name,id_number');
+    const docs = await db('/business_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at');
+    return { role: 'biz', row: b, kyc: kyc || null, docs };
+  }
+  const [i] = await db('/investors?select=*&limit=1');
+  return i ? { role: 'inv', row: i } : null;
+}
+const docOf = kind => st.profile?.docs?.find(d => d.kind === kind);
+const editable = () => ['draft', 'rejected'].includes(st.profile?.row?.review_status);
+const complete = () => !!st.profile?.kyc && DOCS.every(d => docOf(d.kind));
+
 function startWait() {
   st.wait = RESEND_SEC; clearInterval(timer);
   timer = setInterval(() => {
@@ -102,15 +238,47 @@ function startWait() {
 }
 const resendLabel = () => st.wait > 0 ? `שליחת קוד חדש (${st.wait})` : 'שליחת קוד חדש';
 
+/* ---------- Form helpers ---------- */
 function msgHtml() { return `<div class="msg ${st.kind}" role="${st.kind === 'bad' ? 'alert' : 'status'}">${esc(st.msg)}</div>`; }
+const REQ = ' <span class="req" aria-hidden="true">*</span><span class="sr-only">(שדה חובה)</span>';
+const wrap = (id, label, o, control) => `<label for="${id}"><span>${label}${o.req ? REQ : ''}</span>
+    ${o.hint ? `<span class="hint" id="${id}-h">${o.hint}</span>` : ''}${control}</label>`;
+const common = (id, o) => `id="${id}" name="${id}" ${o.req ? 'required aria-required="true"' : ''} ${o.hint ? `aria-describedby="${id}-h"` : ''}`;
 function field(id, label, type, o = {}) {
-  return `<label for="${id}"><span>${label}${o.req ? ' <span class="req" aria-hidden="true">*</span><span class="sr-only">(שדה חובה)</span>' : ''}</span>
-    ${o.hint ? `<span class="hint" id="${id}-h">${o.hint}</span>` : ''}
-    <input id="${id}" name="${id}" type="${type}" ${o.req ? 'required aria-required="true"' : ''} ${o.hint ? `aria-describedby="${id}-h"` : ''}
-      ${o.auto ? `autocomplete="${o.auto}"` : ''} ${o.attrs || ''} value="${esc(o.val || '')}"></label>`;
+  return wrap(id, label, o, `<input ${common(id, o)} type="${type}" ${o.auto ? `autocomplete="${o.auto}"` : ''} ${o.attrs || ''} value="${esc(o.val ?? '')}">`);
+}
+function area(id, label, o = {}) {
+  return wrap(id, label, o, `<textarea ${common(id, o)} rows="3" ${o.attrs || ''}>${esc(o.val ?? '')}</textarea>`);
+}
+function pick(id, label, options, o = {}) {
+  return wrap(id, label, o, `<select ${common(id, o)}><option value="">בחירה…</option>${options.map(x => `<option${x === o.val ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`);
+}
+const busyBtn = (idle, working, dis) => `<button class="pri" type="submit" ${st.busy || dis ? 'disabled' : ''}>${st.busy ? working : idle}</button>`;
+const who = () => `<p class="note">מחוברים בתור <bdi dir="ltr">${esc(st.user?.email || st.email)}</bdi>. <button class="link" id="out" type="button">התנתקות</button></p>`;
+/* While editing, the form starts from the saved row; a new profile starts empty. */
+const cur = () => (st.editing && st.profile?.row) || {};
+const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+const bizRows = r => [['שם העסק', r.name], ['תחום', r.sector], ['שכונה', r.neighborhood], ['סכום מבוקש', money(r.requested_amount)],
+  ['אחוז מהרווח', Number(r.offered_pct) + '%'], ['ייעוד הכסף', r.purpose], ['מחזור שנתי', r.annual_turnover == null ? 'לא צוין' : money(r.annual_turnover)]];
+const anyUploading = () => Object.values(st.upl).includes('busy');
+
+function docRow(d) {
+  const has = docOf(d.kind), u = st.upl[d.kind];
+  const stat = u === 'busy' ? `<span class="st" role="status">מעלים…</span>`
+    : u ? `<span class="st err" role="alert">${esc(u)}</span>`
+    : has ? `<span class="st ok">✓ הועלה: <bdi>${esc(has.file_name)}</bdi> (${kb(has.size_bytes)})</span>`
+    : `<span class="st">עוד לא הועלה</span>`;
+  return `<div class="doc">
+    <label for="file-${d.kind}"><span>${d.label}${REQ}</span><span class="hint">${d.hint}. PDF, JPG או PNG, עד 4MB.</span></label>
+    ${stat}
+    <input type="file" id="file-${d.kind}" data-kind="${d.kind}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" ${u === 'busy' ? 'disabled' : ''}>
+    ${has && u !== 'busy' ? `<div><button class="small" type="button" data-doc="${has.id}">צפייה בקובץ</button></div>` : ''}
+  </div>`;
 }
 
 const VIEWS = {
+  loading: () => `<p class="brand">MiniVest</p><p role="status">טוענים את החשבון…</p>`,
+
   signup: () => `
     <p class="brand">MiniVest</p>
     <h1 id="title" tabindex="-1">הרשמה</h1>
@@ -121,7 +289,7 @@ const VIEWS = {
       ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
       ${field('pw', 'סיסמה', 'password', { req: 1, auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
       ${field('pw2', 'אימות סיסמה', 'password', { req: 1, auto: 'new-password' })}
-      <button class="pri" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'יוצרים חשבון…' : 'הרשמה'}</button>
+      ${busyBtn('הרשמה', 'יוצרים חשבון…')}
     </form>
     <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>`,
 
@@ -132,7 +300,7 @@ const VIEWS = {
     <form id="f" novalidate>
       ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
       ${field('pw', 'סיסמה', 'password', { req: 1, auto: 'current-password' })}
-      <button class="pri" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'מתחברים…' : 'התחברות'}</button>
+      ${busyBtn('התחברות', 'מתחברים…')}
     </form>
     <div class="row"><span>אין לך חשבון?</span><button class="link" data-go="signup">להרשמה</button></div>`,
 
@@ -143,7 +311,7 @@ const VIEWS = {
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('otp', 'קוד אימות', 'text', { req: 1, auto: 'one-time-code', attrs: 'class="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"' })}
-      <button class="pri" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'בודקים…' : 'אימות'}</button>
+      ${busyBtn('אימות', 'בודקים…')}
     </form>
     <div class="row">
       <button id="resend" type="button" ${st.wait > 0 || st.busy ? 'disabled' : ''}>${resendLabel()}</button>
@@ -152,28 +320,178 @@ const VIEWS = {
     <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>
     <p class="note">לא הגיע? כדאי לבדוק גם בתיקיית הספאם. המייל נשלח מ־<bdi dir="ltr">auth@mail.myneon.app</bdi>.</p>`,
 
-  done: () => `
+  /* Step 1 after sign-in: the two user types of the spec, each with its own profile and checks. */
+  role: () => `
     <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">ברוכים הבאים${st.user?.name ? ', ' + esc(st.user.name) : ''}</h1>
-    <div class="msg ok" role="status">האימייל אומת והחשבון פעיל.</div>
-    <p>מחוברים בתור <bdi dir="ltr">${esc(st.user?.email || st.email)}</bdi>.</p>
-    <button id="out" type="button">התנתקות</button>`,
+    <h1 id="title" tabindex="-1">איך נכנסים ל־MiniVest?</h1>
+    <p>בוחרים פעם אחת. לכל סוג חשבון יש פרופיל ודרישות אימות משלו.</p>
+    ${msgHtml()}
+    <div class="choices">
+      <button class="choice" type="button" data-role="biz"><b>יש לי עסק</b><span>מחפשים השקעה (בדרך כלל 20,000–25,000 ₪) בתמורה לאחוז מהרווח השנתי, בלי לוותר על בעלות.</span></button>
+      <button class="choice" type="button" data-role="inv"><b>אני רוצה להשקיע</b><span>מחפשים עסק קטן בירושלים להשקיע בו ולקבל אחוז קבוע מהרווח שלו לתקופה מוסכמת.</span></button>
+    </div>
+    ${who()}`,
+
+  biz: () => { const r = cur(); return `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל העסק' : 'פרופיל העסק'}</h1>
+    <p>${st.editing ? 'זה מה שמשקיעים יראו.' : 'שלב 1 מתוך 2. זה מה שמשקיעים יראו.'} סכום, ייעוד הכסף ואחוז מהרווח הם חובה, כדי שנוכל להתאים לכם משקיעים.</p>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('bname', 'שם העסק', 'text', { req: 1, auto: 'organization', val: r.name })}
+      ${pick('sector', 'תחום', SECTORS, { req: 1, val: r.sector })}
+      ${field('hood', 'שכונה', 'text', { req: 1, attrs: 'list="hoods"', val: r.neighborhood })}
+      ${field('amount', 'סכום ההשקעה המבוקש (₪)', 'number', { req: 1, hint: 'בדרך כלל 20,000–25,000 ₪', attrs: 'min="1" step="500" inputmode="numeric"', val: r.requested_amount && Number(r.requested_amount) })}
+      ${field('pct', 'אחוז מהרווח השנתי שמוצע למשקיע', 'number', { req: 1, hint: 'מהרווח החוזי, לכל תקופת ההסכם (עד 10 שנים)', attrs: 'min="0.5" max="100" step="0.5"', val: r.offered_pct && Number(r.offered_pct) })}
+      ${area('purpose', 'למה צריך את הכסף?', { req: 1, hint: 'למשל: הקמת אגף מאפים וקירור חדש', val: r.purpose })}
+      ${field('turnover', 'מחזור שנתי משוער (₪)', 'number', { attrs: 'min="0" step="1000" inputmode="numeric"', val: r.annual_turnover && Number(r.annual_turnover) })}
+      ${area('desc', 'על העסק', { val: r.description })}
+      ${area('strengths', 'חוזקות', { hint: 'למשל: לקוחות קבועים, מיקום ברחוב ראשי', val: r.strengths })}
+      ${busyBtn(st.editing ? 'שמירת הפרופיל' : 'שמירה והמשך למסמכים', 'שומרים…')}
+    </form>
+    <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
+    ${who()}`; },
+
+  /* Step 2 for a business: KYC details and the three documents the team checks. Files upload as soon as they are chosen. */
+  docs: () => { const k = st.profile?.kyc || {}; return `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">פרטי זיהוי ומסמכים</h1>
+    <p>${st.profile?.kyc ? '' : 'שלב 2 מתוך 2. '}לפני שהעסק נחשף למשקיעים, הצוות בודק את הזהות שלך ואת מסמכי העסק. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה.</p>
+    <div class="box warn">גרסת בדיקה: אל תעלו מסמכים אמיתיים ואל תזינו מספר זהות אמיתי.</div>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('kname', 'שם מלא כפי שמופיע בתעודת הזהות', 'text', { req: 1, auto: 'name', val: k.full_name ?? st.user?.name })}
+      ${field('kid', 'מספר זהות', 'text', { req: 1, hint: '9 ספרות, כולל ספרת ביקורת', attrs: 'class="ltr" inputmode="numeric" maxlength="9" autocomplete="off"', val: k.id_number })}
+      <h2>מסמכים</h2>
+      ${DOCS.map(docRow).join('')}
+      ${busyBtn('שמירה וחזרה לסיכום', 'שומרים…', anyUploading())}
+    </form>
+    <div class="row"><button class="link" data-go="home">חזרה בלי לשמור את פרטי הזיהוי</button></div>
+    ${who()}`; },
+
+  inv: () => { const r = cur(); const chosen = r.sectors || []; return `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל המשקיע' : 'פרופיל המשקיע'}</h1>
+    <p>הטווחים קובעים אילו עסקים יופיעו לכם בפיד.</p>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('iname', 'השם שיוצג לעסקים', 'text', { req: 1, auto: 'name', val: r.name ?? st.user?.name })}
+      ${field('hood', 'שכונה', 'text', { attrs: 'list="hoods"', val: r.neighborhood })}
+      <div class="pair">
+        ${field('minA', 'סכום מינימלי (₪)', 'number', { req: 1, attrs: 'min="1" step="500" inputmode="numeric"', val: Number(r.min_amount ?? 20000) })}
+        ${field('maxA', 'סכום מקסימלי (₪)', 'number', { req: 1, attrs: 'min="1" step="500" inputmode="numeric"', val: Number(r.max_amount ?? 25000) })}
+      </div>
+      <div class="pair">
+        ${field('minP', 'אחוז מינימלי מהרווח', 'number', { req: 1, attrs: 'min="0.5" max="100" step="0.5"', val: Number(r.min_pct ?? 8) })}
+        ${field('maxP', 'אחוז מקסימלי מהרווח', 'number', { req: 1, attrs: 'min="0.5" max="100" step="0.5"', val: Number(r.max_pct ?? 15) })}
+      </div>
+      <fieldset><legend>תחומים שמעניינים אותי</legend>
+        <p class="hint" style="margin:0 0 4px">בלי סימון, יוצגו עסקים מכל התחומים.</p>
+        <div class="checks">${SECTORS.map((s, n) => `<label for="sec-${n}"><input type="checkbox" id="sec-${n}" value="${esc(s)}"${chosen.includes(s) ? ' checked' : ''}>${esc(s)}</label>`).join('')}</div>
+      </fieldset>
+      ${area('strengths', 'מה אני מביא חוץ מכסף', { hint: 'למשל: ניסיון בשיווק, קשרים בשכונה', val: r.strengths })}
+      ${busyBtn('שמירת הפרופיל', 'שומרים…')}
+    </form>
+    <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
+    ${who()}`; },
+
+  home: () => {
+    const head = `<p class="brand">MiniVest</p><h1 id="title" tabindex="-1">שלום${st.user?.name ? ', ' + esc(st.user.name) : ''}</h1>${msgHtml()}`;
+    if (st.loadErr) return `${head}<div class="btns"><button id="retry" class="pri" type="button">נסו שוב</button></div>${who()}`;
+    const p = st.profile, r = p.row;
+    if (p.role === 'inv') return `${head}${dl([['סוג חשבון', 'משקיע'], ['שם לתצוגה', r.name], ['שכונה', r.neighborhood || 'לא צוינה'],
+        ['טווח סכום', `${money(r.min_amount)} – ${money(r.max_amount)}`], ['טווח אחוז מהרווח', `${Number(r.min_pct)}% – ${Number(r.max_pct)}%`],
+        ['תחומים', r.sectors?.length ? r.sectors.join(', ') : 'כל התחומים']])}
+      <p>השלב הבא: זיהוי (KYC). אחר כך יוצג פיד של עסקים בתוך הטווחים שלך.</p>
+      <div class="btns"><button id="edit" type="button">עריכת הפרופיל</button></div>${who()}`;
+
+    const s = r.review_status;
+    const status = s === 'pending'
+        ? `<div class="box warn" role="status"><b>העסק בבדיקת הצוות.</b> נשלח ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). עד אז אי אפשר לשנות פרטים.</div>`
+      : s === 'approved' ? `<div class="box ok" role="status"><b>העסק אומת</b> ומוצג למשקיעים שהטווחים שלהם מתאימים לו.</div>`
+      : s === 'rejected' ? `<div class="box bad" role="status"><b>הצוות החזיר את הבקשה לתיקון:</b><br>${esc(r.review_note)}</div>`
+      : `<div class="box">כדי שהעסק ייחשף למשקיעים, משלימים את הרשימה ושולחים לבדיקת הצוות.</div>`;
+    const items = [['פרופיל העסק', true], ['פרטי זיהוי (שם ומספר זהות)', !!p.kyc], ...DOCS.map(d => [d.label, !!docOf(d.kind)])];
+    const checklist = editable() ? `<ul class="check">${items.map(([t, ok]) => `<li class="${ok ? 'done' : 'todo'}"><span class="mark" aria-hidden="true">${ok ? '✓' : '○'}</span><span>${t}<span class="sr-only">: ${ok ? 'הושלם' : 'חסר'}</span></span></li>`).join('')}</ul>` : '';
+    const actions = editable() ? `<div class="btns">
+        <button id="submit-review" class="pri" type="button" ${complete() && !st.busy ? '' : 'disabled'} ${complete() ? '' : 'aria-describedby="submit-h"'}>${st.busy ? 'שולחים…' : s === 'rejected' ? 'שליחה מחדש לבדיקה' : 'שליחה לבדיקת הצוות'}</button>
+        <button type="button" data-go="docs">פרטי זיהוי ומסמכים</button>
+        <button id="edit" type="button">עריכת הפרופיל</button>
+      </div>${complete() ? '' : '<p class="hint" id="submit-h" style="margin-top:8px">אפשר לשלוח אחרי שכל הסעיפים ברשימה מסומנים.</p>'}` : '';
+    return `${head}${status}${checklist}${actions}<h2>פרטי העסק</h2>${dl(bizRows(r))}${who()}`;
+  },
+
+  /* The team's review screen. The database checks the team role again on every call. */
+  team: () => { const T = st.team; return `
+    <p class="brand">MiniVest · צוות</p>
+    <h1 id="title" tabindex="-1">בדיקת עסקים</h1>
+    ${msgHtml()}
+    <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${['pending', 'rejected', 'approved'].map(t =>
+      `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${STATUS[t]}</button>`).join('')}</div>
+    ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map((b, n) => {
+      const h = b.submitted_at ? workHours(b.submitted_at) : 0, late = T.tab === 'pending' && h > REVIEW_HOURS;
+      return `<button type="button" class="item" data-biz="${n}"><b>${esc(b.name)}</b>
+        <span class="hint">${esc(b.sector)} · ${esc(b.neighborhood)} · <bdi dir="ltr">${esc(b.owner_email)}</bdi></span>
+        <span class="hint">${T.tab === 'pending' ? `נשלח ב־${when(b.submitted_at)} · ${h} שעות עבודה` : `נבדק ב־${when(b.reviewed_at)}`}
+        ${late ? ' <span class="chip warn">עבר את 48 השעות</span>' : ''}</span></button>`; }).join('')}</div>`
+      : `<p>אין עסקים בסטטוס "${STATUS[T.tab]}".</p>`}
+    <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
+    ${who()}`; },
+
+  teamBiz: () => { const b = st.team.open, pending = b.review_status === 'pending'; return `
+    <p class="brand">MiniVest · צוות</p>
+    <h1 id="title" tabindex="-1">${esc(b.name)}</h1>
+    <p><span class="chip${pending ? ' warn' : ''}">${STATUS[b.review_status]}</span>
+      ${b.submitted_at ? ` נשלח ב־${when(b.submitted_at)} (${workHours(b.submitted_at)} שעות עבודה)` : ''}</p>
+    ${msgHtml()}
+    <h2>בעל העסק</h2>
+    ${dl([['חשבון', `${b.owner_name || ''} (${b.owner_email})`], ['שם בתעודת הזהות', b.kyc_name || 'חסר'], ['מספר זהות', b.kyc_id || 'חסר']])}
+    <h2>מסמכים</h2>
+    <div class="list">${DOCS.map(d => { const f = (b.docs || []).find(x => x.kind === d.kind); return `<div class="doc">
+      <b>${d.label}</b>${f ? `<span class="st"><bdi>${esc(f.file_name)}</bdi> (${kb(f.size_bytes)})</span>
+      <div><button class="small" type="button" data-doc="${f.id}">פתיחת הקובץ</button></div>` : '<span class="st err">לא הועלה</span>'}</div>`; }).join('')}</div>
+    <h2>פרטי העסק</h2>
+    ${dl([...bizRows(b), ['על העסק', b.description || '—'], ['חוזקות', b.strengths || '—']])}
+    ${pending ? `<form id="f" novalidate>
+      ${area('note', 'הערה לבעל העסק', { hint: 'חובה כשמחזירים לתיקון: מה חסר או לא תקין. בעל העסק יראה אותה.' })}
+      <div class="btns">
+        <button id="approve" class="pri" type="button" ${st.busy ? 'disabled' : ''}>אישור העסק</button>
+        <button id="reject" class="danger" type="button" ${st.busy ? 'disabled' : ''}>החזרה לתיקון</button>
+      </div></form>` : b.review_note ? `<div class="box">הערת הצוות: ${esc(b.review_note)}</div>` : ''}
+    <div class="row"><button class="link" data-go="team">חזרה לרשימה</button></div>
+    ${who()}`; },
 };
 
 function render(focusTitle) {
   app.removeAttribute('aria-busy');
   app.innerHTML = VIEWS[st.step]();
   /* On the code screen the only thing to do is type the code, so go straight to its field. */
-  if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title')).focus();
+  if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
 function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {
-  st.msg = msg; st.kind = 'bad'; st.busy = false; const vals = keep(); render(false); restore(vals);
+  st.msg = msg; st.kind = 'bad'; st.busy = false; repaint();
   if (focusId) { const el = document.getElementById(focusId); el.setAttribute('aria-invalid', 'true'); el.focus(); }
+  else announce(msg);
 }
-const keep = () => Object.fromEntries([...app.querySelectorAll('input')].map(i => [i.id, i.value]));
-const restore = v => { for (const k in v) { const el = document.getElementById(k); if (el) el.value = v[k]; } };
-function setBusy(b) { st.busy = b; const vals = keep(); render(false); restore(vals); }
+/* Re-render without losing what the user typed. File inputs cannot be refilled, and do not need to be: files upload on selection. */
+const keep = () => Object.fromEntries([...app.querySelectorAll('input:not([type=file]),select,textarea')].map(i => [i.id, i.type === 'checkbox' ? i.checked : i.value]));
+const restore = v => { for (const k in v) { const el = document.getElementById(k); if (!el) continue; if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } };
+function repaint() { const vals = keep(); render(false); restore(vals); }
+function setBusy(b) { st.busy = b; repaint(); }
+
+/* Signed in: the team goes to the review screen; everyone else to their profile, or to the role choice if they have none. */
+async function enter(msg = '', kind = 'ok') {
+  st.busy = false; st.editing = false; st.upl = {}; st.step = 'loading'; render(false);
+  try {
+    if (await rpc('is_team')) return openTeam('pending', msg, kind);
+    st.profile = await loadProfile(); st.loadErr = false;
+  } catch (e) {
+    if (e.code === 'NO_SESSION') { st.user = null; return go('signin', e.message); }
+    st.loadErr = true; msg = 'לא הצלחנו לטעון את הפרופיל. ' + e.message; kind = 'bad';
+  }
+  go(st.loadErr || st.profile ? 'home' : 'role', msg, kind);
+}
 
 async function onSignup(v) {
   st.name = v.name.trim(); st.email = v.email.trim().toLowerCase();
@@ -185,7 +503,7 @@ async function onSignup(v) {
   try {
     const d = await call('/sign-up/email', { name: st.name, email: st.email, password: v.pw });
     st.busy = false;
-    if (d?.user?.emailVerified) { st.user = d.user; return go('done'); }
+    if (d?.user?.emailVerified) { st.user = d.user; return enter(); }
     /* Neon Auth answers the same way when the email is already registered (no code is sent then),
        so the message cannot claim a new account was created. */
     startWait(); go('verify', 'אם זה חשבון חדש, שלחנו קוד אימות למייל. אם כבר נרשמת עם האימייל הזה, אפשר להתחבר.', 'ok');
@@ -201,7 +519,7 @@ async function onSignin(v) {
   setBusy(true);
   try {
     const d = await call('/sign-in/email', { email: st.email, password: v.pw });
-    st.busy = false; st.user = d?.user || null; go('done');
+    st.user = d?.user || null; jwt = null; enter();
   } catch (e) {
     st.busy = false;
     if (e.code === 'EMAIL_NOT_VERIFIED') { startWait(); return go('verify', e.message, 'ok'); }
@@ -216,7 +534,7 @@ async function onVerify(v) {
   try {
     const d = await call('/email-otp/verify-email', { email: st.email, otp });
     st.busy = false; clearInterval(timer);
-    if (d?.user || d?.session) { st.user = d.user || d.session?.user || { email: st.email }; return go('done'); }
+    if (d?.user || d?.session) { st.user = d.user || d.session?.user || { email: st.email }; return enter('האימייל אומת והחשבון פעיל.'); }
     go('signin', 'האימייל אומת. אפשר להתחבר.', 'ok');
   } catch (e) { fail(e.message, 'otp'); }
 }
@@ -230,33 +548,172 @@ async function onResend() {
   } catch (e) { fail(e.message, null); }
 }
 
+function lostSession(e) { if (e.code !== 'NO_SESSION') return false; st.busy = false; st.user = null; go('signin', e.message); return true; }
+
+/* Insert a new profile, or update the saved one. Row-level security fills in and checks the owner. */
+async function save(table, row) {
+  setBusy(true);
+  try {
+    const isNew = !st.editing;
+    const res = isNew
+      ? await db(`/${table}`, 'POST', row)
+      : await db(`/${table}?id=eq.${encodeURIComponent(st.profile.row.id)}`, 'PATCH', row);
+    if (!res?.[0]) throw { message: editable() || table === 'investors' ? 'השמירה נכשלה. נסו שוב.' : DB_ERR.LOCKED };
+    st.busy = false; st.editing = false;
+    if (table === 'businesses') {
+      st.profile = { role: 'biz', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], row: res[0] };
+      return isNew ? go('docs', 'הפרופיל נשמר. נשארו פרטי זיהוי ומסמכים.', 'ok') : go('home', 'הפרופיל נשמר.', 'ok');
+    }
+    st.profile = { role: 'inv', row: res[0] };
+    go('home', 'הפרופיל נשמר.', 'ok');
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+
+function onBiz(v) {
+  const row = {
+    name: v.bname.trim(), sector: v.sector, neighborhood: v.hood.trim(),
+    requested_amount: num(v.amount), offered_pct: num(v.pct), purpose: v.purpose.trim(),
+    annual_turnover: num(v.turnover), description: v.desc.trim() || null, strengths: v.strengths.trim() || null,
+  };
+  if (!row.name) return fail('צריך למלא את שם העסק.', 'bname');
+  if (!SECTORS.includes(row.sector)) return fail('צריך לבחור תחום.', 'sector');
+  if (!row.neighborhood) return fail('צריך למלא שכונה.', 'hood');
+  if (!(row.requested_amount > 0)) return fail('סכום ההשקעה צריך להיות מספר גדול מ־0.', 'amount');
+  if (!(row.offered_pct > 0 && row.offered_pct <= 100)) return fail('האחוז מהרווח צריך להיות בין 0 ל־100.', 'pct');
+  if (!row.purpose) return fail('צריך לכתוב למה צריך את הכסף.', 'purpose');
+  if (row.annual_turnover != null && !(row.annual_turnover >= 0)) return fail('המחזור השנתי צריך להיות מספר.', 'turnover');
+  save('businesses', row);
+}
+
+function onInv(v) {
+  const row = {
+    name: v.iname.trim(), neighborhood: v.hood.trim() || null, strengths: v.strengths.trim() || null,
+    min_amount: num(v.minA), max_amount: num(v.maxA), min_pct: num(v.minP), max_pct: num(v.maxP),
+    sectors: SECTORS.filter((s, n) => v['sec-' + n]),
+  };
+  if (!row.name) return fail('צריך למלא שם לתצוגה.', 'iname');
+  if (!(row.min_amount > 0)) return fail('הסכום המינימלי צריך להיות מספר גדול מ־0.', 'minA');
+  if (!(row.max_amount >= row.min_amount)) return fail('הסכום המקסימלי צריך להיות לפחות כמו המינימלי.', 'maxA');
+  if (!(row.min_pct > 0 && row.min_pct <= 100)) return fail('האחוז המינימלי צריך להיות בין 0 ל־100.', 'minP');
+  if (!(row.max_pct >= row.min_pct && row.max_pct <= 100)) return fail('האחוז המקסימלי צריך להיות בין המינימלי ל־100.', 'maxP');
+  save('investors', row);
+}
+
+/* ---------- Business: KYC, documents, sending for review ---------- */
+async function onDocs(v) {
+  const name = v.kname.trim(), id = idNorm(v.kid);
+  if (!name) return fail('צריך למלא שם מלא.', 'kname');
+  if (!idValid(id)) return fail(DB_ERR.BAD_ID, 'kid');
+  setBusy(true);
+  try {
+    st.profile.kyc = await rpc('save_kyc', { p_full_name: name, p_id_number: id });
+    st.busy = false;
+    go('home', complete() ? 'הפרטים נשמרו. אפשר לשלוח לבדיקת הצוות.' : 'פרטי הזיהוי נשמרו.', 'ok');
+  } catch (e) { if (!lostSession(e)) fail(e.message, e.message === DB_ERR.BAD_ID ? 'kid' : null); }
+}
+
+const fileB64 = f => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1] || '');
+  r.onerror = () => no({ message: DB_ERR.BAD_FILE });
+  r.readAsDataURL(f);
+});
+async function onFile(inp) {
+  const f = inp.files?.[0], kind = inp.dataset.kind; if (!f) return;
+  const mime = Object.values(MIME).includes(f.type) ? f.type : MIME[(f.name.split('.').pop() || '').toLowerCase()];
+  const done = (msg, ok) => { if (ok && st.kind === 'bad') st.msg = ''; repaint(); document.getElementById('file-' + kind)?.focus(); announce(msg); };
+  if (!mime) { st.upl[kind] = DB_ERR.BAD_TYPE; return done(DB_ERR.BAD_TYPE); }
+  if (f.size > MAX_FILE) { st.upl[kind] = DB_ERR.TOO_BIG; return done(DB_ERR.TOO_BIG); }
+  if (!f.size) { st.upl[kind] = DB_ERR.BAD_FILE; return done(DB_ERR.BAD_FILE); }
+  st.upl[kind] = 'busy'; repaint(); announce('מעלים את הקובץ…');
+  try {
+    const d = await rpc('upload_document', { p_kind: kind, p_file_name: f.name, p_mime_type: mime, p_data: await fileB64(f) });
+    st.profile.docs = [...st.profile.docs.filter(x => x.kind !== kind), d];
+    delete st.upl[kind]; done('הקובץ הועלה.', true);
+  } catch (e) {
+    if (lostSession(e)) return;
+    st.upl[kind] = e.message; done(e.message);
+  }
+}
+
+async function onSubmitReview() {
+  setBusy(true);
+  try {
+    const d = await rpc('submit_for_review');
+    Object.assign(st.profile.row, d, { review_note: null });
+    st.busy = false; go('home', 'נשלח לבדיקת הצוות.', 'ok');
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+
+/* Open a document in a new tab. The tab is opened during the click, so the browser does not block it as a pop-up. */
+async function openDoc(id) {
+  const w = window.open('', '_blank');
+  try {
+    const d = await rpc('get_document', { p_id: Number(id) });
+    const bytes = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: d.mime_type }));
+    if (w) w.location = url;
+    else { const a = document.createElement('a'); a.href = url; a.download = d.file_name; a.click(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { w?.close(); if (!lostSession(e)) { st.msg = e.message; st.kind = 'bad'; repaint(); announce(e.message); } }
+}
+
+/* ---------- Team review ---------- */
+async function openTeam(tab, msg = '', kind = 'ok') {
+  st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
+  try { st.team.list = await rpc('team_businesses', { p_status: tab }); st.busy = false; repaint(); }
+  catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
+}
+async function onReview(approve) {
+  const b = st.team.open, note = (document.getElementById('note')?.value || '').trim();
+  if (!approve && !note) return fail(DB_ERR.NOTE_REQUIRED, 'note');
+  setBusy(true);
+  try {
+    await rpc('review_business', { p_business_id: b.id, p_approve: approve, p_note: note || null });
+    st.busy = false;
+    openTeam('pending', approve ? `"${b.name}" אושר ומוצג למשקיעים.` : `"${b.name}" הוחזר לבעל העסק לתיקון.`);
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.editing = false; st.upl = {}; jwt = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {
   e.preventDefault(); if (st.busy) return;
   const v = keep();
-  ({ signup: onSignup, signin: onSignin, verify: onVerify })[st.step]?.(v);
+  ({ signup: onSignup, signin: onSignin, verify: onVerify, biz: onBiz, inv: onInv, docs: onDocs })[st.step]?.(v);
 });
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
-  if (t.dataset.go) { clearInterval(timer); st.wait = 0; go(t.dataset.go); }
+  if (t.dataset.go === 'team') openTeam(st.team.tab);
+  else if (t.dataset.go) { clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
+  else if (t.dataset.role) { st.editing = false; go(t.dataset.role); }
+  else if (t.dataset.doc) openDoc(t.dataset.doc);
+  else if (t.dataset.tab) openTeam(t.dataset.tab);
+  else if (t.dataset.biz) { st.team.open = st.team.list[+t.dataset.biz]; go('teamBiz'); }
+  else if (t.id === 'edit') { st.editing = true; go(st.profile.role); }
+  else if (t.id === 'submit-review') onSubmitReview();
+  else if (t.id === 'approve') onReview(true);
+  else if (t.id === 'reject') onReview(false);
+  else if (t.id === 'refresh') openTeam(st.team.tab);
+  else if (t.id === 'retry') enter();
   else if (t.id === 'resend') onResend();
   else if (t.id === 'out') onSignout();
 });
+app.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.target); });
 app.addEventListener('input', e => {
-  if (!e.target.matches('input')) return;
+  if (!e.target.matches('input,select,textarea')) return;
   e.target.removeAttribute('aria-invalid');
   /* An error is stale once the user starts fixing it. */
   if (st.msg && st.kind === 'bad') { st.msg = ''; const m = app.querySelector('.msg'); if (m) m.textContent = ''; }
 });
 
-/* Already signed in? Show the account instead of the form. */
+/* Already signed in? Go straight to the account instead of the sign-up form. */
 fetch(AUTH + '/get-session', { credentials: 'include' })
   .then(r => r.ok ? r.json() : null)
-  .then(d => { if (d?.user) { st.user = d.user; st.step = 'done'; } render(false); })
+  .then(d => { if (d?.user) { st.user = d.user; enter(); } else render(false); })
   .catch(() => render(false));
 }
 </script>

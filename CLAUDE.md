@@ -18,6 +18,10 @@ Coursework folder for a second-year university course, "Business Data and Techno
 ## Sign-up page (`auth/index.html`)
 
 - Real sign-up, email-code (OTP) verification and sign-in against Neon Auth (Better Auth REST API) on MiniVest project `small-sky-66058389`, branch `feature/signup-auth` (`br-orange-violet-bgrh7l59`). The base URL is the `AUTH` constant in the script.
+- After sign-in the user picks a role (business owner or investor, one per account) and fills a profile, saved through the Neon Data API (`DATA` constant) with a JWT from `AUTH + '/token'`. RLS and column grants let a user read and edit only their own `businesses`/`investors` row and never set `verified`/`published`.
+- Business owners then enter KYC (name, Israeli ID number) and upload three documents (ID card, business registration, latest invoice; PDF/JPG/PNG up to 4 MB, stored as `bytea` in `business_documents`), and send the business for review (`review_status` draft → pending → approved/rejected). All of this goes through RPC functions (`save_kyc`, `upload_document`, `submit_for_review`, `get_document`, `review_business`, `team_businesses`) that check permissions themselves. Investor KYC is not built yet.
+- The team is any Neon Auth user with role `admin` (set with Neon's `update_auth_user_role`). They see a review screen instead of a profile and approve or send back with a note. After schema changes, refresh the Data API schema cache (Neon `update_data_api`): `notify pgrst` does not do it.
+- `db/schema.sql` mirrors the live database on that branch (the Data API, owner columns, RLS and triggers exist only there, not on production). `db/seed.sql` is the demo data already in it.
 - It cannot run as a claude.ai Artifact (artifacts block requests to other hosts). Serve it locally: `powershell -ExecutionPolicy Bypass -File auth/serve.ps1`, then open http://localhost:5173 (Neon Auth allows localhost on this branch). `.claude/launch.json` has the same server as `auth`.
 
 ## Prototype architecture (`mvp-prototype/index.html`)
