@@ -1096,15 +1096,17 @@ function vaAppend(msg,texts){
   });
 }
 function vaButtons(msg,btns){
-  [].concat(btns||[]).forEach(x=>{
+  const list=[].concat(btns||[]).filter(Boolean);
+  if(list.length&&/\?\s*$/.test(msg.text||''))va.offer=list[0].run;
+  list.forEach(x=>{
     const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=x.label;
-    b.onclick=e=>{e.stopPropagation();msg.d.querySelectorAll('.btn').forEach(o=>o.remove());x.run()};
+    b.onclick=e=>{e.stopPropagation();va.offer=null;msg.d.querySelectorAll('.btn').forEach(o=>o.remove());x.run()};
     msg.d.appendChild(b);
   });
 }
 function vaSay(text,btn){
   const msg=vaMessage(),segs=vaAppend(msg,[text]);
-  vaButtons(msg,btn);
+  msg.text=text;vaButtons(msg,btn);
   /* With a voice, a queued message appears only when its turn to be read comes. */
   if(va.voice&&vaIsOpen()&&va$live.size)msg.d.classList.add('wait');
   vaSpeakSegments(segs);vaScrollEnd();
@@ -1116,7 +1118,7 @@ function vaStatus(t){$('#vaStatus').textContent=t||''}
 function vaOpen(focus=true){
   if(!vaIsOpen()){
     const p=$('#vaPanel');p.classList.add('open');p.offsetWidth;$('#vaFab').setAttribute('aria-expanded','true');
-    if(!$('#vaLog').children.length)vaSay(`שלום! אני ${VA_NAME}. אפשר לבקש ממני לעבור בין מסכים, לבדוק מסמכים שהעליתם או להסביר איך העסקה עובדת. מה נעשה?`);
+    if(!$('#vaLog').children.length)vaSay(`היי, אני ${VA_NAME}. נעים להכיר. אני כאן איתך, אז אפשר פשוט לדבר איתי: לשאול, לבקש שאקח אותך למקום מסוים, או שאציץ במסמכים. מה הביא אותך לכאן?`);
   }
   if(focus)$('#vaInput').focus({preventScroll:true});
 }
@@ -1126,7 +1128,7 @@ function vaClose(){
 }
 function vaReset(){
   va.epoch++;va.busy&&va.busy.abort();vaStopSpeak();
-  Object.keys(VA_FILES).forEach(k=>delete VA_FILES[k]);va.turns=[];va.goal=null;
+  Object.keys(VA_FILES).forEach(k=>delete VA_FILES[k]);va.turns=[];va.goal=null;va.offer=null;
   const l=$('#vaLog');if(l)l.textContent='';vaStatus('');
 }
 
@@ -1141,24 +1143,24 @@ const vaOnboarded=()=>(S.role==='biz'?S.biz.onb:S.inv.onb)>=2;
 const VA_TABS={profile:'פרופיל',leads:'מתעניינים',deals:'העסקאות',feed:'גילוי עסקים',mine:'ההשקעות שלי'};
 function vaGoTab(role,tab){
   go({role,screen:null,[role==='biz'?'tabBiz':'tabInv']:tab});
-  if(!vaOnboarded())return vaSay(`לפני ${VA_TABS[tab]} צריך להשלים הרשמה קצרה. העברתי אתכם אליה. אפשר ללחוץ על ״מלא נתוני דמו״.`);
+  if(!vaOnboarded())return vaSay(`רגע לפני ${VA_TABS[tab]}, יש הרשמה קצרה. כבר פתחתי לך אותה. רוצה שאמלא בשבילך פרטים לדוגמה ונתקדם?`,vaBtn.fill);
   vaSay(`הנה ${VA_TABS[tab]}. ${VA_SCREEN[role+'.'+tab]}`);
 }
 function vaNext(){
   const role=S.role,b=S.biz;
   if(!vaOnboarded()){
-    if(role==='biz'&&b.onb===1){vaPoint('.card');return vaSay('עכשיו מעלים שני מסמכים, רישום עסק וחשבונית אחרונה, ולוחצים ״המשך״. אפשר גם להשלים אחר כך.')}
-    vaPoint('#kyc-name');return vaSay('מתחילים בהרשמה: שם מלא ומספר זהות (דמו בלבד), ואז ״המשך״.');
+    if(role==='biz'&&b.onb===1){vaPoint('.card');return vaSay('עכשיו נשארו שני מסמכים: רישום העסק והחשבונית האחרונה. אם הם לא לידך, זה בסדר, אפשר להשלים אחר כך. או שאשים קבצים לדוגמה ונמשיך?',vaBtn.fill)}
+    vaPoint('#kyc-name');return vaSay('נתחיל מלהכיר: שם ומספר זהות. זה דמו, אז עדיף לא פרטים אמיתיים. רוצה שאמלא בשבילך פרטים לדוגמה?',vaBtn.fill);
   }
-  const open=d=>({label:'פתח את העסקה',run:()=>{openDeal(d.id);vaNext()}});
+  const open=d=>({label:'כן, בוא נפתח אותה',run:()=>{openDeal(d.id);vaNext()}});
   if(S.screen&&deal(S.screen.deal)){
     const d=deal(S.screen.deal);
-    const m={interested:role==='biz'?['[data-act="approve"]','יש כאן הצעת פתיחה. אפשר לאשר את ההתאמה או לדחות.']:['[data-act="demoApprove"]','ממתינים לאישור בעל העסק. בדמו אפשר ללחוץ על הכפתור המקווקו.'],
-      negotiating:d.prop&&d.prop.by===role?['[data-act="demoAccept"]','ההצעה שלכם ממתינה לצד השני.']:['[data-act="accept"]','אפשר לאשר את התנאים או לשלוח הצעה נגדית.'],
-      contract:d.c&&d.c['sig'+role]?['[data-act="demoSign"]','חתמתם. ממתינים לחתימת הצד השני.']:['[data-act="sign"]:not([disabled]),#c-risk,#c-purpose','זה שלב החוזה. קראו את השדות, ומשקיע צריך גם לאשר את אזהרת הסיכון לפני החתימה. את החתימה עושים בעצמכם.'],
-      signed:role==='inv'?['#payBtn','החוזה נחתם. נשארה ההפקדה, ואותה מבצעים בעצמכם.']:['[data-act="demoPay"]','החוזה נחתם. ממתינים להפקדת המשקיע.'],
-      closed:role==='biz'?['#r-pre,[data-act="year"]','העסקה פעילה. כשמגיע מועד הדוח השנתי מעלים אותו כאן.']:['[data-act="year"]','העסקה פעילה. כאן רואים את לוח ההחזרים והדוחות.']}[d.status];
-    if(!m){vaPoint('[data-act="back"]');return vaSay('העסקה הזו נסגרה ללא הסכמה. אפשר לחזור לרשימה.')}
+    const m={interested:role==='biz'?['[data-act="approve"]','יש לך פה הצעה ממשקיע. אפשר להגיד לו כן או לא, מה שמרגיש לך נכון.']:['[data-act="demoApprove"]','עכשיו הכדור אצל בעל העסק. בדמו אפשר ללחוץ על הכפתור המקווקו ולראות אותו מאשר.'],
+      negotiating:d.prop&&d.prop.by===role?['[data-act="demoAccept"]','ההצעה שלך בדרך, ועכשיו מחכים לתשובה.']:['[data-act="accept"]','ההצעה הזאת מחכה לך. אם היא טובה לך, מאשרים, ואם לא, אפשר להציע משהו אחר.'],
+      contract:d.c&&d.c['sig'+role]?['[data-act="demoSign"]','החתימה שלך כבר בפנים. מחכים לצד השני.']:['[data-act="sign"]:not([disabled]),#c-risk,#c-purpose',role==='inv'?'הגענו לחוזה. כדאי לקרוא אותו בנחת, ולסמן את אזהרת הסיכון. את החתימה אני משאיר לך.':'הגענו לחוזה. כדאי לקרוא אותו בנחת. את החתימה אני משאיר לך.'],
+      signed:role==='inv'?['#payBtn','שניכם חתמתם, איזה כיף. נשארה רק ההפקדה, והיא בידיים שלך.']:['[data-act="demoPay"]','שניכם חתמתם, איזה כיף. עכשיו מחכים להפקדה.'],
+      closed:role==='biz'?['#r-pre,[data-act="year"]','העסקה רצה. כשיגיע זמן הדוח השנתי, מעלים אותו כאן, ואני יכול להציץ בו איתך.']:['[data-act="year"]','העסקה רצה. כאן אפשר לעקוב אחרי ההחזרים והדוחות.']}[d.status];
+    if(!m){vaPoint('[data-act="back"]');return vaSay('העסקה הזאת לא הסתדרה, וזה קורה. נחזור לרשימה?')}
     vaPoint(m[0]);return vaSay(m[1]);
   }
   if(role==='biz'){
@@ -1166,40 +1168,44 @@ function vaNext(){
       const need=[['name','שם העסק','#p-name'],['amount','סכום מבוקש','#p-amt'],['pct','אחוז מהרווח','#p-pct'],['purpose','ייעוד הכסף','#p-purpose']].filter(x=>!String(b.p[x[0]]).trim());
       const docs=['reg','inv'].filter(k=>!b[k]);
       go({tabBiz:'profile',screen:null});
-      if(need.length||docs.length){vaPoint(need.length?need[0][2]:'[data-file="'+docs[0]+'"]');return vaSay('לפני שליחה לאימות חסרים: '+need.map(x=>x[1]).concat(docs.map(k=>VA_DOCS[k])).join(', ')+'.')}
-      vaPoint('[data-act="publish"]');return vaSay('הפרופיל מוכן. אפשר ללחוץ ״שלח לאימות״.');
+      if(need.length||docs.length){
+        vaPoint(need.length?need[0][2]:'[data-file="'+docs[0]+'"]');
+        const empty=need.length===4;
+        return vaSay(`כמעט שם. חסר לי עוד: ${need.map(x=>x[1]).concat(docs.map(k=>VA_DOCS[k])).join(', ')}.${empty?' רוצה שאמלא פרופיל לדוגמה, כדי לראות איך זה נראה?':' נתחיל מהשדה שסימנתי לך.'}`,empty?vaBtn.fill:null);
+      }
+      vaPoint('[data-act="publish"]');return vaSay('נראה לי שהפרופיל מוכן. כשמתאים לך, ״שלח לאימות״ מחכה לך.');
     }
-    if(!b.verified){go({tabBiz:'profile',screen:null});vaPoint('[data-act="verify"]');return vaSay('העסק ממתין לאימות הצוות. בדמו אפשר ללחוץ על כפתור האישור.')}
+    if(!b.verified){go({tabBiz:'profile',screen:null});vaPoint('[data-act="verify"]');return vaSay('שלחת, ועכשיו הצוות בודק. בדמו אפשר ללחוץ על כפתור האישור ולא לחכות.')}
     const lead=myDeals('biz').find(d=>d.status==='interested');
-    if(lead){go({tabBiz:'leads',screen:null});return vaSay('יש משקיעים שמתעניינים בעסק. עברו על ההצעות ואשרו את מי שמתאים.')}
+    if(lead){go({tabBiz:'leads',screen:null});return vaSay('יש לי חדשות טובות: כמה משקיעים מתעניינים בעסק שלך. שווה להציץ ולראות מי מתאים לך.')}
   }
   const act=myDeals(role).find(d=>['negotiating','contract','signed'].includes(d.status));
-  if(act)return vaSay(`העסקה עם ${cpName(act,role)} מחכה להמשך טיפול.`,open(act));
-  if(role==='inv'){go({tabInv:'feed',screen:null});vaPoint('.swc');return vaSay('אפשר לגלות עסקים: ״מעוניין״ על עסק שמתאים, ״דלג״ על השאר. ההחלטה שלכם.')}
-  vaSay('אין כרגע משהו שממתין לכם.');
+  if(act)return vaSay(`העסקה עם ${cpName(act,role)} מחכה לך. נפתח אותה יחד?`,open(act));
+  if(role==='inv'){go({tabInv:'feed',screen:null});vaPoint('.swc');return vaSay('עכשיו החלק הנחמד: להכיר עסקים. אם משהו מדבר אליך, ״מעוניין״. אם לא, ״דלג״. אין שום לחץ.')}
+  vaSay('כרגע שום דבר לא מחכה לך. אפשר לנשום.');
 }
 
 /* --- explanations --- */
 const VA_FAQ=[
- [/רווח חוזי|רווח החוזי/,`רווח חוזי הוא הרווח לפני מס לפי הדוח שהוגש לרשות המסים, בתוספת ארבע התאמות: שכר בעלים מעל המוסכם, הוצאות פרטיות, תשלומים לצדדים קשורים מעל מחיר שוק והחזרי הלוואות בעלים.`],
- [/עמלה|כמה עולה|מחיר|תשלום לפלטפורמה/,`ההרשמה חינמית. עמלת הפלטפורמה היא 0.8% מסכום ההשקעה, משולמת על ידי בעל העסק ורק כשעסקה נסגרת. למשל על 20,000 ₪ העמלה היא 160 ₪.`],
- [/סיכון|להפסיד|לאבד|פיצוי|נסגר העסק/,`אפשר לאבד את כל ההשקעה. כברירת מחדל אין פיצוי אם העסק נסגר או מפסיד, ואין אפשרות יציאה.`],
- [/כמה שנים|תקופה|כמה זמן/,`החוזה נמשך עד ${MAXTERM} שנים לכל היותר. את התקופה קובעים במשא ומתן.`],
- [/החזר|מתי מקבלים|דוח שנתי/,`ההחזר הראשון מגיע לכל המוקדם אחרי הדוח השנתי הראשון. המשקיע מקבל אחוז קבוע מהרווח החוזי של אותה שנה.`],
- [/ביקורת|רואה חשבון|רו״ח|רו"ח/,`המשקיע רשאי לדרוש בדיקת רואה חשבון מטעמו. אם מתגלה פער מעל ${AUDIT_GAP}%, העסק משלם את עלות הבדיקה.`],
- [/מדד|ציון|שלמות/,`מדד שלמות הפרופיל, מ־1 עד 10, מראה כמה הפרופיל מלא ומאומת. הוא לא ייעוץ השקעות ולא דירוג אשראי.`],
- [/בעלות|מניות|שותפות/,`המשקיע לא מקבל בעלות בעסק, רק אחוז קבוע מהרווח החוזי השנתי לתקופה שסוכמה.`],
- [/איך זה עובד|מה זה האתר|מה הפלטפורמה/,`משקיע פרטי נותן לעסק קטן בירושלים סכום קבוע, בדרך כלל 20,000–25,000 ₪, ומקבל אחוז מהרווח השנתי עד 10 שנים, בלי בעלות. מתאימים, מנהלים משא ומתן, חותמים ומפקידים.`]
+ [/רווח חוזי|רווח החוזי/,`רווח חוזי זה הרווח לפני מס, לפי הדוח שהוגש לרשות המסים, ועוד כמה תיקונים: שכר בעלים מעל המוסכם, הוצאות פרטיות, תשלומים מופרזים לקרובים והחזרי הלוואות בעלים. ככה אי אפשר להקטין את הרווח בשקט.`],
+ [/עמלה|כמה עולה|מחיר|תשלום לפלטפורמה/,`להירשם לא עולה כלום. יש עמלה של 0.8%, בעל העסק משלם אותה, ורק כשעסקה נסגרת. על 20,000 ₪ זה 160 ₪.`],
+ [/סיכון|להפסיד|לאבד|פיצוי|נסגר העסק/,`אני אגיד לך בכנות: אפשר לאבד את כל ההשקעה. אם העסק נסגר או מפסיד, בדרך כלל אין פיצוי, ואי אפשר לצאת באמצע.`],
+ [/כמה שנים|תקופה|כמה זמן/,`הכי הרבה ${MAXTERM} שנים. את התקופה עצמה סוגרים ביניכם במשא ומתן.`],
+ [/החזר|מתי מקבלים|דוח שנתי/,`ההחזר הראשון מגיע רק אחרי הדוח השנתי הראשון, אז צריך קצת סבלנות. כל שנה מקבלים אחוז קבוע מהרווח של אותה שנה.`],
+ [/ביקורת|רואה חשבון|רו״ח|רו"ח/,`אם משהו נראה לך מוזר, אפשר לשלוח רואה חשבון מטעמך. ואם מתגלה פער של יותר מ־${AUDIT_GAP}%, העסק משלם על הבדיקה.`],
+ [/מדד|ציון|שלמות/,`המספר הזה, מ־1 עד 10, אומר רק כמה הפרופיל מלא ומאומת. הוא לא אומר אם כדאי להשקיע.`],
+ [/בעלות|מניות|שותפות/,`לא, אין בעלות בעסק. מקבלים אחוז קבוע מהרווח השנתי, לתקופה שסיכמתם.`],
+ [/איך זה עובד|מה זה האתר|מה הפלטפורמה/,`בקצרה: משקיע פרטי נותן לעסק קטן בירושלים בדרך כלל 20,000–25,000 ₪, ומקבל בתמורה אחוז מהרווח השנתי, עד 10 שנים ובלי בעלות. אם יש התאמה, מדברים, חותמים ומפקידים.`]
 ];
 
 /* --- guidance: where am I, how to invest, and what a money goal means --- */
 const VA_SCREEN={
-  'biz.profile':'כאן בונים את פרופיל העסק: סכום, אחוז, ייעוד ושני מסמכים, ואז שולחים לאימות.',
-  'biz.leads':'כאן מופיעים משקיעים שהתעניינו בעסק. אפשר לאשר או לדחות כל אחד.',
-  'biz.deals':'כאן העסקאות של העסק. לחיצה על עסקה פותחת את השלב הבא שלה.',
-  'inv.feed':'כאן רואים עסק אחד בכל פעם. ״מעוניין״ שולח הצעה, ״דלג״ עובר לעסק הבא.',
-  'inv.mine':'כאן העסקים שהתעניינתם בהם וההשקעות שלכם.',
-  'inv.profile':'כאן קובעים טווח סכום ואחוז ותחומים. הפיד מציג רק עסקים שמתאימים.'
+  'biz.profile':'כאן מספרים על העסק: כמה צריך, מה נותנים בתמורה ולמה הכסף.',
+  'biz.leads':'פה מופיעים המשקיעים שהתעניינו בך.',
+  'biz.deals':'כאן כל העסקאות שלך. לחיצה על אחת פותחת את השלב הבא.',
+  'inv.feed':'פה פוגשים עסק אחד בכל פעם.',
+  'inv.mine':'כאן מה שסימנת וההשקעות שלך.',
+  'inv.profile':'כאן אומרים לי מה מתאים לך: כמה להשקיע, באיזה אחוז ובאילו תחומים.'
 };
 const vaBtn={
   feed:{label:'קח אותי לגילוי עסקים',run:()=>vaGoTab('inv','feed')},
@@ -1209,57 +1215,64 @@ const vaBtn={
   leads:{label:'מי מתעניין בעסק',run:()=>vaGoTab('biz','leads')},
   deals:{label:'העסקאות שלי',run:()=>vaGoTab('biz','deals')},
   next:{label:'מה הצעד הבא שלי?',run:()=>vaNext()},
+  fill:{label:'כן, תמלא בשבילי (פרטי דוגמה)',run:()=>vaFill()},
   invest:{label:'אני רוצה להשקיע',run:()=>vaInvest()},
   owner:{label:'יש לי עסק ואני מחפש השקעה',run:()=>{go({role:'biz',screen:null,tabBiz:'profile'});vaNext()}}
 };
 function vaWhere(){
-  if(!vaOnboarded())return vaSay(`הכול בסדר, נתקדם צעד־צעד. אתם בהרשמה בתצוגת ${RL[S.role]}. ממלאים את הפרטים, או לוחצים ״מלא נתוני דמו״, ואז ״המשך״.`,[vaBtn.next,S.role==='biz'?vaBtn.invest:vaBtn.owner]);
-  const d=S.screen&&deal(S.screen.deal);
-  const tab=S.role==='biz'?S.tabBiz:S.tabInv;
-  vaSay(`הכול בסדר, נתקדם צעד־צעד. אתם בתצוגת ${RL[S.role]}. ${d?'פתוחה עכשיו עסקה אחת, ואפשר להמשיך אותה או לחזור לרשימה.':VA_SCREEN[S.role+'.'+tab]}`,[vaBtn.next,S.role==='biz'?vaBtn.invest:vaBtn.owner]);
+  const who=S.role==='biz'?'בעל עסק':'משקיע';
+  if(!vaOnboarded())return vaSay(`אין בעיה, אני איתך. כרגע אנחנו בהרשמה, בצד של ${who}. רוצה שאמלא פרטים לדוגמה ונמשיך יחד?`,[vaBtn.fill,S.role==='biz'?vaBtn.invest:vaBtn.owner]);
+  const d=S.screen&&deal(S.screen.deal),tab=S.role==='biz'?S.tabBiz:S.tabInv;
+  vaSay(`אין בעיה, אני איתך. אנחנו בצד של ${who}. ${d?'פתוחה לך כרגע עסקה אחת.':VA_SCREEN[S.role+'.'+tab]} מה היית רוצה לעשות?`,[vaBtn.next,S.role==='biz'?vaBtn.invest:vaBtn.owner]);
 }
 function vaInvest(){
-  go({role:'inv',screen:null,tabInv:S.tabInv});
-  if(S.inv.onb<2)return vaSay('מצוין, עברנו לתצוגת משקיע. יש ארבעה שלבים:\n1. הרשמה קצרה (אפשר ״מלא נתוני דמו״).\n2. הגדרת טווח סכום ואחוז.\n3. עוברים על עסקים ולוחצים ״מעוניין״.\n4. משא ומתן, חוזה והפקדה.\nמתחילים בהרשמה, היא כבר פתוחה.');
+  go({role:'inv',screen:null});
+  if(S.inv.onb<2)return vaSay('איזה כיף. העברתי אותנו לצד של המשקיעים. קודם נכיר בהרשמה קצרה, אחר כך תגיד לי מה מתאים לך, ואז נפגוש עסקים. רוצה שאמלא פרטים לדוגמה?',vaBtn.fill);
   go({tabInv:'feed'});
-  vaSay('מצוין. זה הסדר: טווח סכום ואחוז, בחירת עסקים בגילוי, משא ומתן, חוזה והפקדה. פתחתי את הגילוי.',[vaBtn.invprofile]);
+  vaSay('איזה כיף. פתחתי לך את העסקים. אם משהו תופס אותך, סימון ״מעוניין״ פותח שיחה. ואפשר גם לכוון אותי לסכום ולאחוז שמתאימים לך.',[vaBtn.invprofile]);
+}
+/* Fills DEMO data only, and only when asked. Publishing, signing and paying stay with the user. */
+function vaFill(){
+  if(S.role==='biz'){
+    if(S.biz.onb===0){ACT.onbDemo();ACT.onbNext();return vaSay('מילאתי. עכשיו נשארו שני מסמכים, רישום העסק וחשבונית אחרונה. לשים גם שם קבצים לדוגמה?',vaBtn.fill)}
+    if(S.biz.onb===1){['reg','inv'].forEach(k=>{if(!S.biz[k])ACT.docDemo(k)});ACT.onbNext();return vaSay('שמתי קבצים לדוגמה, ואנחנו בפרופיל. רוצה שאמלא גם עסק לדוגמה?',vaBtn.fill)}
+    if(['name','amount','pct','purpose'].every(k=>!String(S.biz.p[k]).trim())){go({tabBiz:'profile',screen:null});ACT.fillBiz();vaPoint('[data-act="publish"]');return vaSay('מילאתי עסק לדוגמה. כדאי להעיף מבט, ואם זה נראה לך, ״שלח לאימות״ מחכה לך.')}
+    return vaSay('כבר יש פרטים בפרופיל, אז אני לא נוגע בהם.');
+  }
+  if(S.inv.onb<2){ACT.onbDemo();ACT.onbNext();go({tabInv:'feed'});return vaSay('מילאתי, ואנחנו בפנים. זה העסק הראשון. מה דעתך?',[vaBtn.invprofile])}
+  vaSay('ההרשמה שלך כבר מלאה. אפשר להמשיך מפה.',[vaBtn.next]);
 }
 /* Numbers in a request: "500", "20,000", "20 אלף". */
 const vaNumbers=t=>[...t.matchAll(/(\d[\d,]*(?:\.\d+)?)(\s*(?:אלף|k))?(\s*%)?/g)].filter(m=>!m[3]).map(m=>num(m[1])*(m[2]?1000:1));
 /* Arithmetic only: what profit a business would need. Never a forecast, never a pick of a business. */
-const VA_WARN='זה חישוב ולא תחזית: ההחזר יכול להיות נמוך יותר או אפס, ואפשר לאבד את הסכום.';
-const vaGoalText=()=>va.goal.monthly?`${fmt(va.goal.yearly/12)} בחודש הם ${fmt(va.goal.yearly)} בשנה, וההחזר משולם פעם בשנה.`:`היעד הוא ${fmt(va.goal.yearly)} בשנה.`;
+const VA_WARN='רק חשוב לי שתדע שזה חשבון ולא הבטחה: אפשר לקבל פחות, או כלום, ואפילו להפסיד את הסכום.';
+const vaGoalText=()=>va.goal.monthly?`הבנתי, ${fmt(va.goal.yearly/12)} בחודש, כלומר ${fmt(va.goal.yearly)} בשנה. כדאי לדעת שהכסף מגיע פעם בשנה.`:`הבנתי, ${fmt(va.goal.yearly)} בשנה.`;
 /* mode: 'goal' (first mention), 'amount' (how much to invest), 'detail' (per business) */
 function vaEstimate(mode){
   const y=va.goal.yearly,need=p=>fmt(Math.round(y/p*100));
   if(mode==='detail'){
     const list=feedList().ok.slice(0,3);
-    if(list.length)return vaSay(`${vaGoalText()}
-כך זה נראה בעסקים שבטווחים שלכם, אם כל היעד מגיע מעסק אחד:
-${list.map(b=>`• ${b.name}: השקעה של ${fmt(b.amount)} תמורת ${b.pct}%. נדרש רווח חוזי של ${need(b.pct)} בשנה.`).join('\n')}
-אין כאן המלצה על אחד מהם. לפני החלטה כדאי לשאול כל עסק מה הרווח שלו, כי מחזור אינו רווח.
+    if(list.length)return vaSay(`בוא נראה את זה על עסקים אמיתיים מהרשימה שלך, אם הכול מגיע מאחד:
+${list.map(b=>`ב${b.name} משקיעים ${fmt(b.amount)} ומקבלים ${b.pct}%, אז העסק צריך להרוויח ${need(b.pct)} בשנה.`).join('\n')}
+אני לא בוחר בשבילך. לפני שמחליטים, הייתי שואל כל אחד כמה הוא באמת מרוויח.
 ${VA_WARN}`,[vaBtn.feed,vaBtn.invprofile]);
   }
   const pctOf=Math.round(y/20000*100);
   if(mode==='amount')return vaSay(`${vaGoalText()}
-בעסק אחד משקיעים בדרך כלל 20,000–25,000 ₪. אין סכום שמבטיח את ההחזר, כי הוא תלוי ברווח של העסק.
-על השקעה של 20,000 ₪ היעד שלכם הוא ${pctOf}% בשנה${pctOf>=20?', וזה יעד גבוה':''}. בעסק שנותן 10% מהרווח, הוא צריך להרוויח ${need(10)} בשנה.
-אפשר גם לחלק את היעד בין כמה עסקים. רוצים שאפרט לפי העסקים שמוצעים עכשיו? כתבו ״תבנה לי הערכה״.`,[vaBtn.feed]);
+בדרך כלל שמים בעסק 20,000–25,000 ₪, אבל אין סכום שמבטיח את זה, כי הכול תלוי ברווח של העסק. על 20,000 ₪ זה ${pctOf}% בשנה${pctOf>=20?', ובכנות, זה יעד גבוה':''}. אפשר גם לחלק בין כמה עסקים.
+רוצה שאראה לך איך זה יוצא בעסקים שמוצעים עכשיו?`,[{label:'כן, תראה לי',run:()=>vaEstimate('detail')}]);
   vaSay(`${vaGoalText()}
-ההחזר הוא אחוז מהרווח של העסק. כדי להגיע ליעד מעסק אחד הוא צריך להרוויח בשנה:
-• אם האחוז הוא 8: ${need(8)}
-• אם האחוז הוא 10: ${need(10)}
-• אם האחוז הוא 15: ${need(15)}
+זה תלוי בעיקר בכמה העסק מרוויח. למשל, אם קיבלת 10% מהרווח, העסק צריך להרוויח ${need(10)} בשנה. ב־15% מספיקים ${need(15)}.
 ${VA_WARN}
-רוצים שאפרט לפי עסקים? כתבו ״תבנה לי הערכה״.`,[vaBtn.feed,vaBtn.invprofile]);
+רוצה שאראה לך את זה על עסקים מהרשימה?`,[{label:'כן, תראה לי',run:()=>vaEstimate('detail')},vaBtn.feed]);
 }
 /* "What about this business?" on the discovery screen. */
 function vaCard(){
   const b=feedList().ok[0];if(!b)return false;
   const y=va.goal?va.goal.yearly:0;
-  vaSay(`${b.name}, ${b.sector} ב${b.hood}. מבקש ${fmt(b.amount)} תמורת ${b.pct}% מהרווח החוזי. ייעוד הכסף: ${b.purpose||'לא צוין'}.
-על כל 10,000 ₪ רווח חוזי בשנה, המשקיע מקבל ${fmt(b.pct*100)}.${y?` ליעד של ${fmt(y)} בשנה נדרש רווח חוזי של ${fmt(Math.round(y/b.pct*100))}.`:''}
-את הרווח בפועל לא יודעים מראש. מחזור אינו רווח.`);
+  vaSay(`זה ${b.name}, ${b.sector} ב${b.hood}. מבקשים ${fmt(b.amount)} ונותנים ${b.pct}% מהרווח, והכסף מיועד ל: ${b.purpose||'לא צוין'}.
+על כל 10,000 ₪ רווח בשנה יגיעו אליך ${fmt(b.pct*100)}.${y?` כדי להגיע ליעד שלך הם צריכים להרוויח ${fmt(Math.round(y/b.pct*100))}.`:''}
+כמה הם באמת מרוויחים אני לא יודע, ומחזור זה לא רווח.`);
   vaPoint('.swc');return true;
 }
 /* Returns true when the message was about orientation or a money goal. */
@@ -1281,23 +1294,24 @@ function vaLocal(q){
   const t=q.replace(/[?!.,״"']/g,' ').replace(/\s+/g,' ').trim(),has=r=>r.test(t);
   const asking=/\?\s*$/.test(q)||/^(מה|איך|למה|כמה|האם|מתי|מי)( |$)/.test(t);
   const nav=has(/(^| )(קח|קחי|תיקח|עבור|עברי|לעבור|פתח|פתחי|תפתח|לפתוח|הצג|תציג|תראה|הראה|לך|נווט|איפה)( |$)/)||t.split(' ').length<=3;
-  if(has(/^(שקט|עצור|עצרי|תפסיק|די|סטופ)$/)){vaStopSpeak();vaBubble('בסדר, אני בשקט.');return true}
+  if(has(/^(שקט|עצור|עצרי|תפסיק|די|סטופ)$/)){vaStopSpeak();vaBubble('בסדר, אני שקט. כאן אם צריך.');return true}
   if(has(/(בדוק|בדקי|תבדוק|לבדוק|בדיקת|בדיקה).*(מסמ|קובץ|חשבונית|רישום|דוח)/)&&!has(/רו ח|רואה חשבון/)){
     const k=has(/חשבונית/)?['inv']:has(/רישום/)?['reg']:has(/דוח/)?['rf']:null;vaCheck(k);return true}
   if(has(/מה עכשיו|מה הלאה|הצעד הבא|השלב הבא|מה (צריך |עלי |כדאי )?לעשות|איך ממשיכים|תקוע/)){vaNext();return true}
-  if(has(/מה (אפשר|אתה יכול|את יכולה)|^עזרה$|^הוראות$/)){vaSay('אפשר לבקש למשל: ״קח אותי למתעניינים״, ״עבור לתצוגת משקיע״, ״בדוק את המסמכים״, ״מה עכשיו״, ״הגדל טקסט״, או לשאול על עמלה, סיכון ורווח חוזי.');return true}
-  if(has(/(תחתום|חתום בשמי|תשלם|תבצע הפקדה|תעביר כסף|תאשר|תדחה|תשלח לאימות|תגיש)/)){vaSay('חתימה, תשלום, אישור ושליחה הם החלטות שלכם, אז אני לא מבצע אותן. אפשר להראות לכם איפה הכפתור.',{label:'הראה לי',run:vaNext});return true}
-  if(has(/הגדל.*(טקסט|כתב|גופן)|(טקסט|כתב) גדול/)){$('[data-a11y="bigger"]').click();vaSay('הגדלתי את הטקסט.');return true}
-  if(has(/הקטן.*(טקסט|כתב|גופן)/)){$('[data-a11y="smaller"]').click();vaSay('הקטנתי את הטקסט.');return true}
-  if(has(/ניגודיות/)){$('[data-a11y-opt="contrast"]').click();vaSay(A11Y.contrast?'ניגודיות גבוהה מופעלת.':'ניגודיות גבוהה כבויה.');return true}
-  if(has(/נגישות/)){if(has(/הצהר/)){vaSay('פותח את הצהרת הנגישות.');stOpen()}else{vaSay('פותח את תפריט הנגישות.');a11yOpen()}return true}
+  if(has(/מה (אפשר|אתה יכול|את יכולה)|^עזרה$|^הוראות$/)){vaSay('כל מה שנוח לך להגיד. למשל ״קח אותי למתעניינים״, ״אני רוצה להשקיע״, ״בדוק את המסמכים״ או ״הגדל טקסט״. ואפשר גם סתם לשאול אותי משהו.');return true}
+  if(has(/(תחתום|חתום בשמי|תשלם|תבצע הפקדה|תעביר כסף|תאשר|תדחה|תשלח לאימות|תגיש)/)){vaSay('את זה אני משאיר לך, כי זו החלטה שלך. רוצה שאראה לך איפה הכפתור?',{label:'כן, תראה לי',run:vaNext});return true}
+  if(has(/הגדל.*(טקסט|כתב|גופן)|(טקסט|כתב) גדול/)){$('[data-a11y="bigger"]').click();vaSay('הגדלתי לך. ככה יותר נוח?');return true}
+  if(has(/הקטן.*(טקסט|כתב|גופן)/)){$('[data-a11y="smaller"]').click();vaSay('הקטנתי. ככה טוב?');return true}
+  if(has(/ניגודיות/)){$('[data-a11y-opt="contrast"]').click();vaSay(A11Y.contrast?'שמתי ניגודיות גבוהה.':'החזרתי את הצבעים הרגילים.');return true}
+  if(has(/נגישות/)){if(has(/הצהר/)){vaSay('הנה הצהרת הנגישות.');stOpen()}else{vaSay('פתחתי לך את תפריט הנגישות.');a11yOpen()}return true}
   if(vaGuide(t))return true;
+  if(has(/תמלא|(^| )מלא (לי )?(פרטים|נתונים|דוגמה)/)){vaFill();return true}
   /* Ready-made explanations answer only short general questions. Personal ones go to Claude. */
   const general=t.split(' ').length<=7&&!has(/(^| )(אני|לי|שלי|אצטרך|ארוויח|אקבל)( |$)/)&&!vaNumbers(t).length;
   if(asking&&!has(/איפה/)){const f=general&&VA_FAQ.find(x=>x[0].test(t));if(f){vaSay(f[1]);return true}return false}
   if(!nav){return false}
-  if(has(/(תצוגת|מצב|בתור|כ)\s?(ה)?משקיע|^משקיע$/)){go({role:'inv',screen:null});vaSay('עברנו לתצוגת משקיע.');return true}
-  if(has(/(תצוגת|מצב|בתור|כ)\s?(ה)?בעל(ת)? (ה)?עסק|^בעל(ת)? (ה)?עסק$/)){go({role:'biz',screen:null});vaSay('עברנו לתצוגת בעל העסק.');return true}
+  if(has(/(תצוגת|מצב|בתור|כ)\s?(ה)?משקיע|^משקיע$/)){go({role:'inv',screen:null});vaSay('עברנו לצד של המשקיעים.');return true}
+  if(has(/(תצוגת|מצב|בתור|כ)\s?(ה)?בעל(ת)? (ה)?עסק|^בעל(ת)? (ה)?עסק$/)){go({role:'biz',screen:null});vaSay('עברנו לצד של בעל העסק.');return true}
   if(has(/מתעניינים|מי התעניין/)){vaGoTab('biz','leads');return true}
   if(has(/גילוי|לגלות|חיפוש עסק|עסקים להשקעה|הפיד|כרטיסים/)){vaGoTab('inv','feed');return true}
   if(has(/השקעות/)){vaGoTab('inv','mine');return true}
@@ -1305,10 +1319,10 @@ function vaLocal(q){
   if(has(/פרופיל/)){vaGoTab(S.role,'profile');return true}
   if(has(/מסמכים|להעלות|העלאה|העלאת/)){
     go({role:'biz',screen:null,tabBiz:'profile'});
-    vaPoint('[data-file="reg"]');vaSay('כאן מעלים את המסמכים. אחרי ההעלאה אבדוק את הקובץ.');return true}
-  if(has(/^(ה)?(חזרה|אחורה)$|חזור|תחזור/)){go({screen:null});vaSay('חזרנו.');return true}
-  if(has(/^(היי|שלום|בוקר טוב|ערב טוב|הי)( |$)/)){vaSay('שלום! איך אפשר לעזור?');return true}
-  if(has(/תודה/)){vaSay('בשמחה. אני כאן אם תצטרכו.');return true}
+    vaPoint('[data-file="reg"]');vaSay('פה מעלים את המסמכים. אחרי שתעלה, אציץ בקובץ.');return true}
+  if(has(/^(ה)?(חזרה|אחורה)$|חזור|תחזור/)){go({screen:null});vaSay('חזרנו.',null);return true}
+  if(has(/^(היי|שלום|בוקר טוב|ערב טוב|הי)( |$)/)){vaSay('היי! מה נשמע? במה אוכל לעזור לך?');return true}
+  if(has(/תודה/)){vaSay('בשמחה. אני פה.');return true}
   const f=general&&VA_FAQ.find(x=>x[0].test(t));if(f){vaSay(f[1]);return true}
   return false;
 }
@@ -1324,13 +1338,13 @@ function vaContext(){
     `\nעסקים בדמו (שם, תחום, סכום מבוקש, אחוז, מחזור): ${BIZ.map(b=>[b.name,b.sector,b.amount,b.pct+'%',b.turnover].join(' ')).join('; ')}.`;
 }
 async function vaAsk(q){
-  if(!va.sample)return vaSay('על זה אין לי כרגע תשובה. אפשר לשאול על עמלה, סיכון, רווח חוזי או החזרים, או לבקש ״מה עכשיו״.');
+  if(!va.sample)return vaSay('על זה אין לי תשובה טובה כרגע. אבל על עמלה, סיכון או החזרים אשמח לדבר, ואפשר גם לשאול אותי ״מה עכשיו״.');
   va.busy&&va.busy.abort();const ctl=va.busy=new AbortController(),ep=va.epoch;
   const rules=`את/ה ${VA_NAME}, העוזר הקולי בפלטפורמה (אב־טיפוס) שמחברת בין עסקים קטנים בירושלים למשקיעים פרטיים. המטרה: שהמשתמש לא ירגיש אבוד. `+
-    `ענה/י קודם ישירות על מה ששאלו, בעברית פשוטה וחמה ובלשון רבים או ניטרלית, עד 6 משפטים קצרים, בלי Markdown כי התשובה מוקראת. סיים/י בצעד הבא אחד וברור. `+
+    `דבר/י כמו אדם שמשוחח עם אדם אחד, לא כמו מדריך: בגוף ראשון, בפנייה ביחיד ובניסוח שמתאים לכל מגדר, בעברית מדוברת וחמה. קודם להגיב למה שנאמר ולענות ישר, בלי רשימות, כותרות או ״שלבים״. עד 5 משפטים קצרים, בלי Markdown כי התשובה מוקראת. לסיים בשאלה או הצעה קצרה אחת. `+
     `מותר ורצוי לחשב דוגמאות מספריות ולהציג את ההנחות: החזר שנתי = אחוז × רווח חוזי שנתי; ההחזר שנתי ולא חודשי; סכום ההשקעה לבדו לא קובע אותו; אין בפלטפורמה נתוני רווח, ומחזור אינו רווח. `+
     `אל תמליץ/י על עסק מסוים ואל תבטיח/י תשואה. אזהרת סיכון: משפט אחד לכל היותר, פעם אחת. אל תמציא/י יכולות או נתונים. אינך חותם, משלם או מאשר בשם המשתמש. `+
-    `מסכים: בעל עסק: פרופיל, מתעניינים, עסקאות. משקיע: גילוי, העסקאות שלי, פרופיל (טווחים). כדי להציע כפתור מעבר, הוסף/י בסוף התשובה תג אחד או שניים מתוך: [[feed]] [[invprofile]] [[mine]] [[bizprofile]] [[leads]] [[deals]].\n`+
+    `מסכים: בעל עסק: פרופיל, מתעניינים, עסקאות. משקיע: גילוי, העסקאות שלי, פרופיל (טווחים). כדי להציע כפתור מעבר, הוסף/י בסוף התשובה תג אחד או שניים מתוך: [[feed]] [[invprofile]] [[mine]] [[bizprofile]] [[leads]] [[deals]] [[fill]] (למלא פרטי דוגמה בהרשמה).\n`+
     `עובדות:\n${VA_FAQ.map(x=>x[1]).join('\n')}\nמצב נוכחי: ${vaContext()}`;
   const turns=va.turns.slice(-6).concat({role:'user',content:q});
   vaStopSpeak();
@@ -1346,13 +1360,15 @@ async function vaAsk(q){
     if((e&&e.code==='cancelled')||ep!==va.epoch){if(msg.dots.isConnected)msg.d.remove();return}
     if(e&&['not_granted','sampling_disabled','not_declared'].includes(e.code))va.sample=null;
     if(msg.dots.isConnected)msg.d.remove();
-    vaSay(e&&e.code==='rate_limited'?'יש כרגע עומס. נסו שוב בעוד כמה דקות.':'לא הצלחתי לענות על זה כרגע. אפשר לשאול על עמלה, סיכון או רווח חוזי, או לבקש ״מה עכשיו״.');
+    vaSay(e&&e.code==='rate_limited'?'יש עכשיו קצת עומס. ננסה שוב עוד כמה דקות?':'לא הצלחתי לענות על זה הפעם, סליחה. אפשר לנסות לשאול אחרת?');
   }
 }
 function vaHandle(q){
   q=String(q||'').trim();if(!q)return;
   vaOpen(false);va.busy&&va.busy.abort();vaStopSpeak();vaBubble(q,'me');
-  if(!vaLocal(q))return vaAsk(q);
+  const offer=va.offer;va.offer=null;
+  if(offer&&/^(כן|בטח|יאללה|אוקיי?|בסדר|סבבה|קדימה|מעולה)( בבקשה| תודה)?[.! ]*$/.test(q))offer();
+  else if(!vaLocal(q))return vaAsk(q);
   const last=[...document.querySelectorAll('#vaLog .va-msg:not(.me) .sr-only')].pop();
   if(last)va.turns.push({role:'user',content:q},{role:'assistant',content:last.textContent});
 }
@@ -1389,12 +1405,12 @@ async function vaCheck(keys){
   const list=keys||['reg','inv'].concat(S.rf.file?['rf']:[]),ep=va.epoch;
   for(const k of list){
     const name=vaName(k),label=VA_DOCS[k];
-    if(!name){vaSay(`${label}: עדיין לא הועלה.`);continue}
-    if(!VA_FILES[k]){vaSay(`${label}: רשום השם ״${name}״, אבל אין לי את הקובץ עצמו (קובץ לדוגמה, או שהדף נטען מחדש). בחרו את הקובץ שוב ואבדוק אותו.`);continue}
+    if(!name){vaSay(`את ${label} עוד לא העלית.`);continue}
+    if(!VA_FILES[k]){vaSay(`ב${label} אני רואה רק את השם ״${name}״, בלי הקובץ עצמו. אם תבחר אותו שוב, אציץ בו.`);continue}
     const r=await vaInspect(k);if(ep!==va.epoch)return;
     const can=va.sample&&va.limits&&va.limits.images&&r.kind&&VA_FILES[k].size<=VA_MAXMB*1024*1024;
-    vaSay(r.ok?`${label} (${name}): בדיקה טכנית תקינה.${can?' רוצים שאבדוק גם את התוכן?':' את התוכן יבדוק הצוות באימות.'}`
-              :`${label} (${name}): ${r.problems.join(' ')}`,
+    vaSay(r.ok?`הצצתי ב${label} (${name}), והקובץ נראה תקין.${can?' רוצה שאקרא גם את מה שכתוב בו?':' את התוכן עצמו יבדוק הצוות.'}`
+              :`משהו ב${label} (${name}) לא הסתדר לי. ${r.problems.join(' ')}`,
       can?{label:'בדוק את התוכן (הקובץ יישלח ל־Claude)',run:()=>vaContent(k)}:null);
   }
 }
@@ -1449,7 +1465,7 @@ function vaListening(on){
 }
 /* Send what was heard once listening has ended. */
 function vaHeard(){const i=$('#vaInput'),q=i.value;i.value='';vaHandle(q)}
-function vaNoMic(msg){vaListening(false);$('#vaMic').hidden=true;vaSay(msg||'זיהוי דיבור לא זמין כאן. אפשר לכתוב לי, ואני אענה גם בקול.')}
+function vaNoMic(msg){vaListening(false);$('#vaMic').hidden=true;vaSay(msg||'פה אני לא מצליח לשמוע אותך. אפשר לכתוב לי, ואני אענה בקול.')}
 function vaMic(){
   if(va.listening)return vaStopListen();
   vaStopSpeak();$('#vaInput').value='';
