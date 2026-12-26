@@ -1423,7 +1423,8 @@ async function vaImages(file,kind,max){
   const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   /* Loading the worker as a normal script makes pdf.js run without a cross-origin Worker. */
   if(!window.pdfjsWorker){await vaScript(base+'pdf.min.js');await vaScript(base+'pdf.worker.min.js')}
-  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+  /* No eval: this pdf.js version can otherwise run code from a crafted font (CVE-2024-4367). */
+  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,out=[];
   for(let i=1;i<=Math.min(pdf.numPages,max);i++){
     const page=await pdf.getPage(i),one=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(2,1400/Math.max(one.width,one.height))});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
