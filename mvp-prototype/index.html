@@ -956,8 +956,8 @@ const va={tts:null,dict:null,sample:null,limits:null,rec:null,listening:false,vo
 try{va.voice=localStorage.getItem(VA_KEY)!=='off'}catch(e){}
 
 /* --- speech out, with the text revealed in step with the voice ---
-   Each sentence is one spoken line, all in the same named voice. The start of a line is the only exact timing the
-   voice service gives, so words inside a sentence fade in by estimate, at a rate learned from the lines already heard.
+   A whole message is ONE spoken line in one named voice. Do not split it by sentence: each line is synthesized on its
+   own and the accent changed between them. Words fade in by estimate, at a rate learned from messages already heard.
    All words are laid out from the start (only transparent), so nothing jumps while they appear.
    Screen readers get the plain text from a hidden copy. */
 const va$live=new Map();          /* id -> sentence still waiting to be fully shown */
@@ -980,17 +980,9 @@ const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice
 let vaVoiceId='buttery';
 try{const v=localStorage.getItem(VA_VOICE_KEY);if(VA_VOICES.includes(v))vaVoiceId=v}catch(e){}
 /* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
-const vaSpoken=t=>t.replace(/\s*\([^()]*\.[a-z0-9]{2,5}\)/gi,'').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*₪/g,' שקלים').replace(/%/g,' אחוז')
+const VA_SAY={claude:'קלוד',pdf:'פי די אף',jpg:'ג׳ייפג',jpeg:'ג׳ייפג',png:'פי אן ג׳י',webp:'ווב פי',mb:'מגה',kyc:'זיהוי לקוח',mvp:'אב טיפוס',alt:'אלט',v:'וי'};
+const vaSpoken=t=>t.replace(/\s*\([^()]*\.[a-z0-9]{2,5}\)/gi,'').replace(/[a-z]+/gi,w=>VA_SAY[w.toLowerCase()]||w).replace(/\+/g,' ').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*₪/g,' שקלים').replace(/%/g,' אחוז')
   .replace(/[״"•■]/g,'').replace(/\s*[–—]\s*/g,' עד ').replace(/([^.!?:,])\s*\n+/g,'$1. ').replace(/\s+/g,' ').trim();
-function vaSentences(text){
-  const out=[];
-  (text.match(/[^.!?\n]+(?:[.!?]+(?=\s|$)|[.!?](?!\s|$)|\n|$)\s*|[.!?\n]+\s*/g)||[text]).forEach(p=>{
-    /* A piece that ends inside a number (0.8) or is very short joins its neighbour. */
-    const last=out[out.length-1];
-    if(last!==undefined&&(!/([.!?:]\s+|\n\s*)$/.test(last)||last.trim().length<30))out[out.length-1]+=p;else out.push(p);
-  });
-  return out;
-}
 const vaWordWeight=w=>vaWeight(vaSpoken(w.textContent));
 /* Relative speaking time of a word: its length, longer for digits and for the pause after punctuation. */
 const vaWeight=w=>w.length+1+(w.match(/\d/g)||[]).length*2+(/[.!?]$/.test(w)?7:/[,:;]$/.test(w)?3:0);
@@ -1111,7 +1103,7 @@ function vaButtons(msg,btns){
   });
 }
 function vaSay(text,btn){
-  const msg=vaMessage(),segs=vaAppend(msg,vaSentences(text));
+  const msg=vaMessage(),segs=vaAppend(msg,[text]);
   vaButtons(msg,btn);
   /* With a voice, a queued message appears only when its turn to be read comes. */
   if(va.voice&&vaIsOpen()&&va$live.size)msg.d.classList.add('wait');
@@ -1348,7 +1340,7 @@ async function vaAsk(q){
     if(ep!==va.epoch||ctl.signal.aborted){msg.d.remove();return}
     const tags=[...text.matchAll(/\[\[(\w+)\]\]/g)].map(m=>vaBtn[m[1]]).filter(Boolean).slice(0,2);
     const said=text.replace(/\s*\[\[\w+\]\]/g,'').trim();
-    vaButtons(msg,tags);vaSpeakSegments(vaAppend(msg,vaSentences(said)));va.turns=turns.concat({role:'assistant',content:text});
+    vaButtons(msg,tags);vaSpeakSegments(vaAppend(msg,[said]));va.turns=turns.concat({role:'assistant',content:text});
     if(!vaIsOpen())announce(said);
   }catch(e){
     if((e&&e.code==='cancelled')||ep!==va.epoch){if(msg.dots.isConnected)msg.d.remove();return}
