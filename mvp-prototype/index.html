@@ -943,21 +943,19 @@ const va={tts:null,dict:null,sample:null,limits:null,rec:null,listening:false,vo
 try{va.voice=localStorage.getItem(VA_KEY)!=='off'}catch(e){}
 
 /* --- speech out, with the text revealed in step with the voice ---
-   An answer is split into sentences. Each sentence is one spoken line, and its words fade in as that line is heard.
+   A whole message is one spoken line in one named voice (separate lines per sentence sounded like different people),
+   and its words fade in by their estimated place in the time heard.
    All words are laid out from the start (only transparent), so nothing jumps while they appear.
    Screen readers get the plain text from a hidden copy. */
 const va$live=new Map();          /* id -> sentence still waiting to be fully shown */
 let vaSeq=0,vaFresh=true,vaDog=0,vaMsPerChar=72;
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
-function vaSentences(text){
-  const out=[];
-  (text.match(/[^.!?\n]+(?:[.!?]+(?=\s|$)|[.!?](?!\s|$)|\n|$)\s*|[.!?\n]+\s*/g)||[text]).forEach(p=>{
-    /* A piece that ends inside a number (0.8) or is very short joins its neighbour. */
-    const last=out[out.length-1];
-    if(last!==undefined&&(!/([.!?]\s+|\n\s*)$/.test(last)||last.trim().length<18))out[out.length-1]+=p;else out.push(p);
-  });
-  return out;
-}
+const VA_VOICE='buttery';
+/* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
+const vaSpoken=t=>t.replace(/\s*\([^()]*\.[a-z0-9]{2,5}\)/gi,'').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*₪/g,' שקלים').replace(/%/g,' אחוז')
+  .replace(/[״"•■]/g,'').replace(/\s*[–—]\s*/g,' עד ').replace(/([^.!?:,])\s*\n+/g,'$1. ').replace(/\s+/g,' ').trim();
+/* Relative speaking time of a word: its length, longer for digits and for the pause after punctuation. */
+const vaWeight=w=>w.length+1+(w.match(/\d/g)||[]).length*2+(/[.!?]$/.test(w)?7:/[,:;]$/.test(w)?3:0);
 function vaScroll(el){
   const l=$('#vaLog'),over=el.getBoundingClientRect().bottom-l.getBoundingClientRect().bottom+10;
   if(over>0)l.scrollBy({top:over,behavior:A11Y.nomotion?'auto':'smooth'});
@@ -989,11 +987,11 @@ function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
   if(va.tts){
     segs.forEach(g=>va$live.set(g.id,g));vaWatch();
-    const lines=segs.map(g=>({text:g.text.trim().slice(0,1900),id:g.id,language:'he'}));
+    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:VA_VOICE,language:'he'}));
     /* The first lines after a stop replace the old reading; later ones queue behind it. */
     const call=vaFresh?va.tts.speak(lines):va.tts.add(lines);vaFresh=false;
     call.then(({playedMs})=>{
-      const chars=segs.reduce((n,g)=>n+g.text.trim().length,0);
+      const chars=segs.reduce((n,g)=>n+g.units,0);
       if(playedMs>0&&chars>20)vaMsPerChar=Math.max(40,Math.min(140,playedMs/chars));
       segs.forEach(vaDone);
     }).catch(e=>{
@@ -1008,19 +1006,20 @@ function vaSpeakSegments(segs){
   if(vaFresh)speechSynthesis.cancel();vaFresh=false;
   segs.forEach(g=>{
     va$live.set(g.id,g);
-    const u=new SpeechSynthesisUtterance(g.text.trim());u.lang='he-IL';if(voice)u.voice=voice;
+    const said=vaSpoken(g.text),u=new SpeechSynthesisUtterance(said);u.lang='he-IL';if(voice)u.voice=voice;
     let timer=0,t0=0,exact=false;
     u.onstart=()=>{t0=performance.now();vaWatch();vaReveal(g,1);timer=setInterval(()=>{if(!exact)vaProgress(g,performance.now()-t0)},80)};
-    u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,g.text.trim().slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
+    u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,said.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
     u.onend=u.onerror=()=>{clearInterval(timer);vaDone(g)};
     speechSynthesis.speak(u);
   });
   vaWatch();
 }
-/* Estimated place in the sentence from the time heard so far. */
+/* Estimated place in the message from the time heard so far. */
 function vaProgress(seg,ms){
-  const total=Math.max(400,seg.text.trim().length*vaMsPerChar);
-  vaReveal(seg,Math.floor(ms/total*seg.words.length)+1);
+  const at=ms/vaMsPerChar;let n=0,sum=0;
+  while(n<seg.words.length&&sum<=at)sum+=vaWeight(seg.words[n++].textContent);
+  vaReveal(seg,n);
 }
 function vaUseTts(t){
   va.tts=t;if(!t)return;
@@ -1048,20 +1047,20 @@ function vaMessage(){
   d.addEventListener('click',()=>vis.querySelectorAll('.va-w').forEach(w=>w.classList.add('on')));
   $('#vaLog').appendChild(d);vaScrollEnd();return msg;
 }
-function vaAppend(msg,sentences){
+function vaAppend(msg,texts){
   msg.dots.remove();
-  return sentences.filter(x=>x.trim()).map(text=>{
+  return texts.filter(x=>x.trim()).map(text=>{
     msg.sr.append(text);
     const words=[];
     text.split(/(\s+)/).forEach(part=>{
       if(!part.trim())return msg.vis.append(part);
       const w=document.createElement('span');w.className='va-w';w.textContent=part;msg.vis.append(w);words.push(w);
     });
-    return{id:'va'+(++vaSeq),text,words,shown:0,msg};
+    return{id:'va'+(++vaSeq),text,words,units:words.reduce((n,w)=>n+vaWeight(w.textContent),0),shown:0,msg};
   });
 }
 function vaSay(text,btn){
-  const msg=vaMessage(),segs=vaAppend(msg,vaSentences(text));
+  const msg=vaMessage(),segs=vaAppend(msg,[text]);
   if(btn){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=btn.label;b.onclick=e=>{e.stopPropagation();b.remove();btn.run()};msg.d.appendChild(b)}
   /* With a voice, a queued message appears only when its turn to be read comes. */
   if(va.voice&&vaIsOpen()&&va$live.size)msg.d.classList.add('wait');
@@ -1199,18 +1198,11 @@ async function vaAsk(q){
     `עובדות:\n${VA_FAQ.map(x=>x[1]).join('\n')}\nמצב נוכחי: ${vaContext()}`;
   const turns=va.turns.slice(-6).concat({role:'user',content:q});
   vaStopSpeak();
-  const msg=vaMessage();vaStatus('');let used=0;
-  const feed=(text,final)=>{
-    const parts=vaSentences(text.slice(used));
-    if(!final){parts.pop()}
-    if(!parts.length||(!final&&parts.join('').length<50))return;
-    used+=parts.join('').length;
-    vaSpeakSegments(vaAppend(msg,parts));
-  };
+  const msg=vaMessage();vaStatus('');
   try{
-    const{text}=await va.sample([{role:'user',content:rules},...turns],{cache:false,signal:ctl.signal,onText:({text})=>{if(ep===va.epoch&&!ctl.signal.aborted)feed(text,false)}});
-    if(ep!==va.epoch||ctl.signal.aborted)return;
-    feed(text,true);va.turns=turns.concat({role:'assistant',content:text});
+    const{text}=await va.sample([{role:'user',content:rules},...turns],{cache:false,signal:ctl.signal});
+    if(ep!==va.epoch||ctl.signal.aborted){msg.d.remove();return}
+    vaSpeakSegments(vaAppend(msg,[text]));va.turns=turns.concat({role:'assistant',content:text});
     if(!vaIsOpen())announce(text);
   }catch(e){
     if((e&&e.code==='cancelled')||ep!==va.epoch){if(msg.dots.isConnected)msg.d.remove();return}
