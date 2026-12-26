@@ -213,7 +213,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 .va-panel.open{visibility:visible;opacity:1;transform:none;transition:opacity .22s ease,transform .36s cubic-bezier(.2,.9,.25,1),visibility 0s}
 .va-msg{animation:va-in .32s cubic-bezier(.2,.8,.2,1)}
 .va-msg.wait{display:none}
-.va-w{opacity:0;transition:opacity .3s ease}
+.va-w{opacity:0;transition:opacity .14s ease}
 .va-w.on{opacity:1}
 .va-dots{display:inline-flex;gap:4px;padding:4px 2px}
 .va-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:va-dot 1.1s ease-in-out infinite}
@@ -337,7 +337,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
   </div>
   <div class="va-voices" id="vaVoices" hidden>
     <label for="vaVoiceSel">קול</label>
-    <select id="vaVoiceSel"><option value="buttery">קול 1 · buttery (ברירת מחדל)</option><option value="airy">קול 2 · airy</option><option value="glassy">קול 3 · glassy</option><option value="rounded">קול 4 · rounded</option></select>
+    <select id="vaVoiceSel"><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
     <button type="button" class="btn" data-va="sample">השמעה</button>
   </div>
   <div class="va-log" id="vaLog" role="log" aria-live="polite" tabindex="0" aria-label="שיחה עם העוזר"></div>
@@ -956,12 +956,24 @@ const va={tts:null,dict:null,sample:null,limits:null,rec:null,listening:false,vo
 try{va.voice=localStorage.getItem(VA_KEY)!=='off'}catch(e){}
 
 /* --- speech out, with the text revealed in step with the voice ---
-   A whole message is one spoken line in one named voice (separate lines per sentence sounded like different people),
-   and its words fade in by their estimated place in the time heard.
+   Each sentence is one spoken line, all in the same named voice. The start of a line is the only exact timing the
+   voice service gives, so words inside a sentence fade in by estimate, at a rate learned from the lines already heard.
    All words are laid out from the start (only transparent), so nothing jumps while they appear.
    Screen readers get the plain text from a hidden copy. */
 const va$live=new Map();          /* id -> sentence still waiting to be fully shown */
-let vaSeq=0,vaFresh=true,vaDog=0,vaMsPerChar=72;
+let vaSeq=0,vaFresh=true,vaDog=0;
+/* Speaking rate (ms per weight unit) for each voice, learned as it is heard and kept for next time. */
+const VA_RATE_KEY='mvp-va-rate';
+let vaRates={};try{vaRates=JSON.parse(localStorage.getItem(VA_RATE_KEY)||'{}')||{}}catch(e){}
+const vaRate=()=>vaRates[vaVoiceId]||72;
+function vaLearnRate(ms,units,voice){
+  if(!(ms>900&&units>12))return;
+  const r=Math.max(40,Math.min(160,ms/units)),old=vaRates[voice];
+  vaRates[voice]=old?old*.4+r*.6:r;
+  try{localStorage.setItem(VA_RATE_KEY,JSON.stringify(vaRates))}catch(e){}
+}
+/* A sentence was heard to its end: its last reported position is its length. */
+function vaHeardThrough(seg){if(seg.heard){vaLearnRate(seg.heard+60,seg.units,seg.voice);seg.heard=0}vaDone(seg)}
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
 /* The four voices the platform offers. */
 const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice';
@@ -970,6 +982,16 @@ try{const v=localStorage.getItem(VA_VOICE_KEY);if(VA_VOICES.includes(v))vaVoiceI
 /* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
 const vaSpoken=t=>t.replace(/\s*\([^()]*\.[a-z0-9]{2,5}\)/gi,'').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*₪/g,' שקלים').replace(/%/g,' אחוז')
   .replace(/[״"•■]/g,'').replace(/\s*[–—]\s*/g,' עד ').replace(/([^.!?:,])\s*\n+/g,'$1. ').replace(/\s+/g,' ').trim();
+function vaSentences(text){
+  const out=[];
+  (text.match(/[^.!?\n]+(?:[.!?]+(?=\s|$)|[.!?](?!\s|$)|\n|$)\s*|[.!?\n]+\s*/g)||[text]).forEach(p=>{
+    /* A piece that ends inside a number (0.8) or is very short joins its neighbour. */
+    const last=out[out.length-1];
+    if(last!==undefined&&(!/([.!?:]\s+|\n\s*)$/.test(last)||last.trim().length<30))out[out.length-1]+=p;else out.push(p);
+  });
+  return out;
+}
+const vaWordWeight=w=>vaWeight(vaSpoken(w.textContent));
 /* Relative speaking time of a word: its length, longer for digits and for the pause after punctuation. */
 const vaWeight=w=>w.length+1+(w.match(/\d/g)||[]).length*2+(/[.!?]$/.test(w)?7:/[,:;]$/.test(w)?3:0);
 function vaScroll(el){
@@ -1002,15 +1024,11 @@ function vaHebrewVoice(){
 function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
   if(va.tts){
-    segs.forEach(g=>va$live.set(g.id,g));vaWatch();
+    segs.forEach(g=>{g.voice=vaVoiceId;va$live.set(g.id,g)});vaWatch();
     const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he'}));
     /* The first lines after a stop replace the old reading; later ones queue behind it. */
     const call=vaFresh?va.tts.speak(lines):va.tts.add(lines);vaFresh=false;
-    call.then(({playedMs})=>{
-      const chars=segs.reduce((n,g)=>n+g.units,0);
-      if(playedMs>0&&chars>20)vaMsPerChar=Math.max(40,Math.min(140,playedMs/chars));
-      segs.forEach(vaDone);
-    }).catch(e=>{
+    call.then(()=>segs.forEach(g=>{if(va$live.has(g.id))vaHeardThrough(g)})).catch(e=>{
       segs.forEach(vaDone);
       /* The viewer turned reading aloud off: respect it, do not use another voice. */
       if(e&&e.code==='not_granted'){va.tts=null;va.voice=false;vaVoiceUi()}
@@ -1033,13 +1051,18 @@ function vaSpeakSegments(segs){
 }
 /* Estimated place in the message from the time heard so far. */
 function vaProgress(seg,ms){
-  const at=ms/vaMsPerChar;let n=0,sum=0;
-  while(n<seg.words.length&&sum<=at)sum+=vaWeight(seg.words[n++].textContent);
+  seg.heard=ms;
+  const at=ms/(vaRates[seg.voice]||vaRate());let n=0,sum=0;
+  while(n<seg.words.length&&sum<=at)sum+=vaWordWeight(seg.words[n++]);
   vaReveal(seg,n);
 }
+const VA_SAMPLE='שלום, כאן נועם. ככה נשמע הקול הזה.';
 function vaTryVoice(){
-  va.voice=true;vaVoiceUi();vaStopSpeak();
-  vaSay('שלום, כאן נועם. ככה נשמע הקול הזה. אשמח לעזור לכם להתמצא.');
+  if(!va.tts)return;
+  vaStopSpeak();const voice=vaVoiceId;vaStatus('');
+  va.tts.speak(VA_SAMPLE,{voice,language:'he'})
+    .then(({playedMs})=>vaLearnRate(playedMs,VA_SAMPLE.split(' ').reduce((n,w)=>n+vaWeight(w),0),voice))
+    .catch(e=>{if(e&&e.code!=='stopped')vaStatus('לא הצלחתי להשמיע כרגע. נסו שוב.')});
 }
 function vaUseTts(t){
   va.tts=t;if(!t)return;
@@ -1047,7 +1070,7 @@ function vaUseTts(t){
   t.onLine(({id})=>{
     vaWatch();
     /* Everything queued before this line has already been heard. */
-    for(const g of va$live.values()){if(g.id===id)break;vaDone(g)}
+    for(const g of va$live.values()){if(g.id===id)break;vaHeardThrough(g)}
     const g=va$live.get(id);if(g)vaReveal(g,1);
   });
   t.onPosition(({ms,id})=>{vaWatch();const g=va$live.get(id);if(g)vaProgress(g,ms)});
@@ -1077,7 +1100,7 @@ function vaAppend(msg,texts){
       if(!part.trim())return msg.vis.append(part);
       const w=document.createElement('span');w.className='va-w';w.textContent=part;msg.vis.append(w);words.push(w);
     });
-    return{id:'va'+(++vaSeq),text,words,units:words.reduce((n,w)=>n+vaWeight(w.textContent),0),shown:0,msg};
+    return{id:'va'+(++vaSeq),text,words,units:words.reduce((n,w)=>n+vaWordWeight(w),0),shown:0,msg};
   });
 }
 function vaButtons(msg,btns){
@@ -1088,7 +1111,7 @@ function vaButtons(msg,btns){
   });
 }
 function vaSay(text,btn){
-  const msg=vaMessage(),segs=vaAppend(msg,[text]);
+  const msg=vaMessage(),segs=vaAppend(msg,vaSentences(text));
   vaButtons(msg,btn);
   /* With a voice, a queued message appears only when its turn to be read comes. */
   if(va.voice&&vaIsOpen()&&va$live.size)msg.d.classList.add('wait');
@@ -1325,7 +1348,7 @@ async function vaAsk(q){
     if(ep!==va.epoch||ctl.signal.aborted){msg.d.remove();return}
     const tags=[...text.matchAll(/\[\[(\w+)\]\]/g)].map(m=>vaBtn[m[1]]).filter(Boolean).slice(0,2);
     const said=text.replace(/\s*\[\[\w+\]\]/g,'').trim();
-    vaButtons(msg,tags);vaSpeakSegments(vaAppend(msg,[said]));va.turns=turns.concat({role:'assistant',content:text});
+    vaButtons(msg,tags);vaSpeakSegments(vaAppend(msg,vaSentences(said)));va.turns=turns.concat({role:'assistant',content:text});
     if(!vaIsOpen())announce(said);
   }catch(e){
     if((e&&e.code==='cancelled')||ep!==va.epoch){if(msg.dots.isConnected)msg.d.remove();return}
