@@ -299,8 +299,10 @@ body[data-step=start] main{max-width:none;width:100%;min-height:100dvh;margin:0;
 body[data-step=start] .bar{display:none}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:14px clamp(18px,4vw,56px);background:var(--surface)}
 .top .logo{color:var(--ink)}
-.top h1{font-size:clamp(22px,2.6vw,30px);margin:0;flex:1 1 260px}
-.top p{margin:0}
+.top h1{font-size:min(22px,(100vw - 38px)/23);margin:0;flex:1 1 100%;white-space:nowrap}
+@media (min-width:760px){.top{flex-wrap:nowrap}.top h1{font-size:clamp(20px,2.4vw,30px);flex:1 1 auto}}
+@media (min-width:760px) and (max-width:1120px){.top .hasacc{display:none}}
+.top p{margin:0;white-space:nowrap}
 .sides{display:grid;gap:8px;background:var(--surface)}
 button.side{display:flex;flex-direction:column;text-align:start;border:0;border-radius:0;padding:0;overflow:hidden;position:relative;font-weight:400;min-height:330px}
 .side .tx{padding:clamp(22px,4vw,56px) clamp(20px,4vw,56px) 0;display:block;position:relative;z-index:1}
@@ -689,7 +691,7 @@ const VIEWS = {
   start: () => `
     <div class="top"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
       <h1 id="title" tabindex="-1">MiniVest מחבר בין עסקים קטנים למשקיעים פרטיים</h1>
-      <p>כבר יש לך חשבון? <button class="link" data-go="signin">להתחברות</button></p></div>
+      <p><span class="hasacc">כבר יש לך חשבון? </span><button class="link" data-go="signin">להתחברות</button></p></div>
     <div class="sides">
       <button class="side w-biz" type="button" data-world="biz" data-p="3"><span class="tx"><b>יש לי עסק</b><span class="d">משקיע פרטי נותן לכם כסף לעסק, ואתם נותנים לו אחוז קבוע מהרווח השנתי. העסק נשאר שלכם.</span><span class="cta">הרשמה לבעלי עסקים</span></span>${scene('biz')}</button>
       <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b class="print"><span class="sr-only">אני רוצה להשקיע</span><span aria-hidden="true">${[...'אני רוצה להשקיע'].map((c, n) => `<i style="--n:${n}">${c}</i>`).join('')}</span></b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${scene('inv')}</button>
