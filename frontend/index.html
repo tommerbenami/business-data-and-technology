@@ -93,6 +93,12 @@ button.item b{font-weight:700}
 .ask span{font-size:13px;color:var(--muted)}
 .ask b{font-size:20px}
 .deck{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
+.bub{max-width:85%;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.mine{align-self:flex-start;background:var(--accent-soft);border-color:transparent}
+.bub.system{align-self:center;text-align:center;background:none;border:0;color:var(--muted);font-size:14px}
+.bub small{display:block;color:var(--muted);font-size:12px}
+.chip.new{background:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -123,17 +129,22 @@ const docsFor = role => role === 'inv' ? INV_DOCS : BIZ_DOCS;
 const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
 const STATUS = { draft: 'טיוטה', pending: 'ממתין לבדיקה', approved: 'אושר', rejected: 'הוחזר לתיקון' };
 const DEAL = { interested: 'ממתין לתגובת העסק', negotiating: 'במשא ומתן', contract: 'בשלב החוזה', signed: 'נחתם', closed: 'נסגר', rejected: 'העסק דחה', ended: 'הסתיים' };
+/* The same deals seen by the business owner, where the wording differs. */
+const DEAL_BIZ = { ...DEAL, interested: 'ממתין לתשובה שלך', rejected: 'דחית' };
+const CAN_CHAT = ['negotiating', 'contract', 'signed', 'closed'], HAS_CHAT = [...CAN_CHAT, 'ended'];
+const CHAT_POLL = 4000, MAX_MSG = 2000; /* ms between checks for new messages; same length limit as send_message() */
 const SWIPE_PX = 90; /* how far a card is dragged before it counts as a swipe */
 document.getElementById('hoods').innerHTML = HOODS.map(h => `<option value="${h}">`).join('');
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
-/* profile: null (none yet) or { role: 'biz' | 'inv', row, kyc, docs, interests (investors) } from the database.
+/* profile: null (none yet) or { role: 'biz' | 'inv', row, kyc, docs, interests (the user's deals) } from the database.
+   chat: the open deal chat { id, name, msgs, last (last id polled), info (status and terms), sending }, or null.
    upl: per document kind, 'busy' or an error message while a file uploads.
    feed: the investor's feed from investor_feed(), or null while it loads.
    team: the review screen's account type (biz / inv), status tab, list and the item opened in it. */
 const st = { step: 'signup', email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
-  profile: null, editing: false, loadErr: false, upl: {}, feed: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
+  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -176,6 +187,12 @@ const DB_ERR = {
   NOT_PENDING: 'העסק כבר לא ממתין לבדיקה. רעננו את הרשימה.',
   NOT_TEAM: 'הפעולה הזו מותרת רק לצוות.',
   NOT_FOUND: 'המסמך לא נמצא.',
+  DEAL_NOT_FOUND: 'ההתאמה לא נמצאה.',
+  NOT_INTERESTED: 'כבר ענית למשקיע הזה. רעננו את הרשימה.',
+  CHAT_CLOSED: 'הצ׳אט סגור. אפשר לכתוב רק אחרי אישור ההתאמה וכל עוד היא פעילה.',
+  EMPTY_MESSAGE: 'צריך לכתוב הודעה.',
+  MESSAGE_TOO_LONG: `ההודעה ארוכה מדי. אפשר עד ${MAX_MSG.toLocaleString('he-IL')} תווים.`,
+  TOO_FAST: 'שלחת הרבה הודעות ברצף. נסו שוב בעוד דקה.',
   RATE_LIMIT: 'יותר מדי בקשות. נסו שוב בעוד דקה.',
 };
 const MISSING = { kyc: 'פרטי זיהוי', id_card: 'צילום תעודת זהות', registration: 'מסמך רישום עסק', invoice: 'חשבונית אחרונה' };
@@ -242,7 +259,7 @@ const api = (path, method = 'GET', body) => db(path, method, body, API);
 async function loadProfile() {
   await token();
   if (!uid) throw { code: 'NO_SESSION', message: 'החיבור לחשבון פג. צריך להתחבר מחדש.' };
-  return await api('/api/me'); /* { role, row, kyc, docs, interests? }, or null when the account has no profile yet */
+  return await api('/api/me'); /* { role, row, kyc, docs, interests }, or null when the account has no profile yet */
 }
 const docOf = kind => st.profile?.docs?.find(d => d.kind === kind);
 const editable = () => ['draft', 'rejected'].includes(st.profile?.row?.review_status);
@@ -286,6 +303,22 @@ const pctRange = r => `${Number(r.min_pct)}% עד ${Number(r.max_pct)}%`;
 const invRows = r => [['שם לתצוגה', r.name], ['שכונה', r.neighborhood || 'לא צוינה'],
   ['טווח סכום', amountRange(r)], ['טווח אחוז מהרווח', pctRange(r)],
   ['תחומים', r.sectors?.length ? r.sectors.join(', ') : 'כל התחומים']];
+/* One deal in the account's list: the other side's name, the terms, unread messages, and what can be done now. */
+function dealRow(x, inv) {
+  const n = Number(x.unread) || 0, about = inv ? [x.sector, x.neighborhood] : [x.neighborhood];
+  const act = !inv && x.status === 'interested'
+    ? `<button class="small pri" type="button" data-answer="yes" data-deal="${x.id}">אישור ופתיחת צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>
+       <button class="small danger" type="button" data-answer="no" data-deal="${x.id}">דחייה<span class="sr-only"> של ${esc(x.name)}</span></button>`
+    : x.id && HAS_CHAT.includes(x.status) ? `<button class="small pri" type="button" data-chat="${x.id}">צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>` : '';
+  return `<div class="doc"><b>${esc(x.name)}</b>
+    <span class="st">${[...about.filter(Boolean).map(esc), `${money(x.amount)} תמורת ${Number(x.pct)}% מהרווח`].join(' · ')}</span>
+    ${!inv && x.strengths ? `<span class="st">מה מביא חוץ מכסף: ${esc(x.strengths)}</span>` : ''}
+    <div><span class="chip">${(inv ? DEAL : DEAL_BIZ)[x.status] || esc(x.status)}</span>${n ? ` <span class="chip new">${n === 1 ? 'הודעה חדשה' : n + ' הודעות חדשות'}</span>` : ''}</div>
+    ${act ? `<div class="btns">${act}</div>` : ''}</div>`;
+}
+const bubble = m => { const mine = m.sender === st.profile.role; return m.sender === 'system'
+  ? `<div class="bub system">${esc(m.body)}</div>`
+  : `<div class="bub${mine ? ' mine' : ''}"><small>${mine ? 'אני' : esc(st.chat.name)} · ${when(m.created_at)}</small>${esc(m.body)}</div>`; };
 const anyUploading = () => Object.values(st.upl).includes('busy');
 
 function docRow(d) {
@@ -446,11 +479,29 @@ const VIEWS = {
       inv || editable() ? '<button id="edit" type="button">עריכת הפרופיל</button>' : '',
     ].join('');
     const actions = `<div class="btns">${btns}</div>${editable() && !complete() ? '<p class="hint" id="submit-h" style="margin-top:8px">אפשר לשלוח אחרי שכל הסעיפים ברשימה מסומנים.</p>' : ''}`;
-    const interests = inv && p.interests?.length ? `<h2>עסקים שהבעתי בהם עניין</h2><div class="list">${p.interests.map(x => `<div class="doc">
-      <b>${esc(x.name)}</b><span class="st">${esc(x.sector)} · ${esc(x.neighborhood)} · ${money(x.amount)} תמורת ${Number(x.pct)}% מהרווח</span>
-      <div><span class="chip">${DEAL[x.status] || x.status}</span></div></div>`).join('')}</div>` : '';
+    const list = p.interests || [];
+    const interests = list.length || (!inv && p.interests && s === 'approved')
+      ? `<h2>${inv ? 'עסקים שהבעתי בהם עניין' : 'משקיעים שהתעניינו בעסק'}</h2>
+        ${list.length ? `<div class="list">${list.map(x => dealRow(x, inv)).join('')}</div>` : '<p>עוד אין משקיעים שהביעו עניין. הם יופיעו כאן.</p>'}
+        <div class="btns"><button id="reload" type="button" class="small">רענון הרשימה</button></div>` : '';
     return `${head}${status}${checklist}${actions}${interests}<h2>${inv ? 'הפרופיל שלי' : 'פרטי העסק'}</h2>${dl(inv ? invRows(r) : bizRows(r))}${who()}`;
   },
+
+  /* Chat with the other side of one deal. It opens once the business owner approves the investor.
+     New messages are added to #chat-log directly (drawLog), so typing is not interrupted. */
+  chat: () => { const C = st.chat, I = C.info; return `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">צ׳אט עם ${esc(C.name)}</h1>
+    ${I ? `<p class="hint">${DEAL[I.status] || esc(I.status)} · ${money(I.amount)} תמורת ${Number(I.pct)}% מהרווח השנתי · ${I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים'}</p>` : ''}
+    ${msgHtml()}
+    <div class="chat" id="chat-log" role="region" aria-label="ההודעות" tabindex="0">${I ? C.msgs.map(bubble).join('') : '<p role="status">טוענים הודעות…</p>'}</div>
+    ${!I ? '' : I.can_send ? `<form id="f" novalidate>
+      ${area('msg', 'הודעה', { hint: 'Enter שולח, Shift+Enter יורד שורה', attrs: `maxlength="${MAX_MSG}"` })}
+      <button class="pri" id="send" type="submit">שליחה</button></form>
+      <p class="note">מה שנכתב בצ׳אט הוא לא חוזה. כסף עובר רק אחרי חתימה של שני הצדדים ודרך ספק התשלומים, אז לא שולחים כאן פרטי חשבון או כרטיס.</p>`
+      : '<div class="box">הצ׳אט סגור. אפשר לקרוא את ההודעות הקודמות.</div>'}
+    <div class="row"><button class="link" data-go="home">חזרה לחשבון</button></div>
+    ${who()}`; },
 
   /* The investor's feed: verified businesses inside the investor's ranges, one card at a time.
      Drag the card or use the buttons. "Interested" opens once the team has approved the investor. */
@@ -532,6 +583,7 @@ function render(focusTitle) {
   app.removeAttribute('aria-busy');
   app.innerHTML = VIEWS[st.step]();
   if (st.step === 'feed') wireDrag();
+  if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
   /* On the code screen the only thing to do is type the code, so go straight to its field. */
   if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
@@ -627,7 +679,7 @@ async function save(table, row) {
     if (!res?.[0]) throw { message: editable() || table === 'investors' ? 'השמירה נכשלה. נסו שוב.' : DB_ERR.LOCKED };
     st.busy = false; st.editing = false;
     if (table === 'businesses') {
-      st.profile = { role: 'biz', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], row: res[0] };
+      st.profile = { role: 'biz', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0] };
       return isNew ? go('docs', 'הפרופיל נשמר. נשארו פרטי זיהוי ומסמכים.', 'ok') : go('home', 'הפרופיל נשמר.', 'ok');
     }
     st.profile = { role: 'inv', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0] };
@@ -789,6 +841,75 @@ async function onUnpass() {
   catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
+/* ---------- Deals: the business owner's answer, and the chat ---------- */
+async function onAnswer(id, yes) {
+  const x = st.profile.interests.find(d => d.id === id); if (!x) return;
+  if (!yes && !confirm(`לדחות את ${x.name}? אי אפשר לבטל את הדחייה.`)) return;
+  setBusy(true);
+  try {
+    x.status = (await api(`/api/deals/${id}/answer`, 'POST', { approve: yes })).status;
+    st.busy = false;
+    yes ? openChat(id) : go('home', `דחית את ${x.name}.`, 'ok');
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+
+let chatTimer = null;
+function openChat(id) {
+  const x = st.profile.interests.find(d => d.id === id); if (!x) return;
+  st.chat = { id, name: x.name, msgs: [], last: 0, info: null, sending: false };
+  go('chat'); pollChat(st.chat);
+}
+const chatOpen = C => st.chat === C && st.step === 'chat';
+/* Add messages that are not shown yet. A sent message can also come back from the next poll. */
+function addMsgs(C, list) {
+  const fresh = list.filter(m => !C.msgs.some(x => x.id === m.id));
+  C.msgs = [...C.msgs, ...fresh].sort((a, b) => a.id - b.id);
+  return fresh;
+}
+function drawLog(C, toEnd) {
+  const l = document.getElementById('chat-log'); if (!l) return;
+  const atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 60, top = l.scrollTop;
+  l.innerHTML = C.msgs.map(bubble).join('');
+  l.scrollTop = toEnd || atEnd ? l.scrollHeight : top;
+}
+/* Check for new messages every few seconds while the chat is on screen. C.last moves only here, so a message
+   from the other side that was saved just before one of ours is not missed. */
+async function pollChat(C) {
+  clearTimeout(chatTimer);
+  if (!chatOpen(C)) return;
+  if (!document.hidden) try {
+    const r = await api(`/api/deals/${C.id}/chat?after=${C.last}`);
+    if (!chatOpen(C)) return;
+    const first = !C.info, changed = first || C.info.status !== r.status, fresh = addMsgs(C, r.messages);
+    C.info = r;
+    if (r.messages.length) C.last = r.messages[r.messages.length - 1].id;
+    if (C.lost) { C.lost = false; st.msg = ''; app.querySelector('.msg').textContent = ''; }
+    if (changed) {
+      const id = document.activeElement?.id; repaint();
+      document.getElementById(first && r.can_send ? 'msg' : id || 'title')?.focus();
+    } else if (fresh.length) drawLog(C);
+    const got = fresh.filter(m => m.sender !== st.profile.role);
+    if (!first && got.length) announce(`הודעה חדשה מ${C.name}: ${got.map(m => m.body).join('. ')}`);
+  } catch (e) {
+    if (!chatOpen(C) || lostSession(e)) return;
+    if (!C.lost) { C.lost = true; const id = document.activeElement?.id; fail(e.message, null); if (id) document.getElementById(id)?.focus(); }
+  }
+  clearTimeout(chatTimer);
+  if (chatOpen(C)) chatTimer = setTimeout(pollChat, CHAT_POLL, C);
+}
+async function onSend(v) {
+  const C = st.chat, body = v.msg.trim(); if (C.sending) return;
+  if (!body) return fail(DB_ERR.EMPTY_MESSAGE, 'msg');
+  C.sending = true; document.getElementById('send').disabled = true;
+  try {
+    const m = await api(`/api/deals/${C.id}/messages`, 'POST', { body });
+    C.sending = false; if (!chatOpen(C)) return;
+    addMsgs(C, [m]); drawLog(C, true); announce('ההודעה נשלחה.');
+    const t = document.getElementById('msg'); if (t && t.value === v.msg) t.value = '';
+  } catch (e) { C.sending = false; if (chatOpen(C) && !lostSession(e)) fail(e.message, document.getElementById('msg') ? 'msg' : null); }
+  const b = document.getElementById('send'); if (b) b.disabled = false;
+}
+
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
@@ -812,18 +933,21 @@ async function onReview(approve) {
 
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; st.profile = null; st.feed = null; st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {
   e.preventDefault(); if (st.busy) return;
   const v = keep();
-  ({ signup: onSignup, signin: onSignin, verify: onVerify, biz: onBiz, inv: onInv, docs: onDocs })[st.step]?.(v);
+  ({ signup: onSignup, signin: onSignin, verify: onVerify, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend })[st.step]?.(v);
 });
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
   if (t.dataset.go === 'team') openTeam(st.team.tab);
   else if (t.dataset.go === 'feed') openFeed();
+  else if (t.dataset.go === 'home' && st.step === 'chat') { st.chat = null; enter(); }
+  else if (t.dataset.chat) openChat(+t.dataset.chat);
+  else if (t.dataset.answer) onAnswer(+t.dataset.deal, t.dataset.answer === 'yes');
   else if (t.dataset.go) { clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
   else if (t.dataset.role) { st.editing = false; go(t.dataset.role); }
   else if (t.dataset.doc) openDoc(t.dataset.doc);
@@ -838,10 +962,15 @@ app.addEventListener('click', e => {
   else if (t.id === 'approve') onReview(true);
   else if (t.id === 'reject') onReview(false);
   else if (t.id === 'refresh') openTeam(st.team.tab);
-  else if (t.id === 'retry') enter();
+  else if (t.id === 'retry' || t.id === 'reload') enter();
   else if (t.id === 'resend') onResend();
   else if (t.id === 'out') onSignout();
 });
+/* Enter sends a chat message; Shift+Enter, or Enter while an input method is composing, does not. */
+app.addEventListener('keydown', e => {
+  if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st.step === 'chat' && st.chat) pollChat(st.chat); });
 app.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.target); });
 app.addEventListener('input', e => {
   if (!e.target.matches('input,select,textarea')) return;

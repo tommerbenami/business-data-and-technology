@@ -2,6 +2,7 @@
 'use strict';
 
 const MAX_FILE = 4 * 1024 * 1024; // same limit as business_documents.size_bytes
+const MAX_MSG = 2000; // characters in one chat message
 const SECTORS = ['מכולת', 'מאפייה', 'בית קפה', 'מספרה', 'מסעדה', 'חנות', 'סטודיו', 'שירותים'];
 const DOC_KINDS = ['id_card', 'registration', 'invoice'];
 const MAGIC = { // the file must really be what its type says
@@ -115,4 +116,25 @@ function review(b) {
   return { id: b.id, approve: b.approve, note };
 }
 
-module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review };
+function answer(b) { // the business owner approves or declines an interested investor
+  obj(b);
+  if (typeof b.approve !== 'boolean') throw new Bad(400, 'INVALID', 'approve');
+  return { approve: b.approve };
+}
+
+function message(b) { // one chat message; same limit as send_message() in the database
+  obj(b);
+  if (typeof b.body !== 'string') throw new Bad(400, 'INVALID', 'body');
+  const body = b.body.replace(/\0/g, '').trim();
+  if (!body) throw new Bad(400, 'EMPTY_MESSAGE');
+  if (body.length > MAX_MSG) throw new Bad(400, 'MESSAGE_TOO_LONG');
+  return { body };
+}
+
+function after(v) { // the last message id the page already has
+  if (v == null || v === '') return 0;
+  if (!/^\d{1,15}$/.test(v)) throw new Bad(400, 'INVALID', 'after');
+  return Number(v);
+}
+
+module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after };
