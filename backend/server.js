@@ -73,9 +73,10 @@ async function me(token, uid) {
     neon(token, `/owner_kyc?select=full_name,id_number&user_id=eq.${q(uid)}`),
     neon(token, b ? `/business_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&business_id=eq.${q(row.id)}`
       : `/investor_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&investor_id=eq.${q(row.id)}`),
-    i ? rpc(token, 'my_interests') : null,
+    // PGRST202: db/migrations/001_deal_chat.sql has not run on this database yet; the rest of the account still works.
+    i ? rpc(token, 'my_interests') : rpc(token, 'business_interests').catch(e => { if (e.code === 'PGRST202') return null; throw e; }),
   ]);
-  return { role: b ? 'biz' : 'inv', row, kyc: kyc[0] || null, docs, ...(i ? { interests } : {}) };
+  return { role: b ? 'biz' : 'inv', row, kyc: kyc[0] || null, docs, interests };
 }
 
 async function saveProfile(token, uid, role, body) {
@@ -92,6 +93,7 @@ async function route(method, url, body, token, uid) {
   const is = (m, path) => method === m && p === path;
   const team = p.match(/^\/api\/team\/(biz|inv)$/);
   const doc = p.match(/^\/api\/documents\/(\d{1,15})$/);
+  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages)$/);
 
   if (is('GET', '/api/me')) return me(token, uid);
   if (is('GET', '/api/is-team')) return rpc(token, 'is_team');
@@ -107,6 +109,13 @@ async function route(method, url, body, token, uid) {
   if (is('GET', '/api/feed')) return rpc(token, 'investor_feed');
   if (is('POST', '/api/swipe')) { const s = V.swipe(body); return rpc(token, 'swipe', { p_business_id: s.business_id, p_direction: s.direction }); }
   if (is('POST', '/api/reset-passes')) return rpc(token, 'reset_passes');
+  // Deal chat. The database functions check that the caller is a side of the deal and set the sender from the account.
+  if (deal) {
+    const id = Number(deal[1]), at = method + ' ' + deal[2];
+    if (at === 'POST answer') return rpc(token, 'respond_interest', { p_deal_id: id, p_approve: V.answer(body).approve });
+    if (at === 'GET chat') return rpc(token, 'deal_chat', { p_deal_id: id, p_after: V.after(url.searchParams.get('after')) });
+    if (at === 'POST messages') return rpc(token, 'send_message', { p_deal_id: id, p_body: V.message(body).body });
+  }
   if (team && method === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
     if (!['draft', 'pending', 'approved', 'rejected'].includes(status)) throw new Bad(400, 'INVALID', 'status');

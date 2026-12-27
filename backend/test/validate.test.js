@@ -50,3 +50,14 @@ test('review: sending back needs a note', () => {
   assert.strictEqual(code(() => V.review({ id: 'b1', approve: false })), 'NOTE_REQUIRED');
   assert.ok(V.review({ id: 'b1', approve: true }));
 });
+
+test('chat: message, answer, after', () => {
+  assert.strictEqual(V.message({ body: '  שלום <b>\n' }).body, 'שלום <b>');
+  assert.strictEqual(code(() => V.message({ body: ' \n ' })), 'EMPTY_MESSAGE');
+  assert.strictEqual(code(() => V.message({ body: 'א'.repeat(2001) })), 'MESSAGE_TOO_LONG');
+  assert.strictEqual(code(() => V.message({ body: 5 })), 'INVALID');
+  assert.strictEqual(code(() => V.answer({ approve: 'yes' })), 'INVALID');
+  assert.strictEqual(V.after(null), 0);
+  assert.strictEqual(V.after('12'), 12);
+  assert.strictEqual(code(() => V.after('1;drop')), 'INVALID');
+});
