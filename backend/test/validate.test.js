@@ -91,3 +91,19 @@ test('sign: version and a real boolean for the risk warning', () => {
   assert.strictEqual(code(() => V.signBody({ version: 3, risk_acknowledged: 'yes' })), 'INVALID');
   assert.strictEqual(code(() => V.signBody({ version: 0 })), 'INVALID');
 });
+
+test('payments: checkout reference, outcome, status and release', () => {
+  const ref = '3f2b8c1e-9a4d-4b7e-8c21-0d5e6f7a8b9c';
+  assert.strictEqual(V.checkoutRef(ref.toUpperCase()), ref);
+  assert.strictEqual(code(() => V.checkoutRef('not-a-uuid')), 'INVALID');
+  assert.strictEqual(code(() => V.checkoutRef("x' or 1=1")), 'INVALID');
+  assert.deepStrictEqual(V.outcome({ outcome: 'approve' }), { outcome: 'approve' });
+  assert.strictEqual(code(() => V.outcome({ outcome: 'refund' })), 'BAD_OUTCOME');
+  assert.strictEqual(code(() => V.outcome(null)), 'INVALID');
+  assert.strictEqual(V.payStatus(null), 'held');
+  assert.strictEqual(V.payStatus('released'), 'released');
+  assert.strictEqual(code(() => V.payStatus('stolen')), 'INVALID');
+  assert.deepStrictEqual(V.release({ deal_id: 7 }), { deal_id: 7 });
+  assert.strictEqual(code(() => V.release({ deal_id: '7' })), 'INVALID');
+  assert.strictEqual(code(() => V.release({ deal_id: 0 })), 'INVALID');
+});
