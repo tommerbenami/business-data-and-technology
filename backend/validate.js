@@ -201,5 +201,44 @@ function release(b) { // the team releases held money to the business
   return { deal_id: b.deal_id };
 }
 
+// ---------------------------------------------------------------- annual reports (db/migrations/004_annual_reports.sql)
+// The contractual profit, the investor's share and whether an explanation is required are worked out in the database.
+const MAX_PROFIT = 100000000;
+
+function profit(v, name, lo, hi = MAX_PROFIT) {
+  const n = number(v, name, { lo, hi });
+  if (!cents(n, 2)) throw new Bad(400, 'BAD_PROFIT');
+  return n;
+}
+
+function reportYear(v) {
+  if (!Number.isInteger(v) || v < 1 || v > MAX_TERM) throw new Bad(400, 'INVALID', 'year');
+  return v;
+}
+
+function report(b) { // the business owner's report of one contract year, with the approved profit-and-loss report attached
+  obj(b);
+  const f = documentBody({ ...obj(b.file), kind: 'invoice' }); // the same file checks as the sign-up documents
+  if (b.attested !== true) throw new Bad(400, 'ATTEST_REQUIRED');
+  return {
+    year: reportYear(b.year), pre_tax_profit: profit(b.pre_tax_profit, 'pre_tax_profit', -MAX_PROFIT),
+    adj_a: profit(b.adj_a, 'adj_a', 0), adj_b: profit(b.adj_b, 'adj_b', 0), adj_c: profit(b.adj_c, 'adj_c', 0), adj_d: profit(b.adj_d, 'adj_d', 0),
+    explanation: text(b.explanation, 'explanation', { required: false, max: 2000 }), attested: true,
+    file_name: f.file_name, mime_type: f.mime_type, data: f.data,
+  };
+}
+
+function auditStatus(v) {
+  const s = v == null || v === '' ? 'open' : v;
+  if (!['open', 'audited'].includes(s)) throw new Bad(400, 'INVALID', 'status');
+  return s;
+}
+
+function audit(b) { // the team records the contractual profit the accountant found
+  return { deal_id: release(b).deal_id, year: reportYear(b.year), profit: profit(b.profit, 'profit', -5 * MAX_PROFIT, 5 * MAX_PROFIT),
+    note: text(b.note, 'note', { required: false, max: 1000 }) };
+}
+
 module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
-  terms, contractFields, signBody, checkoutRef, outcome, payStatus, release };
+  terms, contractFields, signBody, checkoutRef, outcome, payStatus, release,
+  report, reportYear, auditStatus, audit };
