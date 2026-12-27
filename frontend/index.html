@@ -316,7 +316,7 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 /* Only the investors' side is set in the printer's dots. They need more size and weight than Heebo to stay readable. */
 .side.w-inv :is(b,.d,.cta){font-family:Handjet,Heebo,Arial,sans-serif;font-variation-settings:'ELSH' 8}
 .side.w-inv b{font-size:clamp(46px,6.6vw,92px);line-height:calc(clamp(32px,5vw,68px)*1.05);font-weight:560}
-.side.w-inv .d{font-size:clamp(23px,2.1vw,28px);line-height:1.15;font-weight:500;max-width:24em}
+.side.w-inv .d{text-wrap:balance;font-size:clamp(23px,2.1vw,28px);line-height:1.15;font-weight:500;max-width:24em}
 .side.w-inv .cta{font-size:26px;font-weight:600;line-height:1.1}
 .side.w-inv .print{font-weight:430;color:#EAF7FF;text-shadow:0 0 3px #8FD3FF,0 0 12px #2F9BFF,0 0 32px #2F9BFF}
 .print i{font-style:normal;position:relative;animation:print .01s linear calc(.5s + var(--n)*.12s) backwards}
@@ -688,7 +688,7 @@ const VIEWS = {
   /* First screen: the choice comes before the form, so the sign-up already has the right look. */
   start: () => `
     <div class="top"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
-      <h1 id="title" tabindex="-1">איך מצטרפים ל־MiniVest?</h1>
+      <h1 id="title" tabindex="-1">MiniVest מחבר בין עסקים קטנים למשקיעים פרטיים</h1>
       <p>כבר יש לך חשבון? <button class="link" data-go="signin">להתחברות</button></p></div>
     <div class="sides">
       <button class="side w-biz" type="button" data-world="biz" data-p="3"><span class="tx"><b>יש לי עסק</b><span class="d">משקיע פרטי נותן לכם כסף לעסק, ואתם נותנים לו אחוז קבוע מהרווח השנתי. העסק נשאר שלכם.</span><span class="cta">הרשמה לבעלי עסקים</span></span>${scene('biz')}</button>
