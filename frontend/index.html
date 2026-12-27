@@ -313,10 +313,8 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 .side.w-inv{--on-sky:#C9DDF0;--accent:#A9DDFF;--accent-ink:#0B2036}
 /* The investors' heading comes out of an old dot-matrix printer, one letter at a time (--n), with the print head running ahead of it.
    Without motion it is simply there. */
-/* The top line and the investors' side are set in the printer's dots (the business side stays in Heebo). The dots need more size and weight than Heebo to stay readable. */
-body[data-step=start] main :is(.top h1,.top p:not(.logo),.top button,.w-inv b,.w-inv .d,.w-inv .cta){font-family:Handjet,Heebo,Arial,sans-serif;font-variation-settings:'ELSH' 8}
-body[data-step=start] main .top h1{font-size:clamp(30px,3.4vw,42px);font-weight:600;line-height:1}
-body[data-step=start] main .top :is(p:not(.logo),button){font-size:24px;font-weight:500}
+/* Only the investors' side is set in the printer's dots. They need more size and weight than Heebo to stay readable. */
+.side.w-inv :is(b,.d,.cta){font-family:Handjet,Heebo,Arial,sans-serif;font-variation-settings:'ELSH' 8}
 .side.w-inv b{font-size:clamp(46px,6.6vw,92px);line-height:calc(clamp(32px,5vw,68px)*1.05);font-weight:560}
 .side.w-inv .d{font-size:clamp(23px,2.1vw,28px);line-height:1.15;font-weight:500;max-width:24em}
 .side.w-inv .cta{font-size:26px;font-weight:600;line-height:1.1}
