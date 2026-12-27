@@ -93,7 +93,7 @@ async function route(method, url, body, token, uid) {
   const is = (m, path) => method === m && p === path;
   const team = p.match(/^\/api\/team\/(biz|inv)$/);
   const doc = p.match(/^\/api\/documents\/(\d{1,15})$/);
-  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages)$/);
+  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end)$/);
 
   if (is('GET', '/api/me')) return me(token, uid);
   if (is('GET', '/api/is-team')) return rpc(token, 'is_team');
@@ -115,6 +115,20 @@ async function route(method, url, body, token, uid) {
     if (at === 'POST answer') return rpc(token, 'respond_interest', { p_deal_id: id, p_approve: V.answer(body).approve });
     if (at === 'GET chat') return rpc(token, 'deal_chat', { p_deal_id: id, p_after: V.after(url.searchParams.get('after')) });
     if (at === 'POST messages') return rpc(token, 'send_message', { p_deal_id: id, p_body: V.message(body).body });
+    // Negotiation and contract (db/migrations/002_contract.sql). The database decides the stage, whose turn it is
+    // and the required fields; the version makes sure a side signs exactly the text it saw.
+    if (at === 'GET contract') return rpc(token, 'deal_contract', { p_deal_id: id });
+    if (at === 'POST propose' || at === 'POST accept') {
+      const t = V.terms(body);
+      return rpc(token, deal[2] === 'propose' ? 'propose_terms' : 'accept_terms', { p_deal_id: id, p_amount: t.amount, p_pct: t.pct, p_term: t.term_years });
+    }
+    if (at === 'PUT contract') {
+      const c = V.contractFields(body);
+      return rpc(token, 'save_contract', { p_deal_id: id, p_version: c.version, p_purpose: c.purpose,
+        p_report_frequency: c.report_frequency, p_closure_terms: c.closure_terms, p_closure_text: c.closure_text });
+    }
+    if (at === 'POST sign') { const s = V.signBody(body); return rpc(token, 'sign_contract', { p_deal_id: id, p_version: s.version, p_risk_ack: s.risk_acknowledged }); }
+    if (at === 'POST end') return rpc(token, 'end_negotiation', { p_deal_id: id });
   }
   if (team && method === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
