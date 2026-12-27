@@ -1152,14 +1152,13 @@ function vaHebrewVoice(){
   return all.find(x=>/^(he|iw)/i.test(x.lang))||(all.length?null:undefined);
 }
 /* Claude's voices can sound alike in Hebrew, so Naama uses a female Hebrew voice of the browser where there is one. */
-let vaHerBroken=false;
 function vaHerVoice(){
-  if(vaWho!=='naama'||vaHerBroken||!window.speechSynthesis)return null;
+  if(vaWho!=='naama'||!window.speechSynthesis)return null;
   return speechSynthesis.getVoices().find(x=>/^(he|iw)/i.test(x.lang)&&/hila|carmit|female/i.test(x.name))||null;
 }
 function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
-  const her=vaHerVoice();
+  const her=segs.some(g=>g.noHer)?null:vaHerVoice();
   if(va.tts&&!her){
     segs.forEach(g=>{g.voice=vaVoiceId;va$live.set(g.id,g)});vaWatch();
     const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he'}));
@@ -1182,10 +1181,10 @@ function vaSpeakSegments(segs){
     u.onstart=()=>{t0=performance.now();vaWatch();vaReveal(g,1);timer=setInterval(()=>{if(!exact)vaProgress(g,performance.now()-t0)},80)};
     u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,said.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
     u.onend=()=>{clearInterval(timer);clearTimeout(silent);vaDone(g)};
-    /* If her voice fails or never starts, the Claude voice takes over. */
-    const fail=()=>{clearInterval(timer);clearTimeout(silent);if(her&&va.tts){vaHerBroken=true;speechSynthesis.cancel();vaFresh=true;vaSpeakSegments([g])}else vaDone(g)};
+    /* If her voice fails or never starts, try it once more. Only then does the Claude voice read this one message. */
+    const fail=()=>{clearInterval(timer);clearTimeout(silent);if(!her)return vaDone(g);if(g.retried){if(!va.tts)return vaDone(g);g.noHer=true}g.retried=true;speechSynthesis.cancel();vaFresh=true;setTimeout(()=>{if(va$live.has(g.id))vaSpeakSegments([g])},150)};
     u.onerror=e=>{if(e.error==='canceled'||e.error==='interrupted'){clearInterval(timer);clearTimeout(silent);vaDone(g)}else fail()};
-    const silent=her&&va.tts?setTimeout(()=>{if(!t0&&va$live.has(g.id)&&!speechSynthesis.speaking)fail()},4000):0;
+    const silent=her?setTimeout(()=>{if(!t0&&va$live.has(g.id)&&!speechSynthesis.speaking)fail()},4000):0;
     speechSynthesis.speak(u);
   });
   vaWatch();
