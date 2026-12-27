@@ -1,0 +1,73 @@
+/* Accessibility layer of the site: the menu, the statement, the footer, and the display options that a11y.js
+   sets as classes on <html>. Kept apart from index.html, whose screens it does not know about beyond their class names. */
+.skip{position:absolute;inset-inline-start:12px;top:-100px;z-index:80;background:#fff;color:#0B2036;border:3px solid #0B2036;border-radius:10px;padding:10px 18px;font-weight:700}
+.skip:focus{top:12px}
+.foot{grid-column:1/-1;align-self:end;justify-self:stretch;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;justify-content:center;background:var(--surface);color:var(--ink);border-top:1px solid var(--line);
+  padding:6px 72px;position:relative;z-index:2}
+.a11y-fab{position:fixed;z-index:60;inset-inline-end:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));width:50px;height:50px;min-height:0;padding:0;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#0B2036;color:#fff;box-shadow:0 0 0 2px #0B2036,0 4px 14px rgba(0,0,0,.35)}
+.a11y-fab:focus-visible{outline:4px solid #FFD400;outline-offset:3px}
+.a11y-dlg{zoom:var(--a11y-zoom,1);background:var(--surface);color:var(--ink);border:1px solid var(--field);border-radius:18px;padding:20px;width:min(400px,calc((100vw - 24px)/var(--a11y-zoom,1)));max-width:none;max-height:calc((100dvh - 24px)/var(--a11y-zoom,1));overflow-y:auto}
+.a11y-dlg.doc-dlg{width:min(680px,calc((100vw - 24px)/var(--a11y-zoom,1)))}
+.a11y-dlg::backdrop{background:rgba(0,0,0,.6)}
+.a11y-dlg h2{font-size:22px;margin:0}
+.a11y-dlg h3{font-size:17px;margin:18px 0 4px}
+.a11y-dlg :is(p,li){color:var(--ink);margin:0 0 8px}
+.a11y-dlg ul{margin:0;padding-inline-start:22px}
+.a11y-dlg a{color:var(--accent)}
+.a11y-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.a11y-head button{width:44px;padding:0;flex:none}
+.a11y-size{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.a11y-size span{flex:1;font-weight:600}
+.a11y-size output{min-width:52px;text-align:center;font-weight:700}
+.a11y-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.a11y-opts button{padding:8px;font-size:15px}
+.a11y-opts [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.a11y-opts [aria-pressed=true]::before{content:"✓ "}
+.a11y-foot{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#a11yGuide{display:none;position:fixed;inset-inline:0;top:0;height:3rem;background:rgba(255,230,0,.28);border-block:2px solid #000;outline:1px solid #fff;pointer-events:none;z-index:55}
+html.a11y-guide #a11yGuide{display:block}
+
+/* Text size. Heights given in dvh are divided by the zoom, so a screen does not grow taller than it needs to be. */
+main,.bar,.foot,.hero>div{zoom:var(--a11y-zoom,1)}
+html.a11y-big body[data-step=start] main{min-height:calc(100dvh/var(--a11y-zoom))}
+html.a11y-big .top{flex-wrap:wrap}
+html.a11y-big .top h1,html.a11y-big .top p,html.a11y-big :is(.ask,.terms) b{white-space:normal}
+html.a11y-big .chat{max-height:calc(50dvh/var(--a11y-zoom))}
+html.a11y-big[data-world=biz] body[data-step=biz] form>.pv{position:static}
+@media (max-width:600px){html.a11y-big .pair{grid-template-columns:1fr}html.a11y-big .pair>*{grid-column:1!important;grid-row:auto!important}}
+@media (min-width:760px){html.a11y-big body[data-auth]{grid-template-columns:minmax(0,1fr) min(62vw,calc(clamp(370px,34vw,460px)*var(--a11y-zoom)))}}
+
+/* Colors. A filter on <html> does not break fixed elements; an open dialog is in the top layer, outside of it. */
+html.a11y-gray,html.a11y-gray .a11y-dlg{filter:grayscale(1)}
+html.a11y-invert,html.a11y-invert .a11y-dlg{filter:invert(1) hue-rotate(180deg)}
+html.a11y-invert.a11y-gray,html.a11y-invert.a11y-gray .a11y-dlg{filter:invert(1) grayscale(1)}
+/* High contrast: white and yellow on black. The variables are set on every element, since screens override them in several places. */
+html.a11y-contrast,html.a11y-contrast *{--bg:#000!important;--surface:#000!important;--surface2:#141414!important;--ink:#fff!important;--muted:#fff!important;--line:#fff!important;--field:#fff!important;
+  --accent:#FFE600!important;--accent-ink:#000!important;--accent-soft:#332E00!important;--bad:#FFB0A8!important;--bad-soft:#240A08!important;--good:#7CFC9A!important;--good-soft:#062010!important;
+  --warn:#FFD24D!important;--warn-soft:#1F1800!important;--brand:#000!important;--sky:#000!important;--on-sky:#fff!important;--stat:#000!important;--av:#000!important;--av-ink:#fff!important}
+html.a11y-contrast{color-scheme:dark}
+html.a11y-contrast body,html.a11y-contrast body :is(main,.panel,.stat,.stat.wait,.stat.back,.side,.bar,.note,.deal,.doc,.pv .c){background:#000!important}
+html.a11y-contrast :is(.scene,.art,.pv svg,.card>svg,.meet,.join),html.a11y-contrast main::before,html.a11y-contrast .stat::before{display:none!important}
+html.a11y-contrast :is(.panel,.stat,.side,.pv .c,.av,.box,.msg:not(:empty),.chip,.bub,.ask div,.chat-head .terms){border:1px solid #fff!important}
+html.a11y-contrast body:not([data-step=start],[data-step=home]) main{border:1px solid #fff!important}
+html.a11y-contrast :is(.stat,.pv,.side) :is(h2,p,b,span:not(.cta),i){color:#fff!important;text-shadow:none!important}
+html.a11y-contrast .pv .two-n div{background:#141414}
+html.a11y-contrast .stat button{background:#FFE600!important;border-color:#FFE600!important;color:#000!important}
+html.a11y-contrast .side:hover{outline:3px solid #FFE600;outline-offset:-6px}
+html.a11y-contrast [disabled]{opacity:1!important;border-style:dashed!important}
+
+/* Reading. */
+html.a11y-font body *{font-family:Arial,Helvetica,sans-serif!important}
+html.a11y-spacing body :not(svg,svg *){line-height:1.8!important;letter-spacing:.06em!important;word-spacing:.16em!important}
+html.a11y-spacing :is(.top h1,.top p,.ask b,.terms b){white-space:normal!important}
+html.a11y-links :is(a,button.link,.cta,.go){text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:4px;font-weight:700}
+html.a11y-links :is(button,a,.file label):not(:focus-visible,.a11y-fab){outline:2px solid currentColor;outline-offset:1px}
+html.a11y-links .side:not(:focus-visible){outline-offset:-6px}
+
+/* Motion, pointer and focus. */
+html.a11y-nomotion *,html.a11y-nomotion *::before,html.a11y-nomotion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M3 2l0 32 9-8 6 13 6-3-6-12 12 0z' fill='%23000' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,auto!important}
+html.a11y-focus :focus{outline:4px solid #FFD400!important;outline-offset:2px!important;box-shadow:0 0 0 8px #000!important}
+html.a11y-focus .side:focus{outline-offset:-10px!important;box-shadow:inset 0 0 0 6px #000!important}
+html.a11y-focus .file input:focus+label{outline:4px solid #FFD400!important;box-shadow:0 0 0 8px #000!important}
+@media print{.a11y-fab,#a11yGuide,.skip{display:none!important}}
