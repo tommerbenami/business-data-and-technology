@@ -317,6 +317,9 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 @media (max-width:560px){.noam{width:52px}.noam-sm{width:34px}.va-fab-label{font-size:11px;padding:1px 8px}.va-panel{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 82px);height:min(540px,calc(100dvh - 108px))}}
 @media (prefers-reduced-motion:reduce){.noam *{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.va-panel,.va-panel.open,.va-w,.btn,.chip,.tabs button,.seg button{transition:none!important}.va-msg,.va-dots i,.enter,.toast,.a11y-panel,.a11y-doc{animation:none!important}}
+.va-who{display:flex;flex:none;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.va-who .chip{flex:1}
+.va-who .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .va-voices{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.9em}
 .va-voices[hidden]{display:none}
 .va-voices select{flex:1;min-width:0}
@@ -422,6 +425,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
     <button type="button" class="a11y-x" id="vaVoice" data-va="voice" aria-pressed="true" aria-label="הקראת תשובות בקול" title="הקראת תשובות בקול">🔊</button>
     <button type="button" class="a11y-x" data-va="close" aria-label="סגירת העוזר">✕</button>
   </div>
+  <div class="va-who" role="group" aria-label="בחירת דמות"><button type="button" class="chip" data-va="who" data-who="noam">נועם</button><button type="button" class="chip" data-va="who" data-who="naama">נעמה</button></div>
   <div class="va-voices" id="vaVoices" hidden>
     <label for="vaVoiceSel">קול</label>
     <select id="vaVoiceSel"><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
@@ -720,7 +724,7 @@ function docRow(label,k){
   return`<div class="card"><div class="row"><b>${label}</b>${v?chip('הועלה','ok'):chip('חסר','warn')}</div>
    <div class="small muted num">${v?esc(v):'לא נבחר קובץ'}</div>
    <div class="btns">${fileBtn('בחירת קובץ',k,label)}<button class="btn demo" data-act="docDemo" data-arg="${k}">קובץ לדוגמה</button></div>
-   <button type="button" class="btn link" data-va="check" data-doc="${k}">${VA_NAME} יבדוק את המסמך</button></div>`;
+   <button type="button" class="btn link" data-va="check" data-doc="${k}">${vaG(VA_NAME+' יבדוק את המסמך')}</button></div>`;
 }
 
 function bizProfileView(){
@@ -925,7 +929,7 @@ function reportForm(d,n,due){
   return`<div class="card"><div class="row"><h3>דוח שנתי: שנה ${n}</h3>${chip('תזכורת: עד '+fmtDate(dueDate(d,n)),'warn')}</div>
    <div class="row small"><span>${r.file?esc(r.file):'לא הועלה דוח רווח והפסד מאושר'}</span></div>
    <div class="btns">${fileBtn('העלאת דוח','rf','דוח רווח והפסד מאושר')}<button class="btn demo" data-act="repDemo">קובץ לדוגמה</button></div>
-   <button type="button" class="btn link" data-va="check" data-doc="rf">${VA_NAME} יבדוק את הדוח</button>
+   <button type="button" class="btn link" data-va="check" data-doc="rf">${vaG(VA_NAME+' יבדוק את הדוח')}</button>
    ${field('רווח לפני מס לפי הדוח (₪)','r-pre','rf.pre',r.pre,{num:1,req:1})}
    <div class="small muted" style="font-weight:600">התאמות לרווח החוזי</div>
    ${field('(א) שכר בעלים מעל המוסכם','r-a','rf.a',r.a,{num:1})}${field('(ב) הוצאות פרטיות','r-b','rf.b',r.b,{num:1})}
@@ -1090,6 +1094,10 @@ $('.skip').addEventListener('click',e=>{e.preventDefault();const t=$('#phTitle')
    In the published artifact it also uses claude.use(): "tts" (voice), "dictation" (microphone) and
    "sample" (free questions, document content check). Without them it falls back to the browser's speech APIs
    or to text only. It never signs, pays, publishes or approves: it only takes the user to the button. */
+/* Two characters share the same answers. Naama speaks of herself in the feminine and is drawn in peach. */
+let vaWho='noam';try{if(localStorage.getItem('mvp-va-who')==='naama')vaWho='naama'}catch(e){}
+const VA_FEM=[['נועם יבדוק','נעמה תבדוק'],['נועם','נעמה'],['אני לא בוחר','אני לא בוחרת'],['הייתי שואל','הייתי שואלת'],['אני לא יודע','אני לא יודעת'],['איני מצליח','איני מצליחה'],['אני מתנצל','אני מתנצלת'],['קורא את','קוראת את'],['מקשיב…','מקשיבה…']];
+function vaG(t){return vaWho==='naama'&&t?VA_FEM.reduce((x,[m,f])=>x.split(m).join(f),String(t)):t}
 const VA_NAME='נועם', VA_KEY='mvp-va-v1', VA_MAXMB=10;
 /* Files picked in this page view (not persisted: after a reload only the file name is left). */
 const VA_FILES={};
@@ -1118,9 +1126,10 @@ function vaLearnRate(ms,units,voice){
 function vaHeardThrough(seg){if(seg.heard){vaLearnRate(seg.heard+60,seg.units,seg.voice);seg.heard=0}vaDone(seg)}
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
 /* The four voices the platform offers. */
-const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice4';
-let vaVoiceId='buttery';
-try{const v=localStorage.getItem(VA_VOICE_KEY);if(VA_VOICES.includes(v))vaVoiceId=v}catch(e){}
+const VA_VOICES=['buttery','airy','glassy','rounded'],VA_DEFAULT_VOICE={noam:'buttery',naama:'airy'};
+const vaVoiceKey=()=>vaWho==='noam'?'mvp-va-voice4':'mvp-va-voice-naama';
+function vaSavedVoice(){try{const v=localStorage.getItem(vaVoiceKey());if(VA_VOICES.includes(v))return v}catch(e){}return VA_DEFAULT_VOICE[vaWho]}
+let vaVoiceId=vaSavedVoice();
 /* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
 const VA_SAY={claude:'קלוד',pdf:'פי די אף',jpg:'ג׳ייפג',jpeg:'ג׳ייפג',png:'פי אן ג׳י',webp:'ווב פי',mb:'מגה',kyc:'זיהוי לקוח',mvp:'אב טיפוס',alt:'אלט',v:'וי'};
 const vaSpoken=t=>t.replace(/\s*\([^()]*\.[a-z0-9]{2,5}\)/gi,'').replace(/[a-z]+/gi,w=>VA_SAY[w.toLowerCase()]||w).replace(/\+/g,' ').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*₪/g,' שקלים').replace(/%/g,' אחוז')
@@ -1194,7 +1203,7 @@ const VA_SAMPLE='שלום, כאן נועם. ככה נשמע הקול הזה.';
 function vaTryVoice(){
   if(!va.tts)return;
   vaStopSpeak();const voice=vaVoiceId;vaStatus('');
-  va.tts.speak(VA_SAMPLE,{voice,language:'he'})
+  va.tts.speak(vaG(VA_SAMPLE),{voice,language:'he'})
     .then(({playedMs})=>vaLearnRate(playedMs,VA_SAMPLE.split(' ').reduce((n,w)=>n+vaWeight(w),0),voice))
     .catch(e=>{if(e&&e.code!=='stopped')vaStatus('לא הצלחתי להשמיע כרגע. נסו שוב.')});
 }
@@ -1214,7 +1223,7 @@ function vaUseTts(t){
 /* --- chat log --- */
 function vaScrollEnd(){const l=$('#vaLog');l.scrollTo({top:l.scrollHeight,behavior:A11Y.nomotion?'auto':'smooth'})}
 function vaBubble(text,who){
-  const d=document.createElement('div');d.className='va-msg'+(who==='me'?' me':'');d.textContent=text;
+  const d=document.createElement('div');d.className='va-msg'+(who==='me'?' me':'');d.textContent=who==='me'?text:vaG(text);
   $('#vaLog').appendChild(d);vaScrollEnd();return d;
 }
 /* An assistant message that is filled sentence by sentence. It shows typing dots until the first one. */
@@ -1227,7 +1236,7 @@ function vaMessage(){
 }
 function vaAppend(msg,texts){
   msg.dots.remove();
-  return texts.filter(x=>x.trim()).map(text=>{
+  return texts.filter(x=>x.trim()).map(vaG).map(text=>{
     msg.sr.append(text);
     const words=[];
     text.split(/(\s+)/).forEach(part=>{
@@ -1252,33 +1261,34 @@ function vaSay(text,btn){
   /* With a voice, a queued message appears only when its turn to be read comes. */
   if(va.voice&&vaIsOpen()&&va$live.size)msg.d.classList.add('wait');
   vaSpeakSegments(segs);vaScrollEnd();
-  if(!vaIsOpen())announce(text);
+  if(!vaIsOpen())announce(vaG(text));
   return msg.d;
 }
 /* Noam's drawing is built from shape tests on a 40x46 pixel grid, with a dark outline around every part. */
-function noamSvg(){
+function noamSvg(peach){
+  const[light,shade,main,line,screen,eye]=peach?['#ffc9a8','#d9704a','#f79b72','#5c2616','#3d1b12','#ffe9d6']:['#6d8cff','#1c2c9c','#2f4cdb','#0a1048','#0c1238','#8fe9ff'];
   const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
   const oval=(cx,cy,rx,ry)=>(x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
   const box=(x0,y0,x1,y1,r)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&Math.hypot(Math.max(x0+r-x,0,x-(x1-r)),Math.max(y0+r-y,0,y-(y1-r)))<=r;
   const part=(inside,fill)=>{let out='';
     const has=(i,j)=>inside(i+.5,j+.5);
     for(let j=-1;j<47;j++)for(let i=-1;i<41;i++){
-      if(has(i,j))out+=rect(i,j,1,1,fill||(!has(i-2,j-2)?'#6d8cff':!has(i+2,j+2)?'#1c2c9c':'#2f4cdb'));
-      else if(has(i-1,j)||has(i+1,j)||has(i,j-1)||has(i,j+1))out+=rect(i,j,1,1,'#0a1048');
+      if(has(i,j))out+=rect(i,j,1,1,fill||(!has(i-2,j-2)?light:!has(i+2,j+2)?shade:main));
+      else if(has(i-1,j)||has(i+1,j)||has(i,j-1)||has(i,j+1))out+=rect(i,j,1,1,line);
     }
     return out};
-  const eye='#8fe9ff',px=list=>list.map(([x,y,w=1,h=1])=>rect(x,y,w,h,eye)).join('');
+  const px=list=>list.map(([x,y,w=1,h=1])=>rect(x,y,w,h,eye)).join('');
   const face=(name,inner)=>'<g class="nm-face nm-'+name+'">'+inner+'</g>';
   const calm=px([13,23].flatMap(x=>[[x,17],[x+1,18,2,1],[x+3,17]]));
   return '<svg viewBox="0 0 40 46" focusable="false">'
     +'<ellipse class="nm-shadow" cx="20" cy="44" rx="11" ry="1.6" fill="#000" opacity=".22"/><g class="nm-body">'
-    +part(box(19,4,21,9,0),'#0a1048')+'<g class="nm-orb">'+part(oval(20,3,2.6,2.6),'#8fe9ff')+'</g>'
+    +part(box(19,4,21,9,0),line)+'<g class="nm-orb">'+part(oval(20,3,2.6,2.6),eye)+'</g>'
     +part(oval(15.5,40,3.6,2.4))+part(oval(24.5,40,3.6,2.4))
     +'<g class="nm-arm-l">'+part(oval(11,33,2.6,4))+'</g>'
     +part(box(13,28,27,38,5))+part(box(7,8,33,28,10))
     +'<g class="nm-arm-r">'+part(oval(29,33,2.6,4))+'</g>'
     +part(oval(6.5,18,3,5.5))+part(oval(33.5,18,3,5.5))
-    +part(box(10,12,30,24,4),'#0c1238')
+    +part(box(10,12,30,24,4),screen)
     +face('calm',calm)
     +face('wave',[[13,3],[16,7],[19,9],[22,5],[25,3]].map(([x,h])=>rect(x,18.5-h/2,2,h,eye)).join(''))
     +face('open',px([[14,16,3,4],[23,16,3,4]]))
@@ -1291,8 +1301,24 @@ function noamMood(){
   const mood=va.listening?'listen':va$live.size?'talk':$('#vaLog .va-msg:not(.wait) .va-dots')?'think':'idle';
   document.querySelectorAll('[data-noam]').forEach(n=>{if(n.dataset.mood!==mood)n.dataset.mood=mood});
 }
-function noamInit(){const svg=noamSvg();document.querySelectorAll('[data-noam]').forEach(n=>n.innerHTML=svg);noamMood();setInterval(noamMood,150)}
-function vaStatus(t){$('#vaStatus').textContent=t||''}
+function noamInit(){vaApplyWho();noamMood();setInterval(noamMood,150)}
+function vaStatus(t){$('#vaStatus').textContent=vaG(t)||''}
+function vaApplyWho(){
+  const fem=vaWho==='naama',svg=noamSvg(fem);
+  document.querySelectorAll('[data-noam]').forEach(n=>n.innerHTML=svg);
+  $('#vaTitle').textContent=fem?'נעמה · העוזרת הקולית':'נועם · העוזר הקולי';
+  $('.va-fab-label').textContent=vaG('עזרה מנועם');
+  $('#vaFab').title=(fem?'העוזרת הקולית':'העוזר הקולי')+' (Alt+V)';
+  document.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===vaWho));
+  document.querySelectorAll('.va-chips .chip').forEach(c=>c.textContent=fem?c.textContent.replace('בדוק ','בדקי '):c.textContent.replace('בדקי ','בדוק '));
+}
+function vaSetWho(who){
+  if(who===vaWho)return;
+  vaStopSpeak();vaStatus('');vaWho=who;try{localStorage.setItem('mvp-va-who',who)}catch(e){}
+  vaVoiceId=vaSavedVoice();$('#vaVoiceSel').value=vaVoiceId;
+  vaApplyWho();render();
+  vaSay(`שלום, שמי ${VA_NAME}. אשמח להמשיך מכאן.`);
+}
 
 function vaOpen(focus=true){
   if(!vaIsOpen()){
@@ -1520,7 +1546,7 @@ function vaContext(){
 async function vaAsk(q){
   if(!va.sample)return vaSay('לצערי אין לי כרגע תשובה טובה לשאלה הזאת. אשמח לענות על שאלות על עמלה, סיכון או החזרים, ואפשר גם לשאול אותי ״מה עכשיו״.');
   va.busy&&va.busy.abort();const ctl=va.busy=new AbortController(),ep=va.epoch;
-  const rules=`את/ה ${VA_NAME}, העוזר הקולי בפלטפורמה (אב־טיפוס) שמחברת בין עסקים קטנים בירושלים למשקיעים פרטיים. המטרה: שהמשתמש לא ירגיש אבוד. `+
+  const rules=`${vaWho==='naama'?'את נעמה, ודברי על עצמך בלשון נקבה':'אתה נועם, ודבר על עצמך בלשון זכר'}. העוזר הקולי בפלטפורמה (אב־טיפוס) שמחברת בין עסקים קטנים בירושלים למשקיעים פרטיים. המטרה: שהמשתמש לא ירגיש אבוד. `+
     `דבר/י כמו אדם שמשוחח עם אדם אחד, לא כמו מדריך: בגוף ראשון, בפנייה ביחיד ובניסוח שמתאים לכל מגדר, בעברית טבעית, חמה ומכובדת: אנושי ונעים כמו נציג שירות אדיב וקשוב, בלי סלנג, בלי התלהבות מוגזמת ובלי ניסוחים נוקשים או בירוקרטיים. כשמתאים, להכיר בקצרה בתחושה של המשתמש לפני התשובה, ולגוון את הפתיחות. קודם להגיב למה שנאמר ולענות ישר, בלי רשימות, כותרות או ״שלבים״. עד 5 משפטים קצרים, בלי Markdown כי התשובה מוקראת. לסיים בשאלה או הצעה קצרה אחת. `+
     `מותר ורצוי לחשב דוגמאות מספריות ולהציג את ההנחות: החזר שנתי = אחוז × רווח חוזי שנתי; ההחזר שנתי ולא חודשי; סכום ההשקעה לבדו לא קובע אותו; אין בפלטפורמה נתוני רווח, ומחזור אינו רווח. `+
     `אל תמליץ/י על עסק מסוים ואל תבטיח/י תשואה. אזהרת סיכון: משפט אחד לכל היותר, פעם אחת. אל תמציא/י יכולות או נתונים. אינך חותם, משלם או מאשר בשם המשתמש. `+
@@ -1690,11 +1716,12 @@ function vaInit(){
     else if(a==='mic')vaMic();
     else if(a==='voice'){va.voice=!va.voice;vaVoiceUi();if(!va.voice)vaStopSpeak();try{localStorage.setItem(VA_KEY,va.voice?'on':'off')}catch(x){}announce(va.voice?'הקראה מופעלת':'הקראה כבויה')}
     else if(a==='sample')vaTryVoice();
+    else if(a==='who')vaSetWho(t.dataset.who);
     else if(a==='voices'){const v=$('#vaVoices');v.hidden=!v.hidden;t.setAttribute('aria-expanded',!v.hidden);if(!v.hidden)$('#vaVoiceSel').focus()}
     else if(a==='check'){vaOpen();vaCheck([t.dataset.doc])}
   });
   $('#vaVoiceSel').value=vaVoiceId;
-  $('#vaVoiceSel').addEventListener('change',e=>{vaVoiceId=e.target.value;try{localStorage.setItem(VA_VOICE_KEY,vaVoiceId)}catch(x){}vaTryVoice()});
+  $('#vaVoiceSel').addEventListener('change',e=>{vaVoiceId=e.target.value;try{localStorage.setItem(vaVoiceKey(),vaVoiceId)}catch(x){}vaTryVoice()});
   $('#vaForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#vaInput'),q=i.value;i.value='';vaHandle(q)});
   document.addEventListener('keydown',e=>{
     if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyV'){e.preventDefault();vaIsOpen()?vaClose():vaOpen();return}
