@@ -424,6 +424,7 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 .bub small{display:block;color:var(--muted);font-size:12px}
 .chip.new{background:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.score{margin:0 0 14px}.score p{margin:0 0 6px}.score .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 6px}.score .mtr span{display:block;height:100%;border-radius:8px;background:currentColor}
 </style>
 </head>
 <body>
@@ -729,6 +730,18 @@ const pctRange = r => `${Number(r.min_pct)}% עד ${Number(r.max_pct)}%`;
 const invRows = r => [['שם לתצוגה', r.name], ['שכונה', r.neighborhood || 'לא צוינה'],
   ['טווח סכום', amountRange(r)], ['טווח אחוז מהרווח', pctRange(r)],
   ['תחומים', r.sectors?.length ? r.sectors.join(', ') : 'כל התחומים']];
+/* Profile completeness, 1 to 10, worked out by the database (db/migrations/006_profile_score.sql). Hidden until it is there.
+   What is missing lists the same fields the database counts. */
+const missing = (r, inv) => (inv ? [['neighborhood', 'שכונה'], ['strengths', 'מה אני מביא חוץ מכסף']]
+  : [['annual_turnover', 'מחזור שנתי משוער'], ['description', 'על העסק'], ['strengths', 'חוזקות']])
+  .filter(([k]) => !String(r[k] ?? '').trim()).map(([, l]) => l).concat(r.review_status === 'approved' ? [] : ['אימות של הצוות']);
+function scoreBox(r, inv) {
+  if (!r.profile_score) return '';
+  const m = missing(r, inv);
+  return `<div class="score"><p><b>שלמות הפרופיל: ${r.profile_score} מתוך 10</b></p>
+    <div class="mtr" aria-hidden="true"><span style="width:${r.profile_score * 10}%"></span></div>
+    <p class="hint">${m.length ? `מה חסר: ${m.join(', ')}.` : 'הפרופיל מלא ומאומת.'} ${inv ? 'בעלי עסקים רואים את הציון כשהבעת בהם עניין.' : 'עסקים עם ציון גבוה מופיעים קודם אצל המשקיעים.'} הציון אומר רק כמה הפרופיל מלא ומאומת, והוא לא המלצה.</p></div>`;
+}
 /* One deal in the account's list: the other side's name, the terms, unread messages, and what can be done now. */
 function dealRow(x, inv) {
   const n = Number(x.unread) || 0, about = inv ? [x.sector, x.neighborhood] : [x.neighborhood];
@@ -742,6 +755,7 @@ function dealRow(x, inv) {
     <div class="who"><div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
     ${terms([['סכום', money(x.amount)], ['מהרווח השנתי', Number(x.pct) + '%'], ...(x.term_years ? [['תקופה', Number(x.term_years) === 1 ? 'שנה' : Number(x.term_years) + ' שנים']] : [])])}
     ${!inv && x.strengths ? `<p>מה מביא חוץ מכסף: ${esc(x.strengths)}</p>` : ''}
+    ${!inv && x.profile_score ? `<p class="hint">שלמות פרופיל המשקיע: ${x.profile_score} מתוך 10</p>` : ''}
     <div><span class="chip">${(inv ? DEAL : DEAL_BIZ)[x.status] || esc(x.status)}</span>${n ? ` <span class="chip new">${n === 1 ? 'הודעה חדשה' : n + ' הודעות חדשות'}</span>` : ''}</div>
     ${act ? `<div class="btns">${act}</div>` : ''}</div>`;
 }
@@ -1013,9 +1027,9 @@ const VIEWS = {
         ${list.length ? `<div class="list">${list.map(x => dealRow(x, inv)).join('')}</div>` : '<p>עוד אין משקיעים שהביעו עניין. הם יופיעו כאן.</p>'}
         <div class="btns"><button id="reload" type="button" class="small">רענון הרשימה</button></div></section>` : '';
     const left = todo + interests, edit = '<div class="btns"><button id="edit" type="button">עריכת הפרופיל</button></div>';
-    const details = inv ? `<section class="panel" aria-labelledby="mine-t"><h2 id="mine-t">הפרופיל שלי</h2>${dl(invRows(r))}
+    const details = inv ? `<section class="panel" aria-labelledby="mine-t"><h2 id="mine-t">הפרופיל שלי</h2>${scoreBox(r, true)}${dl(invRows(r))}
       ${edit}</section>`
-      : `<section class="panel pv${left ? '' : ' wide'}" aria-labelledby="mine-t"><h2 id="mine-t">כך המשקיעים ${s === 'approved' ? 'רואים' : 'יראו'} את העסק</h2><div class="c">${bizCard(r)}</div>${editable() ? edit : ''}</section>`;
+      : `<section class="panel pv${left ? '' : ' wide'}" aria-labelledby="mine-t"><h2 id="mine-t">כך המשקיעים ${s === 'approved' ? 'רואים' : 'יראו'} את העסק</h2>${scoreBox(r, false)}<div class="c">${bizCard(r)}</div>${editable() ? edit : ''}</section>`;
     return `${head}${step ? `<div class="panel">${steps(step)}</div>` : ''}${status}${left ? `<div class="cols"><div>${left}</div>${details}</div>` : details}${who()}`;
   },
 
@@ -1130,7 +1144,7 @@ const VIEWS = {
       ${F.passed ? `<div class="btns"><button id="unpass" type="button" ${st.busy ? 'disabled' : ''}>להציג שוב ${F.passed} עסקים שדילגתי עליהם</button></div>` : ''}${foot}`;
     const b = F.items[0];
     return `${head}${lock}
-      <p class="hint">עסק 1 מתוך ${F.items.length}${F.outside ? ` · עוד ${F.outside} מחוץ לטווח שלך` : ''}</p>
+      <p class="hint">עסק 1 מתוך ${F.items.length}${F.outside ? ` · עוד ${F.outside} מחוץ לטווח שלך` : ''} · פרופילים מלאים יותר מופיעים קודם</p>
       <article class="card${F.items.length > 1 ? ' more' : ''}" id="card" aria-labelledby="card-name">
         ${shopArt(b.sector)}
         <span class="tag like" aria-hidden="true">מעוניין</span><span class="tag pass" aria-hidden="true">דלג</span>
@@ -1140,8 +1154,8 @@ const VIEWS = {
         <p><b>ייעוד הכסף:</b> ${esc(b.purpose)}</p>
         ${b.description ? `<p>${esc(b.description)}</p>` : ''}
         ${b.strengths ? `<p><b>חוזקות:</b> ${esc(b.strengths)}</p>` : ''}
-        <p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל ${b.profile_score}/10` : ''}</p>
-        <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p></div>
+        <p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל: ${b.profile_score} מתוך 10` : ''}</p>
+        <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. ציון השלמות אומר רק כמה הפרופיל מלא. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p></div>
       </article>
       <div class="deck">${/* same sides as the drag: interested on the right, skip on the left */''}
         <button id="like" class="pri" type="button" ${st.busy || !F.can_like ? 'disabled' : ''} ${F.can_like ? '' : 'aria-describedby="like-h"'}>✓ מעוניין</button>
