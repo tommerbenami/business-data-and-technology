@@ -253,8 +253,12 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 .lamp{fill:#0B4A52;transition:fill .6s ease .5s}[data-p="3"] .lamp{fill:#FFE28A}
 .walk{transition:transform 1.4s ease-in-out .5s}[data-p="3"] .w1{transform:translateX(180px)}[data-p="3"] .w2{transform:translateX(-160px)}
 .city .s{--from:none}
-.route{fill:none;stroke:#FF7A66;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 4;stroke-dashoffset:3.1;transition:stroke-dashoffset 1s ease}
-.glow{stroke-width:16;stroke-opacity:.3}
+/* The route and the map pins are neon tubes: light spilling on the roofs (#neon), a colored tube and a white-hot core. */
+.route{fill:none;stroke:#FFF1EA;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 4;stroke-dashoffset:3.1;transition:stroke-dashoffset 1s ease}
+.glow{stroke:#FF5A43;stroke-width:9;filter:url(#neon);mix-blend-mode:screen}
+.pin .tube,.pin .core{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pin .tube{stroke-width:4.5;filter:url(#neon)}
+.pin .core{stroke-width:1.7}
 [data-p="1"] .route{stroke-dashoffset:2}[data-p="2"] .route{stroke-dashoffset:1}[data-p="3"] .route{stroke-dashoffset:0}
 .hero .scene,.hero .pitch{display:none}
 [data-world=biz] .hero :is(.bridge,.p-biz),[data-world=inv] .hero :is(.city,.p-inv),:root:not([data-world=biz],[data-world=inv]) .hero .p-any{display:block}
@@ -272,8 +276,9 @@ body[data-step=home] main>.note{background:var(--surface);border-radius:12px;pad
 .seg{display:none;width:100%;height:44px;overflow:visible}
 [data-world=biz] .seg.b,[data-world=inv] .seg.i{display:block}
 .seg .off{fill:none;stroke:var(--field);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.seg .leg{fill:none;stroke:#FF7A66;stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.seg .halo{stroke-width:14;stroke-opacity:.28}
+.seg .leg{fill:none;stroke:#FFF1EA;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.seg .halo{stroke:#FF5A43;stroke-width:7}
+.seg.i:has(.leg){filter:drop-shadow(0 0 3px #FF5A43) drop-shadow(0 0 9px #FF5A43)}
 :is([data-world=biz],[data-world=inv]) .steps{gap:0;padding-top:30px;text-align:center}
 :is([data-world=biz],[data-world=inv]) .steps li{border:0;padding:0;position:relative}
 .steps .t{display:block;padding:8px 4px 0}
@@ -300,12 +305,6 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 .side .cta{display:inline-block;margin-top:16px;padding:11px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
 .side .scene{flex:1;min-height:150px;height:150px;transition:scale .6s ease;transform-origin:50% 100%}
 .side:hover .scene{scale:1.04}
-/* The route on the first screen is a neon tube: light spilling on the roofs, a coral tube and a white-hot core. */
-.side .glow{stroke:#FF5A43;stroke-width:9;stroke-opacity:1;filter:url(#neon);mix-blend-mode:screen}
-.side .route:not(.glow){stroke:#FFF1EA;stroke-width:3.5}
-.sign{fill:none;stroke-linejoin:round;stroke-linecap:round}
-.sign .tube{stroke-width:4.5;filter:url(#neon)}
-.sign .core{stroke-width:1.7}
 button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 @media (min-width:760px){.sides{grid-template-columns:1fr 1fr}.side .d{min-height:2lh}}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
@@ -347,8 +346,8 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
   <g id="blocks"></g><path d="M-2200-900h3000v1060h-3000z" fill="url(#fade)"/>
   <path d="M468 166L444 154 348 202 444 250 300 322 204 274 132 310" fill="none" stroke="#FF7A66" stroke-opacity=".8" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>
   <path class="route glow" pathLength="3" d="M468 166L444 154 348 202 444 250 300 322 204 274 132 310"/><path class="route" pathLength="3" d="M468 166L444 154 348 202 444 250 300 322 204 274 132 310"/>
-  <g class="pin"><path d="M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z" fill="#FF7A66"/><path d="M470 84h44v22h-44z" fill="#fff"/><path d="M466 66h52l4 14a7 7 0 0 1-15 2 7 7 0 0 1-15 0 7 7 0 0 1-15 0 7 7 0 0 1-15-2z" fill="#0B2036"/><path d="M496 90h11v16h-11z" fill="#0B2036"/></g>
-  <g class="pin"><path d="M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z" fill="#FFD27A"/><circle cx="108" cy="218" r="12" fill="#0B2036"/><path d="M86 250a22 20 0 0 1 44 0z" fill="#0B2036"/></g>
+  <g class="pin"><path d="M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z" fill="#0B1A2C"/><path class="tube" stroke="#FF5A43" d="M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66zM466 64h52l4 14a7 7 0 0 1-15 2 7 7 0 0 1-15 0 7 7 0 0 1-15 0 7 7 0 0 1-15-2zM471 90v17h42v-17M495 107v-13h10v13"/><path class="core" stroke="#FFF1EA" d="M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66zM466 64h52l4 14a7 7 0 0 1-15 2 7 7 0 0 1-15 0 7 7 0 0 1-15 0 7 7 0 0 1-15-2zM471 90v17h42v-17M495 107v-13h10v13"/></g>
+  <g class="pin"><path d="M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z" fill="#0B1A2C"/><path class="tube" stroke="#FFA51F" d="M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66zM97 216a11 11 0 0 1 22 0a11 11 0 0 1-22 0M87 251a21 18 0 0 1 42 0z"/><path class="core" stroke="#FFF6DC" d="M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66zM97 216a11 11 0 0 1 22 0a11 11 0 0 1-22 0M87 251a21 18 0 0 1 42 0z"/></g>
 </svg>
   <script>
   /* The city: rows of blocks from back to front, each with windows that light up in three steps. */
@@ -629,12 +628,6 @@ const grp = (id, title, body, sub) => `<section class="grp" aria-labelledby="g-$
 /* A copy of a scene for a banner or a button; p says how much of it is built. Ids stay with the original. */
 const scene = w => document.querySelector(`.hero .${w === 'inv' ? 'city' : 'bridge'}`).outerHTML.replace(/ id="[^"]*"/g, '');
 const art = (w, p) => `<span class="art w-${w}" data-p="${p}">${scene(w).replace('xMaxYMax meet', 'xMidYMax slice')}</span>`;
-/* The first screen shows the two map pins as neon signs, to match its neon route. */
-const SIGNS = [
-  ['#FF5A43', '#FFF1EA', 'M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z', 'M466 64h52l4 14a7 7 0 0 1-15 2 7 7 0 0 1-15 0 7 7 0 0 1-15 0 7 7 0 0 1-15-2zM471 90v17h42v-17M495 107v-13h10v13'],
-  ['#FFA51F', '#FFF6DC', 'M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z', 'M97 216a11 11 0 0 1 22 0a11 11 0 0 1-22 0M87 251a21 18 0 0 1 42 0z']];
-const neonScene = () => { let i = 0; return scene('inv').replace(/<g class="pin">.*?<\/g>/gs, () => { const [c, core, pin, icon] = SIGNS[i++];
-  return `<g class="sign"><path d="${pin}" fill="#0B1A2C"/><path class="tube" stroke="${c}" d="${pin}${icon}"/><path class="core" stroke="${core}" d="${pin}${icon}"/></g>`; }); };
 /* One step of the way, drawn for both worlds; the stylesheet shows the right one. */
 const seg = on => `<svg class="seg b" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${on
   ? '<path d="M0 14h100v30h-10v-4a40 20 0 0 0-80 0v4h-10z" fill="#E08A5B"/><path d="M0 9h100v7h-100z" fill="#B65F3E"/>'
@@ -677,7 +670,7 @@ const VIEWS = {
       <p>כבר יש לך חשבון? <button class="link" data-go="signin">להתחברות</button></p></div>
     <div class="sides">
       <button class="side w-biz" type="button" data-world="biz" data-p="3"><span class="tx"><b>יש לי עסק</b><span class="d">משקיע פרטי נותן לכם כסף לעסק, ואתם נותנים לו אחוז קבוע מהרווח השנתי. העסק נשאר שלכם.</span><span class="cta">הרשמה לבעלי עסקים</span></span>${scene('biz')}</button>
-      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b>אני רוצה להשקיע</b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${neonScene()}</button>
+      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b>אני רוצה להשקיע</b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${scene('inv')}</button>
     </div>`,
 
   signup: () => `
