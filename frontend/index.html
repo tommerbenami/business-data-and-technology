@@ -425,8 +425,10 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 .chip.new{background:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="a11y.css">
 </head>
 <body>
+<a class="skip" href="#app">דילוג לתוכן</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><radialGradient id="g-halo"><stop offset="0" stop-color="#FFF3C4" stop-opacity="1"/><stop offset="0.3" stop-color="#FFE09A" stop-opacity="0.75"/><stop offset="0.65" stop-color="#FFC98A" stop-opacity="0.3"/><stop offset="1" stop-color="#FFC98A" stop-opacity="0"/></radialGradient><radialGradient id="g-sun"><stop offset="0" stop-color="#FFFDF0" stop-opacity="1"/><stop offset="0.7" stop-color="#FFF3C4" stop-opacity="1"/><stop offset="1" stop-color="#FFE39A" stop-opacity="1"/></radialGradient><radialGradient id="g-lamp"><stop offset="0" stop-color="#FFF0B0" stop-opacity="0.95"/><stop offset="0.35" stop-color="#FFD873" stop-opacity="0.5"/><stop offset="1" stop-color="#FFC95C" stop-opacity="0"/></radialGradient><linearGradient id="g-far" x2="0" y2="1"><stop offset="0" stop-color="#F6A98C"/><stop offset="1" stop-color="#FFD0A6"/></linearGradient><linearGradient id="g-mid" x2="0" y2="1"><stop offset="0" stop-color="#DF8573"/><stop offset="1" stop-color="#F9B592"/></linearGradient><linearGradient id="g-near" x2="0" y2="1"><stop offset="0" stop-color="#B9666A"/><stop offset="1" stop-color="#E99A85"/></linearGradient><linearGradient id="g-water" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="222" y2="360"><stop offset="0" stop-color="#FFCB93"/><stop offset=".28" stop-color="#7FB0A2"/><stop offset=".6" stop-color="#2F8A8E"/><stop offset="1" stop-color="#125A66"/></linearGradient><linearGradient id="g-stone" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="170" y2="316"><stop offset="0" stop-color="#F2A56C"/><stop offset=".45" stop-color="#D77F50"/><stop offset="1" stop-color="#9C4C3A"/></linearGradient><linearGradient id="g-cliff" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="170" y2="360"><stop offset="0" stop-color="#1C6A6B"/><stop offset=".4" stop-color="#0E4E57"/><stop offset="1" stop-color="#083840"/></linearGradient><linearGradient id="g-leaf" x2="0" y2="1"><stop offset="0" stop-color="#6CBF86"/><stop offset="1" stop-color="#17705F"/></linearGradient><linearGradient id="g-wall" x2="0" y2="1"><stop offset="0" stop-color="#FFF6E4"/><stop offset="1" stop-color="#FBD9B0"/></linearGradient><linearGradient id="g-win" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset="1" stop-color="#FFC255"/></linearGradient><filter id="neon" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="420" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="26" result="far"/><feGaussianBlur in="SourceGraphic" stdDeviation="11" result="mid"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="near"/><feMerge><feMergeNode in="far"/><feMergeNode in="far"/><feMergeNode in="mid"/><feMergeNode in="mid"/><feMergeNode in="near"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
 <header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p></header>
 <header class="hero">
@@ -487,9 +489,10 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
   }
   </script>
 </header>
-<main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
+<main id="app" tabindex="-1" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <datalist id="hoods"></datalist>
+<script src="a11y.js"></script><!-- accessibility menu, statement and footer -->
 <script>
 {
 /* Neon Auth and Data API on MiniVest branch feature/signup-auth (br-orange-violet-bgrh7l59). */
@@ -1237,14 +1240,19 @@ function render(focusTitle) {
   document.body.dataset.step = st.step;
   document.documentElement.dataset.world = worldOf();
   document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
+  /* Behind the other screens the scene is only a picture; their own bar is the page's header. */
+  document.querySelector('.hero').setAttribute('aria-hidden', !document.body.hasAttribute('data-auth'));
   app.innerHTML = VIEWS[st.step]();
+  /* Each screen has its own page title, without the parts of the heading that are only for screen readers. */
+  const h = document.getElementById('title')?.cloneNode(true); h?.querySelectorAll('.sr-only').forEach(x => x.remove());
+  document.title = h && st.step !== 'start' ? `${h.textContent.trim()} | MiniVest` : 'MiniVest';
   paintScene();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
   /* On the code screen the only thing to do is type the code, so go straight to its field. */
   if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
-function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
+function go(step, msg = '', kind = 'bad') { held = null; st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {
   /* An error about one field is shown under that field; anything else goes in the message at the top. */
   st.msg = focusId ? '' : msg; st.kind = 'bad'; st.busy = false; repaint();
@@ -1261,7 +1269,16 @@ function fail(msg, focusId) {
 /* Re-render without losing what the user typed. File inputs cannot be refilled, and do not need to be: files upload on selection. */
 const keep = () => Object.fromEntries([...app.querySelectorAll('input:not([type=file]),select,textarea')].map(i => [i.id, i.type === 'checkbox' ? i.checked : i.value]));
 const restore = v => { for (const k in v) { const el = document.getElementById(k); if (!el) continue; if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } };
-function repaint() { const vals = keep(); render(false); restore(vals); paintScene(); }
+/* The focus stays on the same control too. While an action runs its button is disabled and cannot hold the focus, so it is remembered until then. */
+let held = null;
+const focusKey = el => { if (!el || !app.contains(el)) return null; if (el.id) return '#' + CSS.escape(el.id);
+  const d = Object.entries(el.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join(''); return d ? el.localName + d : el.type === 'submit' ? 'button[type=submit]' : null; };
+function repaint() {
+  const vals = keep(), key = focusKey(document.activeElement); if (key) held = key;
+  render(false); restore(vals); paintScene();
+  const el = held && document.activeElement === document.body && app.querySelector(held);
+  if (el && !el.disabled) { el.focus({ preventScroll: true }); held = null; }
+}
 function setBusy(b) { st.busy = b; repaint(); }
 
 /* Signed in: the team goes to the review screen; everyone else to their account, or to the profile form of the type they chose (the role choice if that is not known). */
@@ -1454,7 +1471,7 @@ async function onSwipe(dir) {
   if (!b || st.busy || (dir === 'like' && !F.can_like)) return;
   st.busy = true;
   const card = document.getElementById('card');
-  if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (card && !A11Y.still()) {
     card.style.transition = 'transform .2s ease, opacity .2s ease';
     card.style.transform = `translateX(${dir === 'like' ? '' : '-'}120%) rotate(${dir === 'like' ? 8 : -8}deg)`;
     card.style.opacity = '0';
@@ -1484,7 +1501,7 @@ function wireDrag() {
   });
   el.addEventListener('pointermove', e => {
     if (x0 == null) return;
-    dx = e.clientX - x0;
+    dx = (e.clientX - x0) / A11Y.zoom(); /* the menu's text size scales the card */
     if (dx > 0 && !st.feed.can_like) dx = Math.min(dx, 30); /* cannot swipe "interested" yet */
     el.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
     el.style.setProperty('--like', Math.max(0, Math.min(1, dx / SWIPE_PX)));
