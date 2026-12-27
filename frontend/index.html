@@ -303,6 +303,9 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 /* The route on the first screen is a neon tube: light spilling on the roofs, a coral tube and a white-hot core. */
 .side .glow{stroke:#FF5A43;stroke-width:9;stroke-opacity:1;filter:url(#neon);mix-blend-mode:screen}
 .side .route:not(.glow){stroke:#FFF1EA;stroke-width:3.5}
+.sign{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sign .tube{stroke-width:4.5;filter:url(#neon)}
+.sign .core{stroke-width:1.7}
 button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 @media (min-width:760px){.sides{grid-template-columns:1fr 1fr}.side .d{min-height:2lh}}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
@@ -315,7 +318,7 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><filter id="neon" filterUnits="userSpaceOnUse" x="40" y="60" width="520" height="360" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="26" result="far"/><feGaussianBlur in="SourceGraphic" stdDeviation="11" result="mid"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="near"/><feMerge><feMergeNode in="far"/><feMergeNode in="far"/><feMergeNode in="mid"/><feMergeNode in="mid"/><feMergeNode in="near"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><filter id="neon" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="420" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="26" result="far"/><feGaussianBlur in="SourceGraphic" stdDeviation="11" result="mid"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="near"/><feMerge><feMergeNode in="far"/><feMergeNode in="far"/><feMergeNode in="mid"/><feMergeNode in="mid"/><feMergeNode in="near"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
 <header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p></header>
 <header class="hero">
   <div>
@@ -626,6 +629,12 @@ const grp = (id, title, body, sub) => `<section class="grp" aria-labelledby="g-$
 /* A copy of a scene for a banner or a button; p says how much of it is built. Ids stay with the original. */
 const scene = w => document.querySelector(`.hero .${w === 'inv' ? 'city' : 'bridge'}`).outerHTML.replace(/ id="[^"]*"/g, '');
 const art = (w, p) => `<span class="art w-${w}" data-p="${p}">${scene(w).replace('xMaxYMax meet', 'xMidYMax slice')}</span>`;
+/* The first screen shows the two map pins as neon signs, to match its neon route. */
+const SIGNS = [
+  ['#FF5A43', '#FFF1EA', 'M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z', 'M466 64h52l4 14a7 7 0 0 1-15 2 7 7 0 0 1-15 0 7 7 0 0 1-15 0 7 7 0 0 1-15-2zM471 90v17h42v-17M495 107v-13h10v13'],
+  ['#FFA51F', '#FFF6DC', 'M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z', 'M97 216a11 11 0 0 1 22 0a11 11 0 0 1-22 0M87 251a21 18 0 0 1 42 0z']];
+const neonScene = () => { let i = 0; return scene('inv').replace(/<g class="pin">.*?<\/g>/gs, () => { const [c, core, pin, icon] = SIGNS[i++];
+  return `<g class="sign"><path d="${pin}" fill="#0B1A2C"/><path class="tube" stroke="${c}" d="${pin}${icon}"/><path class="core" stroke="${core}" d="${pin}${icon}"/></g>`; }); };
 /* One step of the way, drawn for both worlds; the stylesheet shows the right one. */
 const seg = on => `<svg class="seg b" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${on
   ? '<path d="M0 14h100v30h-10v-4a40 20 0 0 0-80 0v4h-10z" fill="#E08A5B"/><path d="M0 9h100v7h-100z" fill="#B65F3E"/>'
@@ -668,7 +677,7 @@ const VIEWS = {
       <p>כבר יש לך חשבון? <button class="link" data-go="signin">להתחברות</button></p></div>
     <div class="sides">
       <button class="side w-biz" type="button" data-world="biz" data-p="3"><span class="tx"><b>יש לי עסק</b><span class="d">משקיע פרטי נותן לכם כסף לעסק, ואתם נותנים לו אחוז קבוע מהרווח השנתי. העסק נשאר שלכם.</span><span class="cta">הרשמה לבעלי עסקים</span></span>${scene('biz')}</button>
-      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b>אני רוצה להשקיע</b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${scene('inv')}</button>
+      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b>אני רוצה להשקיע</b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${neonScene()}</button>
     </div>`,
 
   signup: () => `
