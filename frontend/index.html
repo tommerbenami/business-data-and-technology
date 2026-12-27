@@ -306,20 +306,22 @@ body[data-step=start] .bar{display:none}
 .sides{display:grid;gap:8px;background:var(--surface)}
 button.side{display:flex;flex-direction:column;text-align:start;border:0;border-radius:0;padding:0;overflow:hidden;position:relative;font-weight:400;min-height:330px}
 .side .tx{padding:clamp(22px,4vw,56px) clamp(20px,4vw,56px) 0;display:block;position:relative;z-index:1}
-.side b{display:block;font-size:clamp(32px,5vw,68px);line-height:1.05;font-weight:800}
-.side .d{display:block;font-size:clamp(16px,1.5vw,19px);margin-top:10px;max-width:26em}
-.side .cta{display:inline-block;margin-top:16px;padding:11px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
+.side{--b:clamp(32px,5vw,68px);--d:clamp(16px,1.5vw,19px);--c:17px}
+.side b{display:block;font-size:var(--b);line-height:calc(var(--b)*1.05);font-weight:800}
+.side .d{display:block;font-size:var(--d);line-height:calc(var(--d)*1.6);margin-top:10px;max-width:26em}
+.side .cta{display:inline-block;margin-top:16px;padding:11px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--c);line-height:26px}
 .side .scene{flex:1;min-height:150px;height:150px;transition:scale .6s ease;transform-origin:50% 100%}
 .side:hover .scene{scale:1.04}
 .side.w-biz{--on-sky:light-dark(#0B2036,#FFE9D2);--accent:light-dark(#0B2036,#5CC7CF)}
 .side.w-inv{--on-sky:#C9DDF0;--accent:#A9DDFF;--accent-ink:#0B2036}
 /* The investors' heading comes out of an old dot-matrix printer, one letter at a time (--n), with the print head running ahead of it.
    Without motion it is simply there. */
-/* Only the investors' side is set in the printer's dots. They need more size and weight than Heebo to stay readable. */
+/* Only the investors' side is set in the printer's dots. Their letters are lower and much narrower than Heebo's at the same
+   font size, so each size is the business side's times a factor that makes both sides look equally big. */
 .side.w-inv :is(b,.d,.cta){font-family:Handjet,Heebo,Arial,sans-serif;font-variation-settings:'ELSH' 8}
-.side.w-inv b{font-size:clamp(46px,6.6vw,92px);line-height:calc(clamp(32px,5vw,68px)*1.05);font-weight:560}
-.side.w-inv .d{text-wrap:balance;font-size:clamp(23px,2.1vw,28px);line-height:1.15;font-weight:500;max-width:24em}
-.side.w-inv .cta{font-size:26px;font-weight:600;line-height:1.1}
+.side.w-inv b{font-size:calc(var(--b)*1.2)}
+.side.w-inv .d{text-wrap:balance;font-size:calc(var(--d)*1.22);font-weight:500}
+.side.w-inv .cta{font-size:calc(var(--c)*1.22);font-weight:600}
 .side.w-inv .print{font-weight:430;color:#EAF7FF;text-shadow:0 0 3px #8FD3FF,0 0 12px #2F9BFF,0 0 32px #2F9BFF}
 .print i{font-style:normal;position:relative;animation:print .01s linear calc(.5s + var(--n)*.12s) backwards}
 .print i::after{content:'';position:absolute;inset-inline-start:100%;bottom:.12em;width:.3em;height:.62em;background:#A9DDFF;box-shadow:0 0 14px #2F9BFF;opacity:0;animation:head .12s linear calc(.5s + var(--n)*.12s)}
