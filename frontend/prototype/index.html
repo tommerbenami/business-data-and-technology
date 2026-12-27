@@ -1151,9 +1151,16 @@ function vaHebrewVoice(){
   const all=window.speechSynthesis?speechSynthesis.getVoices():[];
   return all.find(x=>/^(he|iw)/i.test(x.lang))||(all.length?null:undefined);
 }
+/* Claude's voices can sound alike in Hebrew, so Naama uses a female Hebrew voice of the browser where there is one. */
+let vaHerBroken=false;
+function vaHerVoice(){
+  if(vaWho!=='naama'||vaHerBroken||!window.speechSynthesis)return null;
+  return speechSynthesis.getVoices().find(x=>/^(he|iw)/i.test(x.lang)&&/hila|carmit|female/i.test(x.name))||null;
+}
 function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
-  if(va.tts){
+  const her=vaHerVoice();
+  if(va.tts&&!her){
     segs.forEach(g=>{g.voice=vaVoiceId;va$live.set(g.id,g)});vaWatch();
     const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he'}));
     /* The first lines after a stop replace the old reading; later ones queue behind it. */
@@ -1165,7 +1172,7 @@ function vaSpeakSegments(segs){
     });
     return;
   }
-  const voice=vaHebrewVoice();
+  const voice=her||vaHebrewVoice();
   if(!window.speechSynthesis||voice===null)return segs.forEach(vaCascade);
   if(vaFresh)speechSynthesis.cancel();vaFresh=false;
   segs.forEach(g=>{
@@ -1174,7 +1181,11 @@ function vaSpeakSegments(segs){
     let timer=0,t0=0,exact=false;
     u.onstart=()=>{t0=performance.now();vaWatch();vaReveal(g,1);timer=setInterval(()=>{if(!exact)vaProgress(g,performance.now()-t0)},80)};
     u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,said.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
-    u.onend=u.onerror=()=>{clearInterval(timer);vaDone(g)};
+    u.onend=()=>{clearInterval(timer);clearTimeout(silent);vaDone(g)};
+    /* If her voice fails or never starts, the Claude voice takes over. */
+    const fail=()=>{clearInterval(timer);clearTimeout(silent);if(her&&va.tts){vaHerBroken=true;speechSynthesis.cancel();vaFresh=true;vaSpeakSegments([g])}else vaDone(g)};
+    u.onerror=e=>{if(e.error==='canceled'||e.error==='interrupted'){clearInterval(timer);clearTimeout(silent);vaDone(g)}else fail()};
+    const silent=her&&va.tts?setTimeout(()=>{if(!t0&&va$live.has(g.id)&&!speechSynthesis.speaking)fail()},4000):0;
     speechSynthesis.speak(u);
   });
   vaWatch();
@@ -1279,7 +1290,7 @@ function noamMood(){
   const mood=va.listening?'listen':va$live.size?'talk':$('#vaLog .va-msg:not(.wait) .va-dots')?'think':'idle';
   document.querySelectorAll('[data-noam]').forEach(n=>{if(n.dataset.mood!==mood)n.dataset.mood=mood});
 }
-function noamInit(){vaApplyWho();noamMood();setInterval(noamMood,150)}
+function noamInit(){window.speechSynthesis&&speechSynthesis.getVoices();vaApplyWho();noamMood();setInterval(noamMood,150)}
 function vaStatus(t){$('#vaStatus').textContent=vaG(t)||''}
 function vaApplyWho(){
   const fem=vaWho==='naama',svg=noamSvg(fem);
@@ -1296,6 +1307,7 @@ function vaSetWho(who){
   vaVoiceId=VA_VOICE[who];
   vaApplyWho();render();
   vaSay(`שלום, שמי ${VA_NAME}. אשמח להמשיך מכאן.`);
+  if(who==='naama'&&va.voice&&!vaHerVoice())vaStatus('בדפדפן הזה אין קול נשי בעברית, ולכן נשמע כאן הקול הרגיל. בדפדפן Edge יש.');
 }
 
 function vaOpen(focus=true){
