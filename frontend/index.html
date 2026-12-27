@@ -485,6 +485,11 @@ const DEAL = { interested: 'ממתין לתגובת העסק', negotiating: 'ב�
 /* The same deals seen by the business owner, where the wording differs. */
 const DEAL_BIZ = { ...DEAL, interested: 'ממתין לתשובה שלך', rejected: 'דחית' };
 const CAN_CHAT = ['negotiating', 'contract', 'signed', 'closed'], HAS_CHAT = [...CAN_CHAT, 'ended'];
+/* Contract template (spec): fixed rules and the choices for the editable fields. Same values as save_contract(). */
+const MAX_TERM = 10, FEE = 0.008, AUDIT_GAP = 5;
+const FREQS = ['שנתי', 'חצי שנתי', 'רבעוני'];
+const CLOSURES = { none: 'אין פיצוי למשקיע', agreed: 'הסדר אחר שהוסכם' };
+const SIDE = { biz: 'בעל העסק', inv: 'המשקיע' };
 const CHAT_POLL = 4000, MAX_MSG = 2000; /* ms between checks for new messages; same length limit as send_message() */
 const SWIPE_PX = 90; /* how far a card is dragged before it counts as a swipe */
 document.getElementById('hoods').innerHTML = HOODS.map(h => `<option value="${h}">`).join('');
@@ -493,6 +498,7 @@ const app = document.getElementById('app');
 const live = document.getElementById('live');
 /* profile: null (none yet) or { role: 'biz' | 'inv', row, kyc, docs, interests (the user's deals) } from the database.
    chat: the open deal chat { id, name, msgs, last (last id polled), info (status and terms), sending }, or null.
+   deal: the open deal's negotiation and contract { id, name, info (from deal_contract()) }, or null.
    upl: per document kind, 'busy' or an error message while a file uploads.
    feed: the investor's feed from investor_feed(), or null while it loads.
    team: the review screen's account type (biz / inv), status tab, list and the item opened in it. */
@@ -502,7 +508,7 @@ const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); retu
 function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
 const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
 const st = { step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
-  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
+  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -552,6 +558,18 @@ const DB_ERR = {
   MESSAGE_TOO_LONG: `ההודעה ארוכה מדי. אפשר עד ${MAX_MSG.toLocaleString('he-IL')} תווים.`,
   TOO_FAST: 'שלחת הרבה הודעות ברצף. נסו שוב בעוד דקה.',
   RATE_LIMIT: 'יותר מדי בקשות. נסו שוב בעוד דקה.',
+  /* Negotiation and contract (db/migrations/002_contract.sql). */
+  WRONG_STAGE: 'העסקה כבר עברה לשלב אחר. רעננו את המסך.',
+  OWN_PROPOSAL: 'זו ההצעה שלך. מחכים שהצד השני יאשר או יציע הצעה אחרת.',
+  TERMS_CHANGED: 'הצד השני שינה את ההצעה בינתיים. בדקו את ההצעה החדשה.',
+  BAD_TERMS: `בדקו את התנאים: סכום ואחוז גדולים מאפס, ותקופה של שנה עד ${MAX_TERM} שנים בשנים שלמות.`,
+  CONTRACT_LOCKED: 'אחד הצדדים כבר חתם, אז אי אפשר לשנות את החוזה.',
+  CONTRACT_CHANGED: 'החוזה עודכן בינתיים. עברו על הנוסח החדש לפני שממשיכים.',
+  PURPOSE_REQUIRED: 'צריך למלא את ייעוד הכסף.',
+  BAD_FIELD: 'אחד השדות בחוזה לא תקין. בדקו ונסו שוב.',
+  MISSING_FIELDS: 'אי אפשר לחתום: יש שדות חובה חסרים בחוזה.',
+  RISK_REQUIRED: 'כדי לחתום צריך לאשר את אזהרת הסיכון.',
+  ALREADY_SIGNED: 'כבר חתמת על החוזה.',
 };
 const MISSING = { kyc: 'פרטי זיהוי', id_card: 'צילום תעודת זהות', registration: 'מסמך רישום עסק', invoice: 'חשבונית אחרונה' };
 
@@ -674,11 +692,12 @@ function dealRow(x, inv) {
   const act = !inv && x.status === 'interested'
     ? `<button class="small pri" type="button" data-answer="yes" data-deal="${x.id}">אישור ופתיחת צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>
        <button class="small danger" type="button" data-answer="no" data-deal="${x.id}">דחייה<span class="sr-only"> של ${esc(x.name)}</span></button>`
-    : x.id && HAS_CHAT.includes(x.status) ? `<button class="small pri" type="button" data-chat="${x.id}">צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>` : '';
+    : x.id && HAS_CHAT.includes(x.status) ? `<button class="small pri" type="button" data-terms="${x.id}">${x.status === 'negotiating' ? 'תנאים' : 'חוזה'}<span class="sr-only"> עם ${esc(x.name)}</span></button>
+       <button class="small" type="button" data-chat="${x.id}">צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>` : '';
   return `<div class="deal${!inv && x.status === 'interested' ? ' ask-me' : ''}">
     ${join(x.name, HAS_CHAT.includes(x.status))}
     <div class="who"><div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
-    ${terms([['סכום', money(x.amount)], ['מהרווח השנתי', Number(x.pct) + '%']])}
+    ${terms([['סכום', money(x.amount)], ['מהרווח השנתי', Number(x.pct) + '%'], ...(x.term_years ? [['תקופה', Number(x.term_years) === 1 ? 'שנה' : Number(x.term_years) + ' שנים']] : [])])}
     ${!inv && x.strengths ? `<p>מה מביא חוץ מכסף: ${esc(x.strengths)}</p>` : ''}
     <div><span class="chip">${(inv ? DEAL : DEAL_BIZ)[x.status] || esc(x.status)}</span>${n ? ` <span class="chip new">${n === 1 ? 'הודעה חדשה' : n + ' הודעות חדשות'}</span>` : ''}</div>
     ${act ? `<div class="btns">${act}</div>` : ''}</div>`;
@@ -937,8 +956,69 @@ const VIEWS = {
       <button class="pri" id="send" type="submit">שליחה</button></form>
       <p class="note">מה שנכתב בצ׳אט הוא לא חוזה. כסף עובר רק אחרי חתימה של שני הצדדים ודרך ספק התשלומים, אז לא שולחים כאן פרטי חשבון או כרטיס.</p>`
       : '<div class="box">הצ׳אט סגור. אפשר לקרוא את ההודעות הקודמות.</div>'}
-    <div class="row"><button class="link" data-go="home">חזרה לחשבון</button></div>
+    <div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-terms="${C.id}">${I?.status === 'negotiating' ? 'התנאים וההצעות' : 'החוזה'}</button></div>
     ${who()}`; },
+
+  /* The deal's terms and the single contract template (spec). While negotiating, either side proposes amount, %
+     and term, and the other side accepts. Then both fill the template's required fields and sign; the investor
+     ticks the risk warning first. The database checks every rule again (db/migrations/002_contract.sql). */
+  deal: () => { const D = st.deal, I = D.info;
+    const head = `<div class="chat-head">
+      <div class="who">${avatar(D.name)}<div><h1 id="title" tabindex="-1">${I?.status === 'negotiating' ? 'תנאי ההשקעה' : 'החוזה'} עם ${esc(D.name)}</h1>${I ? `<span class="chip">${(I.side === 'inv' ? DEAL : DEAL_BIZ)[I.status] || esc(I.status)}</span>` : ''}</div></div>
+      </div>${msgHtml()}`;
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-chat="${D.id}">צ׳אט עם ${esc(D.name)}</button>
+      <button class="link" id="deal-reload" type="button">רענון</button></div>${who()}`;
+    if (!I) return `${head}<p role="status">טוענים…</p>${foot}`;
+    const years = n => Number(n) === 1 ? 'שנה אחת' : Number(n) + ' שנים';
+    const end = I.can_end ? `<div class="btns" style="margin-top:12px"><button id="end-deal" class="danger" type="button" ${st.busy ? 'disabled' : ''}>אין הסכמה, סיום המשא ומתן</button></div>` : '';
+    if (I.status === 'negotiating') { const P = I.proposal, mine = P.by === I.side; return `${head}
+      <h2>ההצעה הנוכחית (של ${SIDE[P.by]})</h2>
+      ${terms([['סכום', money(P.amount)], ['מהרווח החוזי', Number(P.pct) + '%'], ['לתקופה של', years(P.term_years)]])}
+      <p class="hint">תקופה מקסימלית: ${MAX_TERM} שנים.</p>
+      ${I.can_accept ? `<div class="btns"><button id="accept-terms" class="pri" type="button" ${st.busy ? 'disabled' : ''}>אישור התנאים ומעבר לחוזה</button></div>`
+        : `<div class="box">${mine ? 'מחכים שהצד השני יאשר את ההצעה או יציע הצעה אחרת.' : ''}</div>`}
+      <h2>הצעה אחרת</h2>
+      <form id="f" novalidate>
+        ${field('p-amount', 'סכום (₪)', 'text', { req: 1, attrs: 'inputmode="decimal"', val: P.amount })}
+        ${field('p-pct', 'אחוז מהרווח החוזי', 'text', { req: 1, attrs: 'inputmode="decimal"', val: Number(P.pct) })}
+        ${field('p-term', 'תקופה (שנים)', 'text', { req: 1, attrs: 'inputmode="numeric"', val: P.term_years, hint: `שנה עד ${MAX_TERM} שנים` })}
+        ${busyBtn('שליחת ההצעה', 'שולחים…')}
+      </form>${end}${foot}`; }
+    const C = I.contract; if (!C) return `${head}<div class="box">${I.status === 'ended' ? 'המשא ומתן הסתיים בלי הסכמה.' : 'אין חוזה לעסקה הזו.'}</div>${foot}`;
+    const edit = I.status === 'contract' && !C.locked, f = Number(I.fee), mySig = I.side === 'biz' ? C.signed_by_business : C.signed_by_investor;
+    const sig = (who, ok, at) => `<li class="${ok ? 'done' : 'todo'}"><span class="mark" aria-hidden="true">${ok ? '✓' : '○'}</span><span>${who}: ${ok ? `חתם ב־${when(at)}` : 'עוד לא חתם'}</span></li>`;
+    const miss = (C.missing || []).map(k => ({ purpose: 'ייעוד הכסף', closure_text: 'פירוט ההסדר בסגירת העסק', term: 'תקופה' }[k] || k));
+    return `${head}
+      ${I.status === 'signed' ? `<div class="box ok">שני הצדדים חתמו ב־${when(I.signed_at)}. השלב הבא: הפקדת הכסף דרך ספק התשלומים או נאמן מורשה. העסקה נסגרת רק אחרי ההפקדה.</div>` : ''}
+      ${I.status === 'ended' ? '<div class="box">המשא ומתן הסתיים בלי הסכמה. החוזה לא נחתם.</div>' : ''}
+      <h2>חוזה אחיד</h2>
+      ${dl([['הצדדים', `${I.business_name} (העסק) ו${I.investor_name} (המשקיע)`], ['סכום ההשקעה', money(I.amount)],
+        ['אחוז מהרווח החוזי השנתי', Number(I.pct) + '%'], ['תקופה', `${years(I.term_years)} (עד ${MAX_TERM} שנים)`],
+        ['בעלות', 'אין. המשקיע מקבל חלק מהרווח ולא חלק בעסק'],
+        [`עמלת פלטפורמה ${FEE * 100}%`, `${money(f)}, משולמת על ידי בעל העסק`], ['נטו לעסק', money(Number(I.amount) - f)],
+        ['מדידת הרווח', 'רווח חוזי: רווח לפני מס לפי הדוח שהוגש לרשות המסים ואושר על ידי רו״ח או יועץ מס, בתוספת שכר בעלים מעל המוסכם, הוצאות פרטיות, תשלומים לצדדים קשורים מעל מחיר שוק והחזרי הלוואות בעלים (חלק קבוע בתבנית)'],
+        ['זכות ביקורת', `המשקיע רשאי לדרוש בדיקת רו״ח מטעמו. פער של יותר מ־${AUDIT_GAP}% מחייב את העסק בעלות הבדיקה (חלק קבוע בתבנית)`],
+        ...(edit ? [] : [['ייעוד הכסף', C.purpose], ['תדירות דיווח', C.report_frequency],
+          ['סגירה או הפסד של העסק', C.closure_terms === 'agreed' ? `${CLOSURES.agreed}: ${C.closure_text || ''}` : CLOSURES.none]])])}
+      ${edit ? `<h2>שדות לבחירה</h2>
+        <p class="hint">כל אחד מהצדדים יכול לעדכן עד שמישהו חותם. אחרי החתימה הראשונה החוזה ננעל.</p>
+        ${area('c-purpose', 'ייעוד הכסף', { req: 1, val: C.purpose, attrs: 'maxlength="1000"' })}
+        ${pick('c-freq', 'תדירות דיווח', FREQS, { req: 1, val: C.report_frequency, hint: 'ברירת מחדל שנתי. דוחות ביניים הם למידע, והרווח החוזי נקבע לפי הדוח השנתי.' })}
+        ${wrap('c-clo', 'סגירה או הפסד של העסק', { req: 1 }, `<select ${common('c-clo', { req: 1 })}>${Object.entries(CLOSURES).map(([k, l]) => `<option value="${k}"${k === C.closure_terms ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
+        <div id="clo-text"${C.closure_terms === 'agreed' ? '' : ' hidden'}>${area('c-clot', 'פירוט ההסדר', { req: 1, val: C.closure_text || '', attrs: 'maxlength="2000"' })}</div>
+        <div class="btns"><button id="save-contract" type="button" ${st.busy ? 'disabled' : ''}>שמירת השינויים</button></div>` : ''}
+      ${miss.length ? `<div class="box bad">אי אפשר לחתום עדיין. חסר: ${miss.join(', ')}.</div>` : ''}
+      <h2>חתימות</h2>
+      <ul class="check">${sig('בעל העסק', C.signed_by_business, C.biz_signed_at)}${sig('המשקיע', C.signed_by_investor, C.inv_signed_at)}</ul>
+      ${I.status === 'contract' && !mySig ? `
+        ${I.side === 'inv' ? `<div class="box bad"><label for="risk" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+          <input type="checkbox" id="risk" style="margin-top:4px;width:18px;height:18px;flex:none">
+          <span><b>אני עלול לאבד את כל ההשקעה.</b> חלוקה ברווחים היא חלוקה בסיכונים. ההחזר הראשון יגיע לכל המוקדם אחרי הדוח השנתי הראשון, ואין אפשרות יציאה. קראתי והבנתי.</span></label></div>` : ''}
+        <div class="btns"><button id="sign" class="pri" type="button" ${st.busy || miss.length ? 'disabled' : ''}>חתימה על החוזה בתור ${SIDE[I.side]}</button></div>
+        <p class="hint">החתימה היא על הנוסח שמוצג כאן. אם יש שינויים שלא נשמרו, קודם שומרים אותם.</p>` : ''}
+      ${I.status === 'contract' && mySig ? `<div class="box">חתמת. מחכים לחתימה של ${SIDE[I.side === 'biz' ? 'inv' : 'biz']}.</div>` : ''}
+      <p class="note">סביבת בדיקות. נוסח החוזה דורש בדיקה משפטית לפני שימוש בכסף אמיתי.</p>
+      ${end}${foot}`; },
 
   /* The investor's feed: verified businesses inside the investor's ranges, one card at a time.
      Drag the card or use the buttons. "Interested" opens once the team has approved the investor. */
@@ -1385,6 +1465,80 @@ async function onSend(v) {
   const b = document.getElementById('send'); if (b) b.disabled = false;
 }
 
+/* ---------- Deals: terms and contract ---------- */
+function openDeal(id) {
+  const x = st.profile.interests.find(d => d.id === id); if (!x) return;
+  st.chat = null; st.deal = { id, name: x.name, info: null };
+  go('deal'); loadDeal();
+}
+const dealOpen = D => st.deal === D && st.step === 'deal';
+/* Loads the deal again. After a "someone changed it meanwhile" error the new state is shown with that message. */
+async function loadDeal(msg = '', kind = 'ok') {
+  const D = st.deal; st.busy = true; if (st.step === 'deal') repaint();
+  try {
+    const r = await api(`/api/deals/${D.id}/contract`);
+    if (!dealOpen(D)) return;
+    const moved = D.info && D.info.status !== r.status;
+    D.info = r; st.busy = false; st.msg = msg; st.kind = kind; render(moved);
+    if (msg) announce(msg);
+  } catch (e) { if (dealOpen(D) && !lostSession(e)) fail(e.message, null); }
+}
+/* Runs one action. Its answer is the deal's new state, so the screen is drawn from what the database says. */
+async function dealAct(path, method, body, done) {
+  const D = st.deal; if (st.busy) return;
+  setBusy(true);
+  try {
+    const r = await api(`/api/deals/${D.id}/${path}`, method, body);
+    if (!dealOpen(D)) return;
+    D.info = r; st.busy = false; go('deal', typeof done === 'function' ? done(r) : done, 'ok');
+  } catch (e) {
+    if (!dealOpen(D) || lostSession(e)) return;
+    /* The other side acted first: show the deal as it is now, with the reason. */
+    if (STALE.some(k => DB_ERR[k] === e.message)) { st.busy = false; return loadDeal(e.message, 'bad'); }
+    fail(e.message, null);
+  }
+}
+const STALE = ['TERMS_CHANGED', 'CONTRACT_CHANGED', 'WRONG_STAGE', 'CONTRACT_LOCKED'];
+function onPropose(v) {
+  const amount = num(v['p-amount']), pct = num(v['p-pct']), term = num(v['p-term']);
+  if (!(amount > 0)) return fail('צריך לכתוב סכום גדול מאפס.', 'p-amount');
+  if (!(pct > 0 && pct <= 100)) return fail('האחוז צריך להיות גדול מאפס ועד 100.', 'p-pct');
+  if (!(Number.isInteger(term) && term >= 1 && term <= MAX_TERM)) return fail(`התקופה צריכה להיות שנה עד ${MAX_TERM} שנים, בשנים שלמות.`, 'p-term');
+  dealAct('propose', 'POST', { amount: Math.round(amount * 100) / 100, pct: Math.round(pct * 100) / 100, term_years: term }, 'ההצעה נשלחה. הצד השני יראה אותה גם בצ׳אט.');
+}
+function onAcceptTerms() {
+  const P = st.deal.info.proposal;
+  dealAct('accept', 'POST', { amount: Number(P.amount), pct: Number(P.pct), term_years: Number(P.term_years) }, 'התנאים אושרו. עכשיו ממלאים את החוזה וחותמים.');
+}
+/* The template's fields as typed, and whether they differ from what is saved. */
+function contractForm() {
+  const C = st.deal.info.contract, g = id => document.getElementById(id)?.value ?? '';
+  const f = { version: C.version, purpose: g('c-purpose').trim(), report_frequency: g('c-freq'), closure_terms: g('c-clo'), closure_text: g('c-clot').trim() };
+  f.dirty = f.purpose !== C.purpose || f.report_frequency !== C.report_frequency || f.closure_terms !== C.closure_terms
+    || (f.closure_terms === 'agreed' && f.closure_text !== (C.closure_text || ''));
+  return f;
+}
+function onSaveContract() {
+  const f = contractForm();
+  if (!f.purpose) return fail(DB_ERR.PURPOSE_REQUIRED, 'c-purpose');
+  if (!FREQS.includes(f.report_frequency)) return fail('צריך לבחור תדירות דיווח.', 'c-freq');
+  if (!f.dirty) return go('deal', 'אין שינויים לשמור.', 'ok');
+  const { dirty, ...body } = f; if (body.closure_terms !== 'agreed') body.closure_text = null;
+  dealAct('contract', 'PUT', body, 'החוזה נשמר. הצד השני יראה את השינוי.');
+}
+function onSign() {
+  const I = st.deal.info, C = I.contract;
+  if (!C.locked && document.getElementById('c-purpose') && contractForm().dirty) return fail('יש שינויים בחוזה שלא נשמרו. שומרים אותם, ואז חותמים.', null);
+  const risk = document.getElementById('risk');
+  if (I.side === 'inv' && !risk?.checked) return fail(DB_ERR.RISK_REQUIRED, 'risk');
+  if (!confirm('לחתום על החוזה? אחרי החתימה אי אפשר לשנות אותו.')) return;
+  dealAct('sign', 'POST', { version: C.version, risk_acknowledged: I.side === 'inv' }, r => r.status === 'signed' ? 'שני הצדדים חתמו. השלב הבא הוא הפקדת הכסף.' : 'החתימה נקלטה. מחכים לצד השני.');
+}
+function onEndDeal() {
+  if (!confirm(`לסיים את המשא ומתן עם ${st.deal.name} בלי הסכמה? אי אפשר לבטל את זה.`)) return;
+  dealAct('end', 'POST', {}, 'המשא ומתן הסתיים.');
+}
+
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
@@ -1414,7 +1568,7 @@ async function onSignout() {
 app.addEventListener('submit', e => {
   e.preventDefault(); if (st.busy) return;
   const v = keep();
-  ({ signup: onSignup, signin: onSignin, verify: onVerify, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend })[st.step]?.(v);
+  ({ signup: onSignup, signin: onSignin, verify: onVerify, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend, deal: onPropose })[st.step]?.(v);
 });
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
@@ -1424,8 +1578,14 @@ app.addEventListener('click', e => {
   }
   else if (t.dataset.go === 'team') openTeam(st.team.tab);
   else if (t.dataset.go === 'feed') openFeed();
-  else if (t.dataset.go === 'home' && st.step === 'chat') { st.chat = null; enter(); }
-  else if (t.dataset.chat) openChat(+t.dataset.chat);
+  else if (t.dataset.go === 'home' && (st.step === 'chat' || st.step === 'deal')) { st.chat = null; st.deal = null; enter(); }
+  else if (t.dataset.chat) { st.deal = null; openChat(+t.dataset.chat); }
+  else if (t.dataset.terms) openDeal(+t.dataset.terms);
+  else if (t.id === 'deal-reload') loadDeal();
+  else if (t.id === 'accept-terms') onAcceptTerms();
+  else if (t.id === 'save-contract') onSaveContract();
+  else if (t.id === 'sign') onSign();
+  else if (t.id === 'end-deal') onEndDeal();
   else if (t.dataset.answer) onAnswer(+t.dataset.deal, t.dataset.answer === 'yes');
   else if (t.dataset.go) { clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
   else if (t.dataset.world) { setWorld(t.dataset.world); go('signup'); }
@@ -1451,7 +1611,11 @@ app.addEventListener('keydown', e => {
   if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.step === 'chat' && st.chat) pollChat(st.chat); });
-app.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.target); });
+app.addEventListener('change', e => {
+  if (e.target.type === 'file') onFile(e.target);
+  /* The closure arrangement's text is needed only for "another arrangement". */
+  if (e.target.id === 'c-clo') document.getElementById('clo-text').hidden = e.target.value !== 'agreed';
+});
 app.addEventListener('input', e => {
   if (!e.target.matches('input,select,textarea')) return;
   paintScene();

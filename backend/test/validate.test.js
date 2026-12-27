@@ -61,3 +61,33 @@ test('chat: message, answer, after', () => {
   assert.strictEqual(V.after('12'), 12);
   assert.strictEqual(code(() => V.after('1;drop')), 'INVALID');
 });
+
+test('terms: amount, % and a whole term of 1-10 years', () => {
+  assert.deepStrictEqual(V.terms({ amount: 22500, pct: 12.5, term_years: 5 }), { amount: 22500, pct: 12.5, term_years: 5 });
+  assert.strictEqual(code(() => V.terms({ amount: 20000, pct: 10, term_years: 11 })), 'INVALID');
+  assert.strictEqual(code(() => V.terms({ amount: 20000, pct: 10, term_years: 0 })), 'INVALID');
+  assert.strictEqual(code(() => V.terms({ amount: 20000, pct: 10, term_years: 2.5 })), 'BAD_TERMS');
+  assert.strictEqual(code(() => V.terms({ amount: 20000.001, pct: 10, term_years: 5 })), 'BAD_TERMS');
+  assert.strictEqual(code(() => V.terms({ amount: 0, pct: 10, term_years: 5 })), 'INVALID');
+  assert.strictEqual(code(() => V.terms({ amount: 20000, pct: 100.5, term_years: 5 })), 'INVALID');
+  assert.strictEqual(code(() => V.terms({ amount: '20000', pct: 10, term_years: 5 })), 'INVALID');
+  assert.strictEqual(code(() => V.terms({ amount: 2e7, pct: 10, term_years: 5 })), 'INVALID');
+});
+
+test('contract fields', () => {
+  const ok = { version: 1, purpose: ' תנור ', report_frequency: 'שנתי', closure_terms: 'none', closure_text: 'ignored' };
+  assert.deepStrictEqual(V.contractFields(ok), { version: 1, purpose: 'תנור', report_frequency: 'שנתי', closure_terms: 'none', closure_text: null });
+  assert.strictEqual(V.contractFields({ ...ok, closure_terms: 'agreed', closure_text: ' החזר חלקי ' }).closure_text, 'החזר חלקי');
+  assert.strictEqual(code(() => V.contractFields({ ...ok, purpose: '  ' })), 'PURPOSE_REQUIRED');
+  assert.strictEqual(code(() => V.contractFields({ ...ok, report_frequency: 'יומי' })), 'INVALID');
+  assert.strictEqual(code(() => V.contractFields({ ...ok, closure_terms: 'x' })), 'INVALID');
+  assert.strictEqual(code(() => V.contractFields({ ...ok, version: '1' })), 'INVALID');
+  assert.strictEqual(code(() => V.contractFields({ ...ok, purpose: 'א'.repeat(1001) })), 'INVALID');
+});
+
+test('sign: version and a real boolean for the risk warning', () => {
+  assert.deepStrictEqual(V.signBody({ version: 3, risk_acknowledged: true }), { version: 3, risk_acknowledged: true });
+  assert.deepStrictEqual(V.signBody({ version: 3 }), { version: 3, risk_acknowledged: false });
+  assert.strictEqual(code(() => V.signBody({ version: 3, risk_acknowledged: 'yes' })), 'INVALID');
+  assert.strictEqual(code(() => V.signBody({ version: 0 })), 'INVALID');
+});
