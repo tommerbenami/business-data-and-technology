@@ -105,6 +105,8 @@ button.item b{font-weight:700}
 /* Neon Auth and Data API on MiniVest branch feature/signup-auth (br-orange-violet-bgrh7l59). */
 const AUTH = 'https://ep-lingering-hat-bgx0t85b.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA = 'https://ep-lingering-hat-bgx0t85b.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
+/* The MiniVest API (backend/): checks every request, then forwards it to Neon with the user's own token. Sign-up and sign-in still go straight to Neon Auth. */
+const API = 'https://backend-dev-6d7aec84.up.railway.app';
 const MIN_PW = 8, RESEND_SEC = 60, OTP_MIN = 5; /* Neon Auth email OTP lifetime, in minutes */
 const MAX_FILE = 4 * 1024 * 1024, REVIEW_HOURS = 48; /* same limit as business_documents.size_bytes */
 /* Same list as the businesses_sector_check constraint and the prototype's SECTORS. */
@@ -174,6 +176,7 @@ const DB_ERR = {
   NOT_PENDING: 'העסק כבר לא ממתין לבדיקה. רעננו את הרשימה.',
   NOT_TEAM: 'הפעולה הזו מותרת רק לצוות.',
   NOT_FOUND: 'המסמך לא נמצא.',
+  RATE_LIMIT: 'יותר מדי בקשות. נסו שוב בעוד דקה.',
 };
 const MISSING = { kyc: 'פרטי זיהוי', id_card: 'צילום תעודת זהות', registration: 'מסמך רישום עסק', invoice: 'חשבונית אחרונה' };
 
@@ -208,13 +211,13 @@ async function token() {
   catch (e) { jwtExp = Date.now() + 60000; }
   return jwt;
 }
-async function db(path, method = 'GET', body) {
+async function db(path, method = 'GET', body, base = DATA) {
   const auth = 'Bearer ' + await token();
   let res;
   try {
-    res = await fetch(DATA + path, {
+    res = await fetch(base + path, {
       method, body: body ? JSON.stringify(body) : undefined,
-      headers: { Authorization: auth, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      headers: { Authorization: auth, 'Content-Type': 'application/json', ...(base === DATA ? { Prefer: 'return=representation' } : {}) },
     });
   } catch (e) {
     throw { code: 'NETWORK', message: 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' };
@@ -233,22 +236,13 @@ async function db(path, method = 'GET', body) {
   }
   return data;
 }
-const rpc = (fn, body = {}) => db('/rpc/' + fn, 'POST', body);
+const api = (path, method = 'GET', body) => db(path, method, body, API);
 
-/* Always filter by the user's own id: the team may read every row, so "the first row I can see" is not enough. */
+/* The API looks the profile up by the id in the user's own token: the team may read every row, so "the first row I can see" is not enough. */
 async function loadProfile() {
   await token();
   if (!uid) throw { code: 'NO_SESSION', message: 'החיבור לחשבון פג. צריך להתחבר מחדש.' };
-  const me = encodeURIComponent(uid);
-  const [b] = await db(`/businesses?select=*&owner_user_id=eq.${me}`);
-  const [i] = b ? [] : await db(`/investors?select=*&user_id=eq.${me}`);
-  if (!b && !i) return null;
-  const [kyc] = await db(`/owner_kyc?select=full_name,id_number&user_id=eq.${me}`);
-  const docs = await db(b ? `/business_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&business_id=eq.${encodeURIComponent(b.id)}`
-    : `/investor_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&investor_id=eq.${encodeURIComponent(i.id)}`);
-  const p = { role: b ? 'biz' : 'inv', row: b || i, kyc: kyc || null, docs };
-  if (i) p.interests = await rpc('my_interests');
-  return p;
+  return await api('/api/me'); /* { role, row, kyc, docs, interests? }, or null when the account has no profile yet */
 }
 const docOf = kind => st.profile?.docs?.find(d => d.kind === kind);
 const editable = () => ['draft', 'rejected'].includes(st.profile?.row?.review_status);
@@ -557,7 +551,7 @@ function setBusy(b) { st.busy = b; repaint(); }
 async function enter(msg = '', kind = 'ok') {
   st.busy = false; st.editing = false; st.upl = {}; st.step = 'loading'; render(false);
   try {
-    if (await rpc('is_team')) return openTeam('pending', msg, kind);
+    if (await api('/api/is-team')) return openTeam('pending', msg, kind);
     st.profile = await loadProfile(); st.loadErr = false;
   } catch (e) {
     if (e.code === 'NO_SESSION') { st.user = null; return go('signin', e.message); }
@@ -628,9 +622,8 @@ async function save(table, row) {
   setBusy(true);
   try {
     const isNew = !st.editing;
-    const res = isNew
-      ? await db(`/${table}`, 'POST', row)
-      : await db(`/${table}?id=eq.${encodeURIComponent(st.profile.row.id)}`, 'PATCH', row);
+    /* The API inserts or updates, depending on whether the account already has a profile; the database refuses a locked one (LOCKED). */
+    const res = [await api(`/api/profile/${table === 'businesses' ? 'biz' : 'inv'}`, 'PUT', row)];
     if (!res?.[0]) throw { message: editable() || table === 'investors' ? 'השמירה נכשלה. נסו שוב.' : DB_ERR.LOCKED };
     st.busy = false; st.editing = false;
     if (table === 'businesses') {
@@ -679,7 +672,7 @@ async function onDocs(v) {
   if (!idValid(id)) return fail(DB_ERR.BAD_ID, 'kid');
   setBusy(true);
   try {
-    st.profile.kyc = await rpc('save_kyc', { p_full_name: name, p_id_number: id });
+    st.profile.kyc = await api('/api/kyc', 'PUT', { full_name: name, id_number: id });
     st.busy = false;
     go('home', complete() ? 'הפרטים נשמרו. אפשר לשלוח לבדיקת הצוות.' : 'פרטי הזיהוי נשמרו.', 'ok');
   } catch (e) { if (!lostSession(e)) fail(e.message, e.message === DB_ERR.BAD_ID ? 'kid' : null); }
@@ -700,7 +693,7 @@ async function onFile(inp) {
   if (!f.size) { st.upl[kind] = DB_ERR.BAD_FILE; return done(DB_ERR.BAD_FILE); }
   st.upl[kind] = 'busy'; repaint(); announce('מעלים את הקובץ…');
   try {
-    const d = await rpc('upload_document', { p_kind: kind, p_file_name: f.name, p_mime_type: mime, p_data: await fileB64(f) });
+    const d = await api('/api/documents', 'POST', { kind, file_name: f.name, mime_type: mime, data: await fileB64(f) });
     st.profile.docs = [...st.profile.docs.filter(x => x.kind !== kind), d];
     delete st.upl[kind]; done('הקובץ הועלה.', true);
   } catch (e) {
@@ -712,7 +705,7 @@ async function onFile(inp) {
 async function onSubmitReview() {
   setBusy(true);
   try {
-    const d = await rpc('submit_for_review');
+    const d = await api('/api/submit', 'POST', {});
     Object.assign(st.profile.row, d, { review_note: null });
     st.busy = false; go('home', st.profile.role === 'inv' ? 'נשלח לבדיקת הצוות. בינתיים אפשר לעיין בעסקים.' : 'נשלח לבדיקת הצוות.', 'ok');
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
@@ -722,7 +715,7 @@ async function onSubmitReview() {
 async function openDoc(id) {
   const w = window.open('', '_blank');
   try {
-    const d = await rpc('get_document', { p_id: Number(id) });
+    const d = await api('/api/documents/' + Number(id));
     const bytes = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], { type: d.mime_type }));
     if (w) w.location = url;
@@ -734,7 +727,7 @@ async function openDoc(id) {
 /* ---------- Investor feed ---------- */
 async function openFeed(msg = '', kind = 'ok') {
   st.feed = null; go('feed', msg, kind);
-  try { st.feed = await rpc('investor_feed'); repaint(); }
+  try { st.feed = await api('/api/feed'); repaint(); }
   catch (e) { if (!lostSession(e)) { st.feed = { items: [], outside: 0, passed: 0, can_like: false }; fail(e.message, null); } }
 }
 
@@ -750,7 +743,7 @@ async function onSwipe(dir) {
     card.style.opacity = '0';
   }
   try {
-    await rpc('swipe', { p_business_id: b.id, p_direction: dir });
+    await api('/api/swipe', 'POST', { business_id: b.id, direction: dir });
     F.items.shift();
     if (dir === 'pass') F.passed++;
     else st.profile.interests = [{ name: b.name, sector: b.sector, neighborhood: b.neighborhood, amount: b.requested_amount,
@@ -792,14 +785,14 @@ function wireDrag() {
 
 async function onUnpass() {
   setBusy(true);
-  try { const n = await rpc('reset_passes'); st.busy = false; openFeed(`${n} עסקים חזרו לרשימה.`); }
+  try { const n = await api('/api/reset-passes', 'POST', {}); st.busy = false; openFeed(`${n} עסקים חזרו לרשימה.`); }
   catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
-  try { st.team.list = await rpc(st.team.who === 'inv' ? 'team_investors' : 'team_businesses', { p_status: tab }); st.busy = false; repaint(); }
+  try { st.team.list = await api(`/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}?status=${tab}`); st.busy = false; repaint(); }
   catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
 }
 async function onReview(approve) {
@@ -807,8 +800,8 @@ async function onReview(approve) {
   if (!approve && !note) return fail(DB_ERR.NOTE_REQUIRED, 'note');
   setBusy(true);
   try {
-    if (inv) await rpc('review_investor', { p_investor_id: b.id, p_approve: approve, p_note: note || null });
-    else await rpc('review_business', { p_business_id: b.id, p_approve: approve, p_note: note || null });
+    if (inv) await api('/api/team/inv', 'POST', { id: b.id, approve, note: note || null });
+    else await api('/api/team/biz', 'POST', { id: b.id, approve, note: note || null });
     st.busy = false;
     const name = inv ? b.kyc_name || b.name : b.name;
     openTeam('pending', approve
