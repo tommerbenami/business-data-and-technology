@@ -137,4 +137,42 @@ function after(v) { // the last message id the page already has
   return Number(v);
 }
 
-module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after };
+// ---------------------------------------------------------------- negotiation and contract
+// Same limits as propose_terms() / save_contract() in db/migrations/002_contract.sql.
+const MAX_TERM = 10, MAX_AMOUNT = 10000000;
+const FREQS = ['שנתי', 'חצי שנתי', 'רבעוני'];
+const CLOSURES = ['none', 'agreed'];
+const cents = (v, d) => Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-6;
+
+function terms(b) { // a proposal, or the proposal being accepted
+  obj(b);
+  const amount = number(b.amount, 'amount', { lo: 0, loOpen: true, hi: MAX_AMOUNT });
+  const pct = number(b.pct, 'pct', { lo: 0, loOpen: true, hi: 100 });
+  const term_years = number(b.term_years, 'term_years', { lo: 1, hi: MAX_TERM });
+  if (!Number.isInteger(term_years) || !cents(amount, 2) || !cents(pct, 2)) throw new Bad(400, 'BAD_TERMS');
+  return { amount, pct, term_years };
+}
+
+function version(v) {
+  if (!Number.isInteger(v) || v < 1 || v > 1e9) throw new Bad(400, 'INVALID', 'version');
+  return v;
+}
+
+function contractFields(b) {
+  obj(b);
+  if (!FREQS.includes(b.report_frequency)) throw new Bad(400, 'INVALID', 'report_frequency');
+  if (!CLOSURES.includes(b.closure_terms)) throw new Bad(400, 'INVALID', 'closure_terms');
+  const purpose = text(b.purpose, 'purpose', { required: false, max: 1000 });
+  if (!purpose) throw new Bad(400, 'PURPOSE_REQUIRED');
+  const closure_text = b.closure_terms === 'agreed' ? text(b.closure_text, 'closure_text', { required: false, max: 2000 }) : null;
+  return { version: version(b.version), purpose, report_frequency: b.report_frequency, closure_terms: b.closure_terms, closure_text };
+}
+
+function signBody(b) {
+  obj(b);
+  if (b.risk_acknowledged != null && typeof b.risk_acknowledged !== 'boolean') throw new Bad(400, 'INVALID', 'risk_acknowledged');
+  return { version: version(b.version), risk_acknowledged: b.risk_acknowledged === true };
+}
+
+module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
+  terms, contractFields, signBody };
