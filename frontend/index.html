@@ -408,7 +408,9 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 const AUTH = 'https://ep-lingering-hat-bgx0t85b.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA = 'https://ep-lingering-hat-bgx0t85b.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
 /* The MiniVest API (backend/): checks every request, then forwards it to Neon with the user's own token. Sign-up and sign-in still go straight to Neon Auth. */
-const API = 'https://backend-dev-6d7aec84.up.railway.app';
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('api') === 'local'
+  ? 'http://localhost:3000' /* local testing of backend/ changes: http://localhost:5173/?api=local */
+  : 'https://backend-dev-6d7aec84.up.railway.app';
 const MIN_PW = 8, RESEND_SEC = 60, OTP_MIN = 5; /* Neon Auth email OTP lifetime, in minutes */
 const MAX_FILE = 4 * 1024 * 1024, REVIEW_HOURS = 48; /* same limit as business_documents.size_bytes */
 /* Same list as the businesses_sector_check constraint and the prototype's SECTORS. */
@@ -433,6 +435,8 @@ const MAX_TERM = 10, FEE = 0.008, AUDIT_GAP = 5;
 const FREQS = ['שנתי', 'חצי שנתי', 'רבעוני'];
 const CLOSURES = { none: 'אין פיצוי למשקיע', agreed: 'הסדר אחר שהוסכם' };
 const SIDE = { biz: 'בעל העסק', inv: 'המשקיע' };
+/* Deposit and payout (db/migrations/003_payments.sql). The provider is a SIMULATION: no card or bank details anywhere. */
+const PAY = { pending: 'ממתין לתשלום', held: 'מוחזק בנאמנות', released: 'הועבר לעסק', failed: 'נדחה', canceled: 'בוטל' };
 const CHAT_POLL = 4000, MAX_MSG = 2000; /* ms between checks for new messages; same length limit as send_message() */
 const SWIPE_PX = 90; /* how far a card is dragged before it counts as a swipe */
 document.getElementById('hoods').innerHTML = HOODS.map(h => `<option value="${h}">`).join('');
@@ -444,14 +448,15 @@ const live = document.getElementById('live');
    deal: the open deal's negotiation and contract { id, name, info (from deal_contract()) }, or null.
    upl: per document kind, 'busy' or an error message while a file uploads.
    feed: the investor's feed from investor_feed(), or null while it loads.
-   team: the review screen's account type (biz / inv), status tab, list and the item opened in it. */
+   team: the review screen's account type (biz / inv / pay), status tab, list and the item opened in it.
+   pay: the simulated provider's checkout { ref, info (from checkout()) }, or null. */
 /* world: the look, by account type ('biz' or 'inv'). Chosen on the first screen and remembered on this device; once there is a profile, its role decides. */
 const WORLD_KEY = 'minivest-world';
 const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); return ['biz', 'inv'].includes(w) ? w : ''; } catch (e) { return ''; } };
 function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
 const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
 const st = { step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
-  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
+  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, pay: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -513,6 +518,13 @@ const DB_ERR = {
   MISSING_FIELDS: 'אי אפשר לחתום: יש שדות חובה חסרים בחוזה.',
   RISK_REQUIRED: 'כדי לחתום צריך לאשר את אזהרת הסיכון.',
   ALREADY_SIGNED: 'כבר חתמת על החוזה.',
+  /* Deposit and payout (db/migrations/003_payments.sql). */
+  NOT_INVESTOR: 'רק המשקיע מפקיד את הכסף.',
+  ALREADY_PAID: 'הכסף כבר הופקד בעסקה הזו.',
+  PAYMENT_NOT_FOUND: 'התשלום לא נמצא. חוזרים לעסקה ומתחילים הפקדה מחדש.',
+  PAYMENT_DONE: 'התשלום הזה כבר טופל. רעננו את העסקה.',
+  BAD_OUTCOME: 'הפעולה לא מוכרת. נסו שוב.',
+  NOT_HELD: 'הכסף כבר לא מוחזק בנאמנות. רעננו את הרשימה.',
 };
 const MISSING = { kyc: 'פרטי זיהוי', id_card: 'צילום תעודת זהות', registration: 'מסמך רישום עסק', invoice: 'חשבונית אחרונה' };
 
@@ -704,6 +716,22 @@ function shopArt(sector) {
 }
 const avatar = name => `<span class="av" aria-hidden="true">${esc([...String(name || '?').trim()][0])}</span>`;
 const terms = rows => `<div class="terms">${rows.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div>`;
+/* The deposit on a signed or closed deal (db/migrations/003_payments.sql): what happened to the money, and for the
+   investor the button to the payment provider. The amount always comes from the deal, so the page never sends it. */
+function payBox(I) {
+  if (!['signed', 'closed'].includes(I.status)) return '';
+  const P = I.payment, inv = I.side === 'inv', net = money(P ? P.net : Number(I.amount) - Number(I.fee));
+  const sim = '<p class="note">סביבת בדיקות: ספק התשלומים הוא סימולציה (MockPay), ולא עובר כסף אמיתי.</p>';
+  if (I.status === 'closed') return (P?.status === 'released'
+    ? `<div class="box ok"><b>הכסף הועבר לעסק</b> ב־${when(P.released_at)}: ${money(P.net)} נטו, אחרי עמלת פלטפורמה של ${money(P.fee)} שמשולמת על ידי העסק.</div>`
+    : `<div class="box ok"><b>העסקה נסגרה.</b> ${money(P?.amount ?? I.amount)} הופקדו ב־${P?.deposited_at ? when(P.deposited_at) : ''} ומוחזקים בנאמנות אצל ספק התשלומים. הצוות יעביר לעסק ${net} נטו (אחרי עמלה של ${FEE * 100}%).</div>`) + sim;
+  const signed = `שני הצדדים חתמו ב־${when(I.signed_at)}.`;
+  if (!inv) return `<div class="box ok">${signed} ${P?.status === 'pending' ? 'המשקיע התחיל את ההפקדה וטרם השלים אותה.' : 'מחכים שהמשקיע יפקיד את הכסף.'} העסקה נסגרת רק אחרי ההפקדה, ואז הכסף מוחזק בנאמנות עד שהצוות מעביר לעסק ${net} נטו.</div>${sim}`;
+  return `<div class="box ok">${signed} עכשיו מפקידים ${money(I.amount)} דרך ספק התשלומים. הכסף מוחזק בנאמנות ועובר לעסק רק דרך הצוות. העסקה נסגרת עם ההפקדה.</div>
+    ${P?.status === 'failed' ? `<div class="box bad">הניסיון הקודם נדחה: ${esc(P.fail_reason || '')}. לא עבר כסף, ואפשר לנסות שוב.</div>` : ''}
+    ${I.can_deposit ? `<div class="btns"><button id="deposit" class="pri" type="button" ${st.busy ? 'disabled' : ''}>${P?.status === 'pending' ? 'המשך לתשלום' : `הפקדת ${money(I.amount)} דרך ספק התשלומים`}</button></div>
+    <p class="hint">פרטי כרטיס או חשבון מוזנים רק אצל ספק התשלומים, אף פעם לא ב־MiniVest או בצ׳אט.</p>` : ''}${sim}`;
+}
 
 const VIEWS = {
   loading: () => `<p class="brand">MiniVest</p><p role="status">טוענים את החשבון…</p>`,
@@ -930,7 +958,7 @@ const VIEWS = {
     const sig = (who, ok, at) => `<li class="${ok ? 'done' : 'todo'}"><span class="mark" aria-hidden="true">${ok ? '✓' : '○'}</span><span>${who}: ${ok ? `חתם ב־${when(at)}` : 'עוד לא חתם'}</span></li>`;
     const miss = (C.missing || []).map(k => ({ purpose: 'ייעוד הכסף', closure_text: 'פירוט ההסדר בסגירת העסק', term: 'תקופה' }[k] || k));
     return `${head}
-      ${I.status === 'signed' ? `<div class="box ok">שני הצדדים חתמו ב־${when(I.signed_at)}. השלב הבא: הפקדת הכסף דרך ספק התשלומים או נאמן מורשה. העסקה נסגרת רק אחרי ההפקדה.</div>` : ''}
+      ${payBox(I)}
       ${I.status === 'ended' ? '<div class="box">המשא ומתן הסתיים בלי הסכמה. החוזה לא נחתם.</div>' : ''}
       <h2>חוזה אחיד</h2>
       ${dl([['הצדדים', `${I.business_name} (העסק) ו${I.investor_name} (המשקיע)`], ['סכום ההשקעה', money(I.amount)],
@@ -960,6 +988,24 @@ const VIEWS = {
       ${I.status === 'contract' && mySig ? `<div class="box">חתמת. מחכים לחתימה של ${SIDE[I.side === 'biz' ? 'inv' : 'biz']}.</div>` : ''}
       <p class="note">סביבת בדיקות. נוסח החוזה דורש בדיקה משפטית לפני שימוש בכסף אמיתי.</p>
       ${end}${foot}`; },
+
+  /* The SIMULATED payment provider's checkout page, as if the investor had been sent to the provider's site.
+     It has no card fields at all: "approve" stands for a successful card payment at a real provider. */
+  pay: () => { const P = st.pay, I = P.info; return `
+    <p class="brand">MockPay · ספק תשלומים מדומה</p>
+    <h1 id="title" tabindex="-1">תשלום לנאמנות</h1>
+    <div class="box warn"><b>סימולציה.</b> זה לא ספק תשלומים אמיתי. אין כאן שדות לפרטי כרטיס או חשבון, ולא עובר כסף. אצל ספק אמיתי פרטי הכרטיס מוזנים רק בעמוד שלו.</div>
+    ${msgHtml()}
+    ${!I ? '<p role="status">טוענים…</p>' : `
+      ${dl([['לטובת', `${I.business_name}, דרך MiniVest (הכסף מוחזק בנאמנות)`], ['סכום לתשלום', money(I.amount)], ['אסמכתה', P.ref.slice(0, 8).toUpperCase()]])}
+      ${I.status === 'pending' ? `<div class="btns">
+        <button id="pay-approve" class="pri" type="button" ${st.busy ? 'disabled' : ''}>אישור התשלום (סימולציה)</button>
+        <button id="pay-decline" class="danger" type="button" ${st.busy ? 'disabled' : ''}>דחיית התשלום (סימולציה)</button>
+        <button id="pay-cancel" type="button" ${st.busy ? 'disabled' : ''}>ביטול וחזרה ל־MiniVest</button></div>
+        <p class="hint">"דחייה" מדמה כרטיס שנדחה אצל הספק. בשני המקרים חוזרים לעסקה ורואים את התוצאה.</p>`
+      : `<div class="box">התשלום הזה כבר טופל (${PAY[I.status] || esc(I.status)}).</div>
+        <div class="btns"><button type="button" data-terms="${I.deal_id}">חזרה לעסקה</button></div>`}`}
+    ${who()}`; },
 
   /* The investor's feed: verified businesses inside the investor's ranges, one card at a time.
      Drag the card or use the buttons. "Interested" opens once the team has approved the investor. */
@@ -996,12 +1042,30 @@ const VIEWS = {
       ${foot}`; },
 
   /* The team's review screen, for businesses and investors. The database checks the team role again on every call. */
-  team: () => { const T = st.team, inv = T.who === 'inv'; return `
+  team: () => { const T = st.team, inv = T.who === 'inv';
+    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות']].map(([w, l]) =>
+      `<button type="button" class="small" data-who="${w}" aria-pressed="${T.who === w}">${l}</button>`).join('')}</div>`;
+    /* The team as the trustee: deposits the provider holds, and releasing them to the business (release_funds). */
+    if (T.who === 'pay') return `
+    <p class="brand">MiniVest · צוות</p>
+    <h1 id="title" tabindex="-1">כספים בנאמנות</h1>
+    ${msgHtml()}${whoTabs}
+    <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${['held', 'released', 'pending', 'failed'].map(t =>
+      `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${PAY[t]}</button>`).join('')}</div>
+    ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map(x => `<div class="deal">
+      <div><b>${esc(x.investor_name)} ← ${esc(x.business_name)}</b>
+        <span class="hint">${x.deposited_at ? `הופקד ב־${when(x.deposited_at)}` : `נפתח ב־${when(x.created_at)}`}${x.released_at ? ` · הועבר ב־${when(x.released_at)}` : ''} · ${esc(x.provider)}</span></div>
+      ${terms([['הופקד', money(x.amount)], [`עמלה ${FEE * 100}%`, money(x.fee)], ['נטו לעסק', money(x.net)]])}
+      ${x.status === 'held' ? `<div class="btns"><button class="small pri" type="button" data-release="${x.deal_id}">העברת ${money(x.net)} לעסק<span class="sr-only"> ${esc(x.business_name)}</span></button></div>` : ''}
+      </div>`).join('')}</div>`
+      : `<p>אין תשלומים בסטטוס "${PAY[T.tab]}".</p>`}
+    <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
+    <p class="note">סביבת בדיקות: ספק התשלומים הוא סימולציה, ו"העברה לעסק" לא מעבירה כסף אמיתי.</p>
+    ${who()}`;
+    return `
     <p class="brand">MiniVest · צוות</p>
     <h1 id="title" tabindex="-1">${inv ? 'בדיקת משקיעים' : 'בדיקת עסקים'}</h1>
-    ${msgHtml()}
-    <div class="tabs" role="group" aria-label="סוג חשבון">${[['biz', 'עסקים'], ['inv', 'משקיעים']].map(([w, l]) =>
-      `<button type="button" class="small" data-who="${w}" aria-pressed="${T.who === w}">${l}</button>`).join('')}</div>
+    ${msgHtml()}${whoTabs}
     <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${['pending', 'rejected', 'approved'].map(t =>
       `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${STATUS[t]}</button>`).join('')}</div>
     ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map((b, n) => {
@@ -1462,10 +1526,65 @@ function onEndDeal() {
   dealAct('end', 'POST', {}, 'המשא ומתן הסתיים.');
 }
 
+/* ---------- Deposit through the SIMULATED payment provider (db/migrations/003_payments.sql) ---------- */
+/* The investor starts the deposit; the database answers with the checkout reference, and the page "goes to the provider". */
+async function onDeposit() {
+  const D = st.deal; if (st.busy) return;
+  setBusy(true);
+  try {
+    const r = await api(`/api/deals/${D.id}/deposit`, 'POST', {});
+    if (!dealOpen(D)) return;
+    D.info = r; st.busy = false;
+    const ref = r.payment?.checkout_ref;
+    if (!ref) return go('deal', 'לא נפתח תשלום. רעננו ונסו שוב.', 'bad');
+    openCheckout(ref);
+  } catch (e) {
+    if (!dealOpen(D) || lostSession(e)) return;
+    if ([...STALE, 'ALREADY_PAID'].some(k => DB_ERR[k] === e.message)) { st.busy = false; return loadDeal(e.message, 'bad'); }
+    fail(e.message, null);
+  }
+}
+const payOpen = P => st.pay === P && st.step === 'pay';
+async function openCheckout(ref) {
+  const P = st.pay = { ref, info: null, deal: st.deal }; st.busy = true; go('pay');
+  try { const i = await api(`/api/checkout/${ref}`); if (!payOpen(P)) return; P.info = i; st.busy = false; render(true); }
+  catch (e) { if (payOpen(P) && !lostSession(e)) fail(e.message, null); }
+}
+/* The provider's answer, then back to the deal, which shows what the database recorded. */
+async function onMockPay(outcome) {
+  const P = st.pay; if (st.busy) return;
+  if (outcome === 'approve' && !confirm(`לאשר תשלום של ${money(P.info.amount)} ל${P.info.business_name}? (סימולציה, לא עובר כסף אמיתי)`)) return;
+  setBusy(true);
+  try {
+    const r = await api(`/api/checkout/${P.ref}`, 'POST', { outcome });
+    if (!payOpen(P)) return;
+    backToDeal(P, { held: 'התשלום התקבל. העסקה נסגרה, והכסף מוחזק בנאמנות עד שהצוות יעביר אותו לעסק.',
+      failed: 'ספק התשלומים דחה את התשלום. לא עבר כסף, ואפשר לנסות שוב.', canceled: 'התשלום בוטל. לא עבר כסף.' }[r.status] || '', r.status === 'held' ? 'ok' : 'bad');
+  } catch (e) {
+    if (!payOpen(P) || lostSession(e)) return;
+    if (['PAYMENT_DONE', 'WRONG_STAGE', 'PAYMENT_NOT_FOUND'].some(k => DB_ERR[k] === e.message)) return backToDeal(P, e.message, 'bad');
+    fail(e.message, null);
+  }
+}
+function backToDeal(P, msg, kind) {
+  st.pay = null; st.busy = false;
+  if (!P.deal) return enter(msg, kind);
+  st.deal = P.deal; st.step = 'deal'; loadDeal(msg, kind);
+}
+/* The team, as the trustee, releases held money to the business (net of the fee). */
+async function onRelease(dealId) {
+  const x = st.team.list.find(p => p.deal_id === dealId); if (!x) return;
+  if (!confirm(`להעביר ${money(x.net)} ל${x.business_name}? (אחרי עמלה של ${money(x.fee)}. סימולציה)`)) return;
+  setBusy(true);
+  try { await api('/api/team/payments', 'POST', { deal_id: dealId }); st.busy = false; openTeam('held', `הכסף הועבר ל${x.business_name}.`, 'ok'); }
+  catch (e) { if (lostSession(e)) return; if (DB_ERR.NOT_HELD === e.message) { st.busy = false; return openTeam('held', e.message, 'bad'); } fail(e.message, null); }
+}
+
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
-  try { st.team.list = await api(`/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}?status=${tab}`); st.busy = false; repaint(); }
+  const path = st.team.who === 'pay' ? '/api/team/payments' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
+  try { st.team.list = await api(`${path}?status=${tab}`); st.busy = false; repaint(); }
   catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
 }
 async function onReview(approve) {
@@ -1503,8 +1622,13 @@ app.addEventListener('click', e => {
   else if (t.dataset.go === 'feed') openFeed();
   else if (t.dataset.go === 'home' && (st.step === 'chat' || st.step === 'deal')) { st.chat = null; st.deal = null; enter(); }
   else if (t.dataset.chat) { st.deal = null; openChat(+t.dataset.chat); }
-  else if (t.dataset.terms) openDeal(+t.dataset.terms);
+  else if (t.dataset.terms) { st.pay = null; openDeal(+t.dataset.terms); }
   else if (t.id === 'deal-reload') loadDeal();
+  else if (t.id === 'deposit') onDeposit();
+  else if (t.id === 'pay-approve') onMockPay('approve');
+  else if (t.id === 'pay-decline') onMockPay('decline');
+  else if (t.id === 'pay-cancel') onMockPay('cancel');
+  else if (t.dataset.release) onRelease(+t.dataset.release);
   else if (t.id === 'accept-terms') onAcceptTerms();
   else if (t.id === 'save-contract') onSaveContract();
   else if (t.id === 'sign') onSign();
@@ -1514,7 +1638,7 @@ app.addEventListener('click', e => {
   else if (t.dataset.world) { setWorld(t.dataset.world); go('signup'); }
   else if (t.dataset.role) { setWorld(t.dataset.role); st.editing = false; go(t.dataset.role); }
   else if (t.dataset.doc) openDoc(t.dataset.doc);
-  else if (t.dataset.who) { st.team.who = t.dataset.who; openTeam('pending'); }
+  else if (t.dataset.who) { st.team.who = t.dataset.who; openTeam(t.dataset.who === 'pay' ? 'held' : 'pending'); }
   else if (t.dataset.tab) openTeam(t.dataset.tab);
   else if (t.dataset.item) { st.team.open = st.team.list[+t.dataset.item]; go('teamItem'); }
   else if (t.id === 'edit' || t.id === 'ranges') { st.editing = true; go(st.profile.role); }
