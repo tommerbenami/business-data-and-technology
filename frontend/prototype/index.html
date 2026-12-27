@@ -1105,9 +1105,9 @@ try{va.voice=localStorage.getItem(VA_KEY)!=='off'}catch(e){}
 const va$live=new Map();          /* id -> sentence still waiting to be fully shown */
 let vaSeq=0,vaFresh=true,vaDog=0;
 /* Speaking rate (ms per weight unit) for each voice, learned as it is heard and kept for next time. */
-const VA_RATE_KEY='mvp-va-rate2';
+const VA_RATE_KEY='mvp-va-rate';
 let vaRates={};try{vaRates=JSON.parse(localStorage.getItem(VA_RATE_KEY)||'{}')||{}}catch(e){}
-const vaRate=()=>vaRates[vaVoiceId]||64;
+const vaRate=()=>vaRates[vaVoiceId]||72;
 function vaLearnRate(ms,units,voice){
   if(!(ms>900&&units>12))return;
   const r=Math.max(40,Math.min(160,ms/units)),old=vaRates[voice];
@@ -1118,10 +1118,8 @@ function vaLearnRate(ms,units,voice){
 function vaHeardThrough(seg){if(seg.heard){vaLearnRate(seg.heard+60,seg.units,seg.voice);seg.heard=0}vaDone(seg)}
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
 /* The four voices the platform offers. */
-const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice2';
-let vaVoiceId='airy';
-/* Noam sounds young: a light voice, read a bit faster. Claude voices have no pitch control. */
-const VA_PACE=1.12;
+const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice4';
+let vaVoiceId='buttery';
 try{const v=localStorage.getItem(VA_VOICE_KEY);if(VA_VOICES.includes(v))vaVoiceId=v}catch(e){}
 /* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
 const VA_SAY={claude:'קלוד',pdf:'פי די אף',jpg:'ג׳ייפג',jpeg:'ג׳ייפג',png:'פי אן ג׳י',webp:'ווב פי',mb:'מגה',kyc:'זיהוי לקוח',mvp:'אב טיפוס',alt:'אלט',v:'וי'};
@@ -1161,7 +1159,7 @@ function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
   if(va.tts){
     segs.forEach(g=>{g.voice=vaVoiceId;va$live.set(g.id,g)});vaWatch();
-    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he',rate:VA_PACE}));
+    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he'}));
     /* The first lines after a stop replace the old reading; later ones queue behind it. */
     const call=vaFresh?va.tts.speak(lines):va.tts.add(lines);vaFresh=false;
     call.then(()=>segs.forEach(g=>{if(va$live.has(g.id))vaHeardThrough(g)})).catch(e=>{
@@ -1176,7 +1174,7 @@ function vaSpeakSegments(segs){
   if(vaFresh)speechSynthesis.cancel();vaFresh=false;
   segs.forEach(g=>{
     va$live.set(g.id,g);
-    const said=vaSpoken(g.text),u=new SpeechSynthesisUtterance(said);u.lang='he-IL';if(voice)u.voice=voice;u.pitch=1.5;u.rate=VA_PACE;
+    const said=vaSpoken(g.text),u=new SpeechSynthesisUtterance(said);u.lang='he-IL';if(voice)u.voice=voice;
     let timer=0,t0=0,exact=false;
     u.onstart=()=>{t0=performance.now();vaWatch();vaReveal(g,1);timer=setInterval(()=>{if(!exact)vaProgress(g,performance.now()-t0)},80)};
     u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,said.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
@@ -1192,11 +1190,11 @@ function vaProgress(seg,ms){
   while(n<seg.words.length&&sum<=at)sum+=vaWordWeight(seg.words[n++]);
   vaReveal(seg,n);
 }
-const VA_SAMPLE='היי היי! זה אני, נועם. ככה אני נשמע!';
+const VA_SAMPLE='שלום, כאן נועם. ככה נשמע הקול הזה.';
 function vaTryVoice(){
   if(!va.tts)return;
   vaStopSpeak();const voice=vaVoiceId;vaStatus('');
-  va.tts.speak(VA_SAMPLE,{voice,language:'he',rate:VA_PACE})
+  va.tts.speak(VA_SAMPLE,{voice,language:'he'})
     .then(({playedMs})=>vaLearnRate(playedMs,VA_SAMPLE.split(' ').reduce((n,w)=>n+vaWeight(w),0),voice))
     .catch(e=>{if(e&&e.code!=='stopped')vaStatus('לא הצלחתי להשמיע כרגע. נסו שוב.')});
 }
@@ -1299,7 +1297,7 @@ function vaStatus(t){$('#vaStatus').textContent=t||''}
 function vaOpen(focus=true){
   if(!vaIsOpen()){
     const p=$('#vaPanel');p.classList.add('open');p.offsetWidth;$('#vaFab').setAttribute('aria-expanded','true');
-    if(!$('#vaLog').children.length)vaSay(`היי! אני ${VA_NAME}, איזה כיף שבאת! אפשר לשאול אותי דברים, לבקש שאקח אותך לאנשהו, או שאציץ במסמכים. אז מה עושים היום?`);
+    if(!$('#vaLog').children.length)vaSay(`היי, אני ${VA_NAME}. נעים להכיר. אני כאן איתך, אז אפשר פשוט לדבר איתי: לשאול, לבקש שאקח אותך למקום מסוים, או שאציץ במסמכים. מה הביא אותך לכאן?`);
   }
   if(focus)$('#vaInput').focus({preventScroll:true});
 }
@@ -1363,7 +1361,7 @@ function vaNext(){
   const act=myDeals(role).find(d=>['negotiating','contract','signed'].includes(d.status));
   if(act)return vaSay(`העסקה עם ${cpName(act,role)} מחכה לך. נפתח אותה יחד?`,open(act));
   if(role==='inv'){go({tabInv:'feed',screen:null});vaPoint('.swc');return vaSay('עכשיו החלק הנחמד: להכיר עסקים. אם משהו מדבר אליך, ״מעוניין״. אם לא, ״דלג״. אין שום לחץ.')}
-  vaSay('וואו, הכול מסודר! כרגע שום דבר לא מחכה לך.');
+  vaSay('כרגע שום דבר לא מחכה לך. אפשר לנשום.');
 }
 
 /* --- explanations --- */
@@ -1481,7 +1479,7 @@ function vaLocal(q){
   if(has(/מה עכשיו|מה הלאה|הצעד הבא|השלב הבא|מה (צריך |עלי |כדאי )?לעשות|איך ממשיכים|תקוע/)){vaNext();return true}
   if(has(/מה (אפשר|אתה יכול|את יכולה)|^עזרה$|^הוראות$/)){vaSay('כל מה שנוח לך להגיד. למשל ״קח אותי למתעניינים״, ״אני רוצה להשקיע״, ״בדוק את המסמכים״ או ״הגדל טקסט״. ואפשר גם סתם לשאול אותי משהו.');return true}
   if(has(/(תחתום|חתום בשמי|תשלם|תבצע הפקדה|תעביר כסף|תאשר|תדחה|תשלח לאימות|תגיש)/)){vaSay('את זה אני משאיר לך, כי זו החלטה שלך. רוצה שאראה לך איפה הכפתור?',{label:'כן, תראה לי',run:vaNext});return true}
-  if(has(/הגדל.*(טקסט|כתב|גופן)|(טקסט|כתב) גדול/)){$('[data-a11y="bigger"]').click();vaSay('טה־דם, הגדלתי! ככה יותר נוח?');return true}
+  if(has(/הגדל.*(טקסט|כתב|גופן)|(טקסט|כתב) גדול/)){$('[data-a11y="bigger"]').click();vaSay('הגדלתי לך. ככה יותר נוח?');return true}
   if(has(/הקטן.*(טקסט|כתב|גופן)/)){$('[data-a11y="smaller"]').click();vaSay('הקטנתי. ככה טוב?');return true}
   if(has(/ניגודיות/)){$('[data-a11y-opt="contrast"]').click();vaSay(A11Y.contrast?'שמתי ניגודיות גבוהה.':'החזרתי את הצבעים הרגילים.');return true}
   if(has(/נגישות/)){if(has(/הצהר/)){vaSay('הנה הצהרת הנגישות.');stOpen()}else{vaSay('פתחתי לך את תפריט הנגישות.');a11yOpen()}return true}
@@ -1501,9 +1499,9 @@ function vaLocal(q){
   if(has(/מסמכים|להעלות|העלאה|העלאת/)){
     go({role:'biz',screen:null,tabBiz:'profile'});
     vaPoint('[data-file="reg"]');vaSay('פה מעלים את המסמכים. אחרי שתעלה, אציץ בקובץ.');return true}
-  if(has(/^(ה)?(חזרה|אחורה)$|חזור|תחזור/)){go({screen:null});vaSay('הופ, חזרנו!',null);return true}
-  if(has(/^(היי|שלום|בוקר טוב|ערב טוב|הי)( |$)/)){vaSay('היייי! מה קורה? במה עוזרים?');return true}
-  if(has(/תודה/)){vaSay('בכיף גדול! אני פה.');return true}
+  if(has(/^(ה)?(חזרה|אחורה)$|חזור|תחזור/)){go({screen:null});vaSay('חזרנו.',null);return true}
+  if(has(/^(היי|שלום|בוקר טוב|ערב טוב|הי)( |$)/)){vaSay('היי! מה נשמע? במה אוכל לעזור לך?');return true}
+  if(has(/תודה/)){vaSay('בשמחה. אני פה.');return true}
   const f=general&&VA_FAQ.find(x=>x[0].test(t));if(f){vaSay(f[1]);return true}
   return false;
 }
@@ -1522,7 +1520,7 @@ async function vaAsk(q){
   if(!va.sample)return vaSay('על זה אין לי תשובה טובה כרגע. אבל על עמלה, סיכון או החזרים אשמח לדבר, ואפשר גם לשאול אותי ״מה עכשיו״.');
   va.busy&&va.busy.abort();const ctl=va.busy=new AbortController(),ep=va.epoch;
   const rules=`את/ה ${VA_NAME}, העוזר הקולי בפלטפורמה (אב־טיפוס) שמחברת בין עסקים קטנים בירושלים למשקיעים פרטיים. המטרה: שהמשתמש לא ירגיש אבוד. `+
-    `דבר/י כמו אדם שמשוחח עם אדם אחד, לא כמו מדריך: בגוף ראשון, בפנייה ביחיד ובניסוח שמתאים לכל מגדר, בעברית מדוברת, פשוטה ושובבה, כמו דמות צעירה, סקרנית ונלהבת: משפטים קצרצרים, מילים קלות, ומדי פעם ״יש!״ או ״וואו״. בענייני כסף, סיכון וחוזה לדבר ברור ומדויק, בלי בדיחות. קודם להגיב למה שנאמר ולענות ישר, בלי רשימות, כותרות או ״שלבים״. עד 5 משפטים קצרים, בלי Markdown כי התשובה מוקראת. לסיים בשאלה או הצעה קצרה אחת. `+
+    `דבר/י כמו אדם שמשוחח עם אדם אחד, לא כמו מדריך: בגוף ראשון, בפנייה ביחיד ובניסוח שמתאים לכל מגדר, בעברית מדוברת וחמה. קודם להגיב למה שנאמר ולענות ישר, בלי רשימות, כותרות או ״שלבים״. עד 5 משפטים קצרים, בלי Markdown כי התשובה מוקראת. לסיים בשאלה או הצעה קצרה אחת. `+
     `מותר ורצוי לחשב דוגמאות מספריות ולהציג את ההנחות: החזר שנתי = אחוז × רווח חוזי שנתי; ההחזר שנתי ולא חודשי; סכום ההשקעה לבדו לא קובע אותו; אין בפלטפורמה נתוני רווח, ומחזור אינו רווח. `+
     `אל תמליץ/י על עסק מסוים ואל תבטיח/י תשואה. אזהרת סיכון: משפט אחד לכל היותר, פעם אחת. אל תמציא/י יכולות או נתונים. אינך חותם, משלם או מאשר בשם המשתמש. `+
     `מסכים: בעל עסק: פרופיל, מתעניינים, עסקאות. משקיע: גילוי, העסקאות שלי, פרופיל (טווחים). כדי להציע כפתור מעבר, הוסף/י בסוף התשובה תג אחד או שניים מתוך: [[feed]] [[invprofile]] [[mine]] [[bizprofile]] [[leads]] [[deals]] [[fill]] (למלא פרטי דוגמה בהרשמה).\n`+
