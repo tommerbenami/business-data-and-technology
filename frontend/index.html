@@ -206,33 +206,40 @@ body[data-step=chat] .chat{height:clamp(240px,42vh,520px);padding:16px}
   .send>.err{grid-area:2/1/3/-1}.send>button{grid-area:1/2;min-width:110px}
 }
 
-/* Sign-up, sign-in and email code: a green welcome panel (.hero and .how) beside the form; stacked on phones. */
-.hero,.how{display:none}
-body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template-columns:minmax(0,1fr);background:var(--surface)}
-[data-auth] .hero,[data-auth] .how{display:grid;color:#fff;--gut:clamp(20px,4vw,56px)}
-[data-auth] .hero{background:#0C5647;align-content:space-between;gap:16px;overflow:hidden}
-[data-auth] .how{background:#083D33;padding:24px var(--gut) 28px;gap:16px;align-content:start}
-.hero div{padding:24px var(--gut) 0}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:20px;font-weight:800;margin:0 0 18px}
+/* Sign-up, sign-in and email code: one full-screen scene with the form as a card on it. The scene answers the form:
+   body[data-p] counts the fields filled in correctly (0 to 3), and .s1, .s2 and .s3 appear in turn. */
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:20px;font-weight:800;margin:0}
 .logo svg{width:32px;height:32px;flex:none}
-.pitch{color:#fff;font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:800;margin:0;max-width:13em;text-wrap:balance}
-.hero .sub{color:#D5EBE4;font-size:17px;margin:12px 0 0;max-width:32em}
-.street{display:block;width:100%;height:170px}
-.how h2{font-size:18px;margin:0}
-.how ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
-.how li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;color:#D5EBE4;font-size:15px}
-.how li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:#F3C969;color:#2B2005;font-weight:800;display:grid;place-items:center}
-.how b{color:#fff;font-size:16px}
-.how p{color:#D5EBE4;font-size:14px;margin:0}
-[data-auth] main{max-width:none;border:0;border-radius:0;padding:32px max(20px,calc((100% - 420px)/2));align-self:center}
-[data-auth] main h1{font-size:32px;font-weight:800}
-[data-auth] main button.pri{font-size:17px;min-height:50px;margin-top:4px}
+.hero{display:none}
+body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1fr/minmax(0,1fr);background:var(--sky);overflow-x:clip;min-height:100dvh}
+[data-auth] .hero{display:flex;flex-direction:column;min-height:0;position:relative}
+.hero>div{padding:20px 20px 0;position:relative;z-index:1}
+[data-auth] .hero .logo,.pitch,.hero .sub{color:var(--on-sky)}
+.pitch{font-size:clamp(34px,5.3vw,72px);line-height:1.04;font-weight:800;letter-spacing:-.01em;margin:16px 0 0;max-width:10em;text-wrap:balance}
+.hero .sub{font-size:clamp(15px,1.5vw,19px);margin:12px 0 0;max-width:30em}
+.scene{display:block;width:100%;height:190px;overflow:visible;margin-top:8px}
+.s{opacity:0;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.9,.3,1.15);transform:var(--from,translateY(-46px))}
+body:is([data-p="1"],[data-p="2"],[data-p="3"]) .s1,body:is([data-p="2"],[data-p="3"]) .s2,body[data-p="3"] .s3{opacity:1;transform:none}
+[data-auth] main{width:auto;max-width:none;border:0;border-radius:24px 24px 0 0;padding:24px 20px 28px;margin:0;position:relative;z-index:2}
+[data-auth] main h1{font-size:30px;font-weight:800}
+[data-auth] main h1+p{margin-bottom:12px}
+[data-auth] main button.pri{font-size:17px;min-height:52px;margin-top:4px}
+[data-auth] main .note{margin-top:8px}
 @media (min-width:760px){
-  body[data-auth]{grid-template:"hero main" 1fr "how main" auto/minmax(0,1fr) minmax(400px,1fr)}
-  [data-auth] .hero{grid-area:hero}[data-auth] .how{grid-area:how}[data-auth] main{grid-area:main}
-  .hero div{padding-top:36px}
-  .street{height:clamp(200px,26vw,340px)}
+  body[data-auth]{grid-template:minmax(100dvh,auto)/minmax(0,1fr) clamp(370px,34vw,460px)}
+  [data-auth] .hero{position:sticky;top:0;height:100dvh;align-self:start}
+  .hero>div{padding:clamp(22px,4vh,48px) clamp(24px,4vw,64px) 0}
+  .pitch{margin-top:clamp(16px,4vh,44px)}
+  .scene{flex:1;height:auto;min-height:0}
+  [data-auth] main{align-self:center;border-radius:24px;margin:20px;margin-inline-end:clamp(20px,3vw,56px);padding:26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
 }
+/* Scene: a bridge between the investor's side and the shop's side. One span per field; then the lamps go on and the two meet. */
+:root{--sky:linear-gradient(180deg,light-dark(#FFD9B8,#16323D),light-dark(#FFB98F,#8A4B4A) 78%);--on-sky:light-dark(#0B3A42,#FFE9D2)}
+[data-auth] main{--accent:light-dark(#0B6470,#5CC7CF);--accent-ink:light-dark(#fff,#05262B)}
+.sun{transform:translateY(150px);transition:transform 1.2s ease}
+[data-p="1"] .sun{transform:translateY(100px)}[data-p="2"] .sun{transform:translateY(50px)}[data-p="3"] .sun{transform:none}
+.lamp{fill:#0B4A52;transition:fill .6s ease .5s}[data-p="3"] .lamp{fill:#FFE28A}
+.walk{transition:transform 1.4s ease-in-out .5s}[data-p="3"] .w1{transform:translateX(180px)}[data-p="3"] .w2{transform:translateX(-160px)}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
 .bub{max-width:85%;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
 .bub.mine{align-self:flex-start;background:var(--accent-soft);border-color:transparent}
@@ -248,41 +255,28 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template-columns
 <header class="hero">
   <div>
     <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
-    <p class="pitch">משקיעים בעסק שמעבר לפינה</p>
-    <p class="sub">MiniVest מחבר בין עסקים קטנים בירושלים למשקיעים פרטיים.</p>
+    <p class="pitch">כל השקעה מתחילה בחיבור</p>
+    <p class="sub">MiniVest מחבר בין עסקים קטנים למשקיעים פרטיים. בעל העסק נשאר הבעלים, וכל השקעה כרוכה בסיכון.</p>
   </div>
-  <svg class="street" viewBox="0 0 640 316" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-<circle cx="500" cy="92" r="40" fill="#F3C969"/>
-<path d="M0 316V170q90-60 190-30t180-24 270 34v166z" fill="#2B7564"/>
-<path d="M60 160v-34h30v34zM236 150v-40a24 24 0 0 1 48 0v40zM258 88h4V70h-4zM410 146V84l12-16 12 16v62zM540 160v-28a20 20 0 0 1 40 0v28z" fill="#3D8B77"/>
-<path d="M0 316V226q160-44 320-14t320-16v120z" fill="#1C6353"/>
-<g><path d="M28 110h178v190h-178z" fill="#EBD3A2"/><path d="M192 110h14v190h-14z" fill="#CFB07A"/><path d="M24 102h186v10h-186z" fill="#CFB07A"/>
-<path d="M65 172v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M65 172v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M61 172h34v5h-34z" fill="#CFB07A"/><path d="M143 172v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M143 172v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M139 172h34v5h-34z" fill="#CFB07A"/>
-<path d="M42 214h89v58h-89z" fill="#F8DD93"/><path d="M42 250h89v22h-89z" fill="#C98A4B"/>
-<path d="M145 300v-66a18 18 0 0 1 36 0v66z" fill="#0F5A4B"/><circle cx="174" cy="264" r="2.5" fill="#F8DD93"/>
-<path d="M36 218h162v12h-162z" fill="#000" opacity=".16"/><path d="M36.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#D8643A"/><path d="M63.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#FFF6E3"/><path d="M90.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#D8643A"/><path d="M117.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#FFF6E3"/><path d="M144.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#D8643A"/><path d="M171.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#FFF6E3"/></g><g><path d="M222 68h166v232h-166z" fill="#F4E2BB"/><path d="M374 68h14v232h-14z" fill="#D9BE8B"/><path d="M218 60h174v10h-174z" fill="#D9BE8B"/>
-<path d="M255 130v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M255 130v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M251 130h34v5h-34z" fill="#D9BE8B"/><path d="M329 130v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M329 130v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M325 130h34v5h-34z" fill="#D9BE8B"/>
-<path d="M236 214h83v58h-83z" fill="#F8DD93"/><path d="M236 250h83v22h-83z" fill="#D8643A"/>
-<path d="M332 300v-66a18 18 0 0 1 36 0v66z" fill="#8C3F22"/><circle cx="361" cy="264" r="2.5" fill="#F8DD93"/>
-<path d="M230 218h150v12h-150z" fill="#000" opacity=".16"/><path d="M230.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#1F7F69"/><path d="M255.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#FFF6E3"/><path d="M280.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#1F7F69"/><path d="M305.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#FFF6E3"/><path d="M330.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#1F7F69"/><path d="M355.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#FFF6E3"/></g><g><path d="M404 124h190v176h-190z" fill="#E3C48D"/><path d="M580 124h14v176h-14z" fill="#C4A167"/><path d="M400 116h198v10h-198z" fill="#C4A167"/>
-<path d="M444 186v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M444 186v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M440 186h34v5h-34z" fill="#C4A167"/><path d="M528 186v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M528 186v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M524 186h34v5h-34z" fill="#C4A167"/>
-<path d="M418 214h95v58h-95z" fill="#F8DD93"/><path d="M418 250h95v22h-95z" fill="#1F7F69"/>
-<path d="M529 300v-66a18 18 0 0 1 36 0v66z" fill="#17473D"/><circle cx="558" cy="264" r="2.5" fill="#F8DD93"/>
-<path d="M412 218h174v12h-174z" fill="#000" opacity=".16"/><path d="M412.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#C9973A"/><path d="M441.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#FFF6E3"/><path d="M470.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#C9973A"/><path d="M499.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#FFF6E3"/><path d="M528.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#C9973A"/><path d="M557.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#FFF6E3"/></g>
-<path d="M206 300v-150a8 12 0 0 1 16 0v150zM388 300v-130a8 12 0 0 1 16 0v130z" fill="#0A4A3D"/>
-<path d="M607 300h22l-3-24h-16z" fill="#B5532E"/><path d="M618 278c-22-14-18-44 0-66 18 22 22 52 0 66z" fill="#5DB08F"/><path d="M618 278c14-14 16-40 0-66z" fill="#3F8F71"/>
-<path d="M0 298h640v18H0z" fill="#083D33"/></svg>
+  <svg class="scene" viewBox="0 0 600 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+  <circle class="sun" cx="300" cy="78" r="50" fill="#FFF1C9"/>
+  <path d="M-2000 230l240-70 260 60 300-100 260 90 280-80 220 70 200-90 150 60 120-50 130 60 140-90 180 90 220-60v300h-2700z" fill="#EFA088"/>
+  <path d="M-2000 262q300-70 620-20t640-14 520 6 420-14 500 20v200h-2700z" fill="#5FA7A0"/>
+  <path d="M-2000 296h2700v400h-2700z" fill="#1D7C83"/><path d="M160 318h70M330 334h90M250 346h50M420 314h40" stroke="#8FD0C8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M130 170h340" stroke="#0B4A52" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <g class="s s1"><path d="M130.0 170h113.4v136h-15v-62a41.7 41.7 0 0 0-83.4 0v62h-15z" fill="#E08A5B"/><path d="M228.4 244a41.7 41.7 0 0 0-83.4 0v10a41.7 41.7 0 0 1 83.4 0z" fill="#B65F3E"/><path d="M234.0 182h9.4v124h-9.4z" fill="#B65F3E"/><path d="M130.0 166h113.4v9h-113.4z" fill="#F7D7AF"/><path d="M132 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M160 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M189 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M217 176h24" stroke="#F2C9A0" stroke-width="3"/>
+<path d="M186.7 166v-44" stroke="#0B4A52" stroke-width="4"/><circle class="lamp" cx="186.7" cy="116" r="8"/></g><g class="s s2"><path d="M243.4 170h113.4v136h-15v-62a41.7 41.7 0 0 0-83.4 0v62h-15z" fill="#E08A5B"/><path d="M341.8 244a41.7 41.7 0 0 0-83.4 0v10a41.7 41.7 0 0 1 83.4 0z" fill="#B65F3E"/><path d="M347.4 182h9.4v124h-9.4z" fill="#B65F3E"/><path d="M243.4 166h113.4v9h-113.4z" fill="#F7D7AF"/><path d="M245 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M274 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M302 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M330 176h24" stroke="#F2C9A0" stroke-width="3"/>
+<path d="M300.1 166v-44" stroke="#0B4A52" stroke-width="4"/><circle class="lamp" cx="300.1" cy="116" r="8"/></g><g class="s s3"><path d="M356.8 170h113.4v136h-15v-62a41.7 41.7 0 0 0-83.4 0v62h-15z" fill="#E08A5B"/><path d="M455.2 244a41.7 41.7 0 0 0-83.4 0v10a41.7 41.7 0 0 1 83.4 0z" fill="#B65F3E"/><path d="M460.8 182h9.4v124h-9.4z" fill="#B65F3E"/><path d="M356.8 166h113.4v9h-113.4z" fill="#F7D7AF"/><path d="M359 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M387 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M415 176h24" stroke="#F2C9A0" stroke-width="3"/><path d="M444 176h24" stroke="#F2C9A0" stroke-width="3"/>
+<path d="M413.5 166v-44" stroke="#0B4A52" stroke-width="4"/><circle class="lamp" cx="413.5" cy="116" r="8"/></g>
+  <path d="M-2000 170h2130l-8 60 14 50-10 80v340h-2126z" fill="#0B4A52"/><path d="M-2000 162h2134q2 14-14 14h-2120z" fill="#3BAA8F"/>
+  <path d="M470 170h230v530h-236v-340l10-70-12-60z" fill="#0B4A52"/><path d="M466 162h234v14h-222q-14 0-12-14z" fill="#3BAA8F"/>
+  <path d="M32 164v-46" stroke="#7A4630" stroke-width="8"/><circle cx="32" cy="88" r="36" fill="#1F8A78"/><path d="M32 52a36 36 0 0 1 0 72q22-36 0-72z" fill="#17705F"/>
+  <path d="M-150 164v-60l52-36 52 36v60z" fill="#F7D7AF"/><path d="M-160 108l62-46 62 46z" fill="#C4513A"/><path d="M-112 164v-34h28v34z" fill="#0B4A52"/>
+  <path d="M512 84h92v80h-92z" fill="#FFF1DC"/><path d="M522 112h34v36h-34z" fill="#FFD27A"/><path d="M566 164v-48h24v48z" fill="#0B4A52"/><path d="M506 76h104v10h-104z" fill="#C4513A"/><path d="M508 86h20v14a10 8 0 0 1-20 0z" fill="#C4513A"/><path d="M528 86h20v14a10 8 0 0 1-20 0z" fill="#fff"/><path d="M548 86h20v14a10 8 0 0 1-20 0z" fill="#C4513A"/><path d="M568 86h20v14a10 8 0 0 1-20 0z" fill="#fff"/><path d="M588 86h20v14a10 8 0 0 1-20 0z" fill="#C4513A"/>
+  <g class="walk w1"><path d="M86 168v-16M98 168v-16" stroke="#12303A" stroke-width="7"/><path d="M79 154v-22a13 13 0 0 1 26 0v22z" fill="#F2B441"/><circle cx="92" cy="108" r="11" fill="#8F5A3C"/><path d="M80 108a12 12 0 0 1 24 0q-12-7-24 0z" fill="#3A2018"/></g><g class="walk w2"><path d="M482 168v-16M494 168v-16" stroke="#12303A" stroke-width="7"/><path d="M475 154v-22a13 13 0 0 1 26 0v22z" fill="#C4513A"/><path d="M480 134h16v20h-16z" fill="#fff"/><circle cx="488" cy="108" r="11" fill="#8F5A3C"/><path d="M476 108a12 12 0 0 1 24 0q-12-7-24 0z" fill="#1E1410"/></g>
+</svg>
 </header>
 <main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
-<section class="how" aria-labelledby="how-t">
-  <h2 id="how-t">איך זה עובד</h2>
-  <ol>
-    <li><b>פותחים פרופיל</b><span>בעלי עסק או משקיעים, כל אחד עם הפרטים שלו.</span></li>
-    <li><b>עוברים אימות</b><span>הצוות בודק זהות ומסמכים לפני שמתקדמים.</span></li>
-    <li><b>מוצאים התאמה</b><span>לפי סכום ההשקעה והאחוז מהרווח השנתי.</span></li>
-  </ol>
-  <p>בעל העסק נשאר הבעלים. כל השקעה כרוכה בסיכון.</p>
-</section>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <datalist id="hoods"></datalist>
 <script>
@@ -562,13 +556,12 @@ const VIEWS = {
   signup: () => `
     <p class="brand">MiniVest</p>
     <h1 id="title" tabindex="-1">הרשמה</h1>
-    <p>פתיחת החשבון חינם. בשלב הבא נשלח אליך קוד לאימות האימייל.</p>
+    <p>חינם. בשלב הבא נשלח קוד לאימייל.</p>
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('name', 'שם מלא', 'text', { req: 1, auto: 'name', val: st.name })}
       ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
       ${pwField('pw', 'סיסמה', 'הסיסמה', { auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
-      ${pwField('pw2', 'אימות סיסמה', 'אימות הסיסמה', { auto: 'new-password' })}
       ${busyBtn('הרשמה', 'יוצרים חשבון…')}
     </form>
     <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>`,
@@ -818,11 +811,18 @@ const VIEWS = {
     ${who()}`; },
 };
 
+/* How much of the sign-up scene is built: one step per field that is filled in correctly. The code screen shows all of it. */
+function paintScene() {
+  if (!document.body.hasAttribute('data-auth')) return;
+  const v = keep(), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v.email || '').trim());
+  document.body.dataset.p = st.step === 'signup' ? !!v.name?.trim() + mail + (v.pw?.length >= MIN_PW) : st.step === 'signin' ? mail + 2 * !!v.pw : 3;
+}
 function render(focusTitle) {
   app.removeAttribute('aria-busy');
   document.body.dataset.step = st.step;
   document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
   app.innerHTML = VIEWS[st.step]();
+  paintScene();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
   /* On the code screen the only thing to do is type the code, so go straight to its field. */
@@ -845,7 +845,7 @@ function fail(msg, focusId) {
 /* Re-render without losing what the user typed. File inputs cannot be refilled, and do not need to be: files upload on selection. */
 const keep = () => Object.fromEntries([...app.querySelectorAll('input:not([type=file]),select,textarea')].map(i => [i.id, i.type === 'checkbox' ? i.checked : i.value]));
 const restore = v => { for (const k in v) { const el = document.getElementById(k); if (!el) continue; if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } };
-function repaint() { const vals = keep(); render(false); restore(vals); }
+function repaint() { const vals = keep(); render(false); restore(vals); paintScene(); }
 function setBusy(b) { st.busy = b; repaint(); }
 
 /* Signed in: the team goes to the review screen; everyone else to their profile, or to the role choice if they have none. */
@@ -866,7 +866,6 @@ async function onSignup(v) {
   if (!st.name) return fail('צריך למלא שם מלא.', 'name');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.email)) return fail('כתובת האימייל לא תקינה.', 'email');
   if (v.pw.length < MIN_PW) return fail(ERR.PASSWORD_TOO_SHORT, 'pw');
-  if (v.pw !== v.pw2) return fail('הסיסמאות לא זהות.', 'pw2');
   setBusy(true);
   try {
     const d = await call('/sign-up/email', { name: st.name, email: st.email, password: v.pw });
@@ -1227,6 +1226,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 app.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.target); });
 app.addEventListener('input', e => {
   if (!e.target.matches('input,select,textarea')) return;
+  paintScene();
   e.target.removeAttribute('aria-invalid');
   document.getElementById(e.target.id + '-e')?.remove();
   /* An error is stale once the user starts fixing it. */
