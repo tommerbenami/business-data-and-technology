@@ -243,6 +243,11 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 :root[data-world=inv],.w-inv{color-scheme:dark;
   --bg:#0B2036;--surface:#132F4A;--surface2:#1C3D5C;--ink:#F2F7FB;--muted:#B4C6D6;--line:#33536F;--field:#7F9DB6;--accent:#FF8A73;--accent-ink:#2B0B05;--accent-soft:#4B3442;
   --brand:#081A2D;--stat:#1D4568;--av:#FFD27A;--av-ink:#0B2036;--sky:#0B2036;--on-sky:#fff}
+/* A business signing up keeps the navy of the first screen, and gets its own line of text. */
+[data-world=biz] body:is([data-step=signup],[data-step=verify]){--accent:light-dark(#0B2036,#5CC7CF);--on-sky:light-dark(#0B2036,#FFE9D2)}
+[data-world=biz] body[data-step=signup] main h1{font-size:26px}
+.hero .sub-biz,[data-world=biz] body:is([data-step=signup],[data-step=verify]) .sub-any{display:none}
+[data-world=biz] body:is([data-step=signup],[data-step=verify]) .sub-biz{display:block}
 .w-biz,.w-inv{background:var(--sky);color:var(--on-sky)}
 [data-world=inv] main,[data-world=inv] .panel{box-shadow:0 0 0 1px #3E6385}
 [data-world=inv] body[data-step=home] main{box-shadow:none}
@@ -346,7 +351,8 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
   <div>
     <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
     <p class="pitch p-biz">כל השקעה מתחילה בחיבור</p><p class="pitch p-inv">יש עסק קטן שמחכה למשקיע שלו</p><p class="pitch p-any">עסקים קטנים ומשקיעים, במקום אחד</p>
-    <p class="sub">MiniVest מחבר בין עסקים קטנים למשקיעים פרטיים. בעל העסק נשאר הבעלים, וכל השקעה כרוכה בסיכון.</p>
+    <p class="sub sub-biz">עוד כמה פרטים, והעסק שלכם בדרך למשקיע הראשון. ההרשמה בחינם.</p>
+    <p class="sub sub-any">MiniVest מחבר בין עסקים קטנים למשקיעים פרטיים. בעל העסק נשאר הבעלים, וכל השקעה כרוכה בסיכון.</p>
   </div>
   <svg class="scene bridge" viewBox="0 0 600 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
   <g class="sun"><circle class="halo" cx="300" cy="92" r="210" fill="url(#g-halo)"/><circle cx="300" cy="92" r="47" fill="url(#g-sun)"/></g>
@@ -702,7 +708,7 @@ const VIEWS = {
   signup: () => `
     <p class="brand">MiniVest</p>
     <h1 id="title" tabindex="-1">${st.world === 'inv' ? 'הרשמה למשקיעים' : 'הרשמה לבעלי עסקים'}</h1>
-    <p>חינם. בשלב הבא נשלח קוד לאימייל.</p>
+    <p>${st.world === 'inv' ? 'חינם. ' : ''}בשלב הבא נשלח קוד לאימייל.</p>
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('name', 'שם מלא', 'text', { req: 1, auto: 'name', val: st.name })}
