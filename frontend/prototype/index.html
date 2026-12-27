@@ -424,7 +424,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
   </div>
   <div class="va-voices" id="vaVoices" hidden>
     <label for="vaVoiceSel">קול</label>
-    <select id="vaVoiceSel"><option value="kid">🧒 ניצוץ · ילדותי (קול הדפדפן)</option><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
+    <select id="vaVoiceSel"><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
     <button type="button" class="btn" data-va="sample">השמעה</button>
   </div>
   <div class="va-log" id="vaLog" role="log" aria-live="polite" tabindex="0" aria-label="שיחה עם העוזר"></div>
@@ -1118,8 +1118,8 @@ function vaLearnRate(ms,units,voice){
 function vaHeardThrough(seg){if(seg.heard){vaLearnRate(seg.heard+60,seg.units,seg.voice);seg.heard=0}vaDone(seg)}
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
 /* The four voices the platform offers. */
-const VA_VOICES=['kid','buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice3';
-let vaVoiceId='kid';
+const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice2';
+let vaVoiceId='airy';
 /* Noam sounds young: a light voice, read a bit faster. Claude voices have no pitch control. */
 const VA_PACE=1.12;
 try{const v=localStorage.getItem(VA_VOICE_KEY);if(VA_VOICES.includes(v))vaVoiceId=v}catch(e){}
@@ -1157,21 +1157,11 @@ function vaHebrewVoice(){
   const all=window.speechSynthesis?speechSynthesis.getVoices():[];
   return all.find(x=>/^(he|iw)/i.test(x.lang))||(all.length?null:undefined);
 }
-/* The childlike voice is the device's own Hebrew voice, pitched up: Claude voices cannot change pitch.
-   Where there is no such voice, or it stays silent, Noam uses the light Claude voice, read faster. */
-let vaKidBroken=false;
-const vaKid=()=>vaVoiceId==='kid'&&!vaKidBroken&&!!vaHebrewVoice();
-const vaCloudVoice=()=>vaVoiceId==='kid'?'airy':vaVoiceId;
-const vaCloudPace=()=>vaVoiceId==='kid'?1.25:VA_PACE;
-function vaUtterance(text){
-  const u=new SpeechSynthesisUtterance(text),voice=vaHebrewVoice(),kid=vaVoiceId==='kid';
-  u.lang='he-IL';if(voice)u.voice=voice;u.pitch=kid?1.9:1.5;u.rate=kid?1.15:VA_PACE;return u;
-}
 function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
-  if(va.tts&&!vaKid()){
-    segs.forEach(g=>{g.voice=vaCloudVoice();va$live.set(g.id,g)});vaWatch();
-    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaCloudVoice(),language:'he',rate:vaCloudPace()}));
+  if(va.tts){
+    segs.forEach(g=>{g.voice=vaVoiceId;va$live.set(g.id,g)});vaWatch();
+    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he',rate:VA_PACE}));
     /* The first lines after a stop replace the old reading; later ones queue behind it. */
     const call=vaFresh?va.tts.speak(lines):va.tts.add(lines);vaFresh=false;
     call.then(()=>segs.forEach(g=>{if(va$live.has(g.id))vaHeardThrough(g)})).catch(e=>{
@@ -1185,16 +1175,12 @@ function vaSpeakSegments(segs){
   if(!window.speechSynthesis||voice===null)return segs.forEach(vaCascade);
   if(vaFresh)speechSynthesis.cancel();vaFresh=false;
   segs.forEach(g=>{
-    g.voice=vaVoiceId;va$live.set(g.id,g);
-    const said=vaSpoken(g.text),u=vaUtterance(said);
+    va$live.set(g.id,g);
+    const said=vaSpoken(g.text),u=new SpeechSynthesisUtterance(said);u.lang='he-IL';if(voice)u.voice=voice;u.pitch=1.5;u.rate=VA_PACE;
     let timer=0,t0=0,exact=false;
     u.onstart=()=>{t0=performance.now();vaWatch();vaReveal(g,1);timer=setInterval(()=>{if(!exact)vaProgress(g,performance.now()-t0)},80)};
     u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,said.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
-    u.onend=()=>{clearInterval(timer);clearTimeout(silent);vaDone(g)};
-    u.onerror=e=>{clearTimeout(silent);if(e.error==='canceled'||e.error==='interrupted'){clearInterval(timer);vaDone(g)}else fail()};
-    const fail=()=>{clearInterval(timer);if(vaKid()&&va.tts){vaKidBroken=true;speechSynthesis.cancel();vaFresh=true;vaSpeakSegments([g])}else vaDone(g)};
-    /* Some views accept the request and never make a sound. */
-    const silent=vaKid()&&va.tts?setTimeout(()=>{if(!t0&&va$live.has(g.id)&&!speechSynthesis.speaking)fail()},2500):0;
+    u.onend=u.onerror=()=>{clearInterval(timer);vaDone(g)};
     speechSynthesis.speak(u);
   });
   vaWatch();
@@ -1208,12 +1194,9 @@ function vaProgress(seg,ms){
 }
 const VA_SAMPLE='היי היי! זה אני, נועם. ככה אני נשמע!';
 function vaTryVoice(){
-  vaStopSpeak();vaStatus('');
-  if(vaKid())return speechSynthesis.speak(vaUtterance(vaSpoken(VA_SAMPLE)));
-  if(vaVoiceId==='kid')vaStatus('אין כאן קול ילדותי, אז אשתמש בקול הקליל.');
   if(!va.tts)return;
-  const voice=vaCloudVoice();
-  va.tts.speak(VA_SAMPLE,{voice,language:'he',rate:vaCloudPace()})
+  vaStopSpeak();const voice=vaVoiceId;vaStatus('');
+  va.tts.speak(VA_SAMPLE,{voice,language:'he',rate:VA_PACE})
     .then(({playedMs})=>vaLearnRate(playedMs,VA_SAMPLE.split(' ').reduce((n,w)=>n+vaWeight(w),0),voice))
     .catch(e=>{if(e&&e.code!=='stopped')vaStatus('לא הצלחתי להשמיע כרגע. נסו שוב.')});
 }
@@ -1738,5 +1721,4 @@ a11yApply();
 render();
 vaInit();
 noamInit();
-window.speechSynthesis&&speechSynthesis.getVoices();
 </script>
