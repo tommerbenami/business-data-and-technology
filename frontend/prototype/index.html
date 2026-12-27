@@ -320,12 +320,6 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 .va-who{display:flex;flex:none;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .va-who .chip{flex:1}
 .va-who .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
-.va-voices{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.9em}
-.va-voices[hidden]{display:none}
-.va-voices select{flex:1;min-width:0}
-.va-voices .btn{min-height:40px;padding:6px 10px}
-#vaVoicePick{min-height:36px;padding:4px 10px;font-size:.85em}
-#vaVoicePick[hidden]{display:none}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol></svg>
@@ -421,16 +415,10 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
   <div class="va-head">
     <span class="noam noam-sm" data-noam aria-hidden="true"></span>
     <h2 id="vaTitle">נועם · העוזר הקולי</h2>
-    <button type="button" class="btn" id="vaVoicePick" data-va="voices" aria-expanded="false" aria-controls="vaVoices" hidden>בחירת קול</button>
     <button type="button" class="a11y-x" id="vaVoice" data-va="voice" aria-pressed="true" aria-label="הקראת תשובות בקול" title="הקראת תשובות בקול">🔊</button>
     <button type="button" class="a11y-x" data-va="close" aria-label="סגירת העוזר">✕</button>
   </div>
   <div class="va-who" role="group" aria-label="בחירת דמות"><button type="button" class="chip" data-va="who" data-who="noam">נועם</button><button type="button" class="chip" data-va="who" data-who="naama">נעמה</button></div>
-  <div class="va-voices" id="vaVoices" hidden>
-    <label for="vaVoiceSel">קול</label>
-    <select id="vaVoiceSel"><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
-    <button type="button" class="btn" data-va="sample">השמעה</button>
-  </div>
   <div class="va-log" id="vaLog" role="log" aria-live="polite" tabindex="0" aria-label="שיחה עם העוזר"></div>
   <div class="va-status" id="vaStatus" role="status"></div>
   <div class="va-chips" role="group" aria-label="בקשות נפוצות">
@@ -1126,10 +1114,9 @@ function vaLearnRate(ms,units,voice){
 function vaHeardThrough(seg){if(seg.heard){vaLearnRate(seg.heard+60,seg.units,seg.voice);seg.heard=0}vaDone(seg)}
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
 /* The four voices the platform offers. */
-const VA_VOICES=['buttery','airy','glassy','rounded'],VA_DEFAULT_VOICE={noam:'buttery',naama:'airy'};
-const vaVoiceKey=()=>vaWho==='noam'?'mvp-va-voice4':'mvp-va-voice-naama';
-function vaSavedVoice(){try{const v=localStorage.getItem(vaVoiceKey());if(VA_VOICES.includes(v))return v}catch(e){}return VA_DEFAULT_VOICE[vaWho]}
-let vaVoiceId=vaSavedVoice();
+/* One fixed voice for each character. */
+const VA_VOICE={noam:'buttery',naama:'airy'};
+let vaVoiceId=VA_VOICE[vaWho];
 /* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
 const VA_SAY={claude:'קלוד',pdf:'פי די אף',jpg:'ג׳ייפג',jpeg:'ג׳ייפג',png:'פי אן ג׳י',webp:'ווב פי',mb:'מגה',kyc:'זיהוי לקוח',mvp:'אב טיפוס',alt:'אלט',v:'וי'};
 const vaSpoken=t=>t.replace(/\s*\([^()]*\.[a-z0-9]{2,5}\)/gi,'').replace(/[a-z]+/gi,w=>VA_SAY[w.toLowerCase()]||w).replace(/\+/g,' ').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*₪/g,' שקלים').replace(/%/g,' אחוז')
@@ -1199,17 +1186,8 @@ function vaProgress(seg,ms){
   while(n<seg.words.length&&sum<=at)sum+=vaWordWeight(seg.words[n++]);
   vaReveal(seg,n);
 }
-const VA_SAMPLE='שלום, כאן נועם. ככה נשמע הקול הזה.';
-function vaTryVoice(){
-  if(!va.tts)return;
-  vaStopSpeak();const voice=vaVoiceId;vaStatus('');
-  va.tts.speak(vaG(VA_SAMPLE),{voice,language:'he'})
-    .then(({playedMs})=>vaLearnRate(playedMs,VA_SAMPLE.split(' ').reduce((n,w)=>n+vaWeight(w),0),voice))
-    .catch(e=>{if(e&&e.code!=='stopped')vaStatus('לא הצלחתי להשמיע כרגע. נסו שוב.')});
-}
 function vaUseTts(t){
   va.tts=t;if(!t)return;
-  $('#vaVoicePick').hidden=false;
   t.onLine(({id})=>{
     vaWatch();
     /* Everything queued before this line has already been heard. */
@@ -1315,7 +1293,7 @@ function vaApplyWho(){
 function vaSetWho(who){
   if(who===vaWho)return;
   vaStopSpeak();vaStatus('');vaWho=who;try{localStorage.setItem('mvp-va-who',who)}catch(e){}
-  vaVoiceId=vaSavedVoice();$('#vaVoiceSel').value=vaVoiceId;
+  vaVoiceId=VA_VOICE[who];
   vaApplyWho();render();
   vaSay(`שלום, שמי ${VA_NAME}. אשמח להמשיך מכאן.`);
 }
@@ -1715,13 +1693,9 @@ function vaInit(){
     else if(a==='ask')vaHandle(t.textContent);
     else if(a==='mic')vaMic();
     else if(a==='voice'){va.voice=!va.voice;vaVoiceUi();if(!va.voice)vaStopSpeak();try{localStorage.setItem(VA_KEY,va.voice?'on':'off')}catch(x){}announce(va.voice?'הקראה מופעלת':'הקראה כבויה')}
-    else if(a==='sample')vaTryVoice();
     else if(a==='who')vaSetWho(t.dataset.who);
-    else if(a==='voices'){const v=$('#vaVoices');v.hidden=!v.hidden;t.setAttribute('aria-expanded',!v.hidden);if(!v.hidden)$('#vaVoiceSel').focus()}
     else if(a==='check'){vaOpen();vaCheck([t.dataset.doc])}
   });
-  $('#vaVoiceSel').value=vaVoiceId;
-  $('#vaVoiceSel').addEventListener('change',e=>{vaVoiceId=e.target.value;try{localStorage.setItem(vaVoiceKey(),vaVoiceId)}catch(x){}vaTryVoice()});
   $('#vaForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#vaInput'),q=i.value;i.value='';vaHandle(q)});
   document.addEventListener('keydown',e=>{
     if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyV'){e.preventDefault();vaIsOpen()?vaClose():vaOpen();return}
