@@ -1,4 +1,5 @@
 <title>אב־טיפוס חיבור עסקים ומשקיעים</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +41,7 @@ h3{font-size:14px;font-weight:700}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.phone{position:relative;height:790px;display:flex;flex-direction:column;background:var(--phone);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;max-width:100%}
+.phone{position:relative;height:840px;display:flex;flex-direction:column;background:var(--phone);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;max-width:100%}
 @media (max-width:560px){.phone{height:calc(100dvh - 120px);min-height:560px;border-radius:18px}}
 .ph-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .ph-head h2{font-size:16px}
@@ -95,17 +96,11 @@ button.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink
 .swc.drag{transition:none;cursor:grabbing}
 .swc .tag{position:absolute;top:14px;padding:3px 12px;border:2px solid;border-radius:8px;font-weight:800;opacity:0;pointer-events:none}
 .swc .tag.l{left:14px;color:var(--good);transform:rotate(-8deg)} .swc .tag.p{right:14px;color:var(--bad);transform:rotate(8deg)}
-.deckbtns{display:flex;gap:18px;justify-content:center;direction:ltr;margin-top:6px}
-.round{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-size:22px;cursor:pointer;font-weight:700}
-.round.yes{color:var(--good);border-color:var(--good)} .round.no{color:var(--bad);border-color:var(--bad)}
-.avatar{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 6px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:12px}
 .scroll-x{overflow-x:auto}
 .steps{display:flex;gap:4px}
-.steps div{flex:1;text-align:center;font-size:11px;color:var(--muted);border-top:3px solid var(--line);padding-top:4px}
-.steps div.done{border-color:var(--accent);color:var(--accent);font-weight:700}
 .bubble{border-radius:12px;padding:8px 11px;font-size:13px;max-width:92%;background:var(--surface2)}
 .bubble.biz{background:var(--accent-soft);align-self:flex-start}.bubble.inv{align-self:flex-end}
 .chatlog{max-height:260px;overflow-y:auto}.chatlog .bubble{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -167,6 +162,64 @@ html.a11y-invert.a11y-gray .wrap,html.a11y-invert.a11y-gray .a11y-panel,html.a11
 html.a11y-guide #a11yGuide{display:block}
 .swc:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .a11y-doc h3{margin-top:6px}
+/* ---------- Site design (same look as frontend/index.html): green and gold, shop art, status banners, step bar ---------- */
+.top{background:#0C5647;color:#fff;margin-top:-16px;padding:14px 0;box-shadow:0 0 0 100vmax #0C5647;clip-path:inset(0 -100vmax)}
+.top .sub{color:#D5EBE4}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin:0 0 6px}
+.logo svg{width:32px;height:32px;flex:none}
+.top .seg{background:#083D33;border-color:#3D8B77}
+.top .seg button{color:#D5EBE4;min-height:40px}
+.top .seg button[aria-pressed="true"]{background:#F3C969;color:#2B2005}
+.top .btn.demo{background:none;color:#fff;border-color:#8FC4B5}
+.top :focus-visible{outline-color:#fff!important}
+.ph-head h2{font-size:18px;font-weight:800}
+.card{border-radius:16px;padding:16px}
+.card h3,.grp h3{font-size:17px;font-weight:800}
+.btn{min-height:44px}
+.btn.pri{font-size:16px}
+input[type=text],select,textarea{background:var(--surface);border-radius:10px;min-height:44px;font-size:16px}
+input.err{border-width:2px;border-color:var(--bad)}
+.hero{border-radius:16px;overflow:hidden;background:#0C5647;color:#fff;flex:none}
+.hero svg{display:block;width:100%;height:150px}
+.hero>div{padding:14px 18px 18px}
+.hero h3{font-size:21px;line-height:1.2;font-weight:800;margin:0 0 4px}
+.hero p{color:#D5EBE4;font-size:14px}
+.hero.wait{background:#F3C969;color:#2B2005}.hero.wait p{color:#453509}
+.steps{list-style:none;margin:0;padding:0;gap:6px}
+.steps li{flex:1;min-width:0;border-top:5px solid var(--line);border-radius:3px;padding-top:6px;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.steps li.done{border-color:var(--accent)}
+.steps li[aria-current]{border-color:#D79A1E;color:var(--ink);font-weight:700}
+.grp{display:flex;flex-direction:column;gap:12px}
+.grp+.grp{border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.who>div{flex:1;min-width:0}
+.who b,.who h3,.who h2{display:block;font-size:18px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:#0C5647;color:#fff;font-size:21px;font-weight:800}
+.terms{display:flex;flex-wrap:wrap;gap:6px 26px}
+.terms span{font-size:13px;color:var(--muted)}
+.terms b{display:block;font-size:20px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card.ask-me{border:2px solid var(--accent)}
+.ask div{background:var(--surface2);color:var(--muted);font-size:13px}
+.ask b{font-size:22px;line-height:1.25;color:var(--ink);white-space:nowrap}
+.deck{min-height:0;flex:none}
+.swc{position:relative;inset:auto;padding:0;gap:0;overflow:hidden}
+.swc.more{box-shadow:0 9px 0 -4px var(--surface2),0 10px 0 -3px var(--field-line)}
+.swc>svg{display:block;width:100%;height:112px}
+.swc .in{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.swc .in h2{font-size:24px;font-weight:800;line-height:1.2}
+.swc .tag{background:var(--surface);font-size:18px;padding:4px 14px;z-index:1}
+.deckbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:rtl}
+.deckbtns .btn{min-height:54px;font-size:18px;border-width:2px}
+.chatlog{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;height:260px;max-height:none}
+.chatlog .bubble{font-size:15px;border-radius:16px;max-width:85%;border:1px solid var(--line);background:var(--surface);align-self:flex-end}
+.chatlog .bubble.mine{align-self:flex-start;background:var(--accent-soft);border-color:transparent}
+.chat-terms{background:var(--surface2);border-radius:12px;padding:10px 14px}
+.send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+html.a11y-contrast .top,html.a11y-contrast .hero,html.a11y-contrast .av{background:#000;color:#FFF}
+html.a11y-contrast .top{box-shadow:0 0 0 100vmax #000}
+html.a11y-contrast .hero,html.a11y-contrast .av,html.a11y-contrast .bubble,html.a11y-contrast .ask div{border:1px solid #FFF}
+html.a11y-contrast .hero p,html.a11y-contrast .top .sub{color:#FFF}
+html.a11y-contrast .steps li[aria-current]{border-color:#FFE600}
 /* Modes chosen in the menu, set as classes on <html> */
 html:root.a11y-contrast{--bg:#000;--phone:#000;--surface:#000;--surface2:#141414;--ink:#FFF;--muted:#E6E6E6;--line:#FFF;--field-line:#FFF;
   --accent:#FFE600;--accent-ink:#000;--accent-soft:#262200;--warn:#FFD24D;--warn-soft:#1F1800;--bad:#FF9A90;--bad-soft:#240A08;--good:#7CFC9A;--good-soft:#062010;--shadow:none;color-scheme:dark}
@@ -219,8 +272,8 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 .va-dots{display:inline-flex;gap:4px;padding:4px 2px}
 .va-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:va-dot 1.1s ease-in-out infinite}
 .va-dots i:nth-child(2){animation-delay:.15s}.va-dots i:nth-child(3){animation-delay:.3s}
-.btn,.chip,.round,.tabs button,.seg button,.a11y-x,.a11y-grid button,.va-fab,.a11y-fab{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .22s ease,border-color .22s ease,color .22s ease,filter .22s ease}
-.btn:not(:disabled):active,button.chip:active,.round:active,.seg button:active,.a11y-x:active,.a11y-grid button:active,.va-fab:active{transform:scale(.95)}
+.btn,.chip,.tabs button,.seg button,.a11y-x,.a11y-grid button,.va-fab,.a11y-fab{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .22s ease,border-color .22s ease,color .22s ease,filter .22s ease}
+.btn:not(:disabled):active,button.chip:active,.seg button:active,.a11y-x:active,.a11y-grid button:active,.va-fab:active{transform:scale(.95)}
 .tabs button:active{transform:scale(.93)}
 .a11y-fab:active{transform:translateY(-50%) scale(.94)}
 .tap{position:fixed;z-index:200;pointer-events:none;overflow:hidden}
@@ -233,7 +286,37 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 @keyframes pop{from{opacity:0;scale:.96}}
 @keyframes va-dot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
 @keyframes tap{to{transform:scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.va-panel,.va-panel.open,.va-w,.btn,.chip,.round,.tabs button,.seg button{transition:none!important}.va-msg,.va-dots i,.enter,.toast,.a11y-panel,.a11y-doc{animation:none!important}}
+/* Noam the character: a pixel-art helper. The floating button is the character itself. */
+.va-fab,.va-fab:hover{flex-direction:column;gap:2px;padding:0;min-height:0;border:0;border-radius:18px;background:none;box-shadow:none;color:var(--accent-ink)}
+.va-fab:hover{filter:none}
+.va-fab-label{background:var(--accent);border:2px solid var(--accent-ink);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.noam{display:block;width:84px;line-height:0}.noam svg{width:100%;height:auto;overflow:visible;shape-rendering:crispEdges}
+.noam-sm{width:38px;flex:none}
+.va-panel{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 130px);height:min(540px,calc(100dvh - 160px))}
+.nm-body{animation:nm-float 2.7s ease-in-out infinite}
+.nm-shadow{transform-box:fill-box;transform-origin:center;animation:nm-shadow 2.7s ease-in-out infinite}
+.nm-arm-r{transform-box:fill-box;transform-origin:20% 15%;animation:nm-wave 8.1s ease-in-out infinite}
+.va-fab:hover .nm-arm-r{animation:nm-hello .9s ease-in-out infinite}
+.nm-face{opacity:0}.nm-calm{opacity:1;animation:nm-calm 2.7s steps(1) infinite}.nm-wave{animation:nm-screen 2.7s steps(1) infinite}
+.nm-wave rect{transform-box:fill-box;transform-origin:center}
+.nm-blink{animation:nm-blink 1.1s steps(1) infinite}
+:where([data-mood]:not([data-mood="idle"])) .nm-face{animation:none;opacity:0}
+[data-mood="talk"] .nm-wave{opacity:1}[data-mood="talk"] .nm-wave rect{animation:nm-bar .5s ease-in-out infinite alternate}
+[data-mood="talk"] .nm-wave rect:nth-child(2n){animation-delay:-.3s}[data-mood="talk"] .nm-wave rect:nth-child(3n){animation-delay:-.15s}
+[data-mood="listen"] .nm-open{opacity:1}[data-mood="listen"] .nm-orb{animation:nm-blink .6s steps(1) infinite}
+[data-mood="think"] .nm-think{opacity:1}[data-mood="think"] .nm-think rect{animation:nm-blink .9s steps(1) infinite}
+[data-mood="think"] .nm-think rect:nth-child(2){animation-delay:-.6s}[data-mood="think"] .nm-think rect:nth-child(3){animation-delay:-.3s}
+@keyframes nm-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes nm-shadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}
+@keyframes nm-calm{0%{opacity:1}48%,100%{opacity:0}}
+@keyframes nm-screen{0%{opacity:0}48%,100%{opacity:1}}
+@keyframes nm-blink{50%{opacity:.25}}
+@keyframes nm-bar{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
+@keyframes nm-wave{0%,82%,100%{transform:rotate(0)}86%,94%{transform:rotate(-55deg)}90%{transform:rotate(-25deg)}}
+@keyframes nm-hello{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(-70deg)}}
+@media (max-width:560px){.noam{width:52px}.noam-sm{width:34px}.va-fab-label{font-size:11px;padding:1px 8px}.va-panel{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 82px);height:min(540px,calc(100dvh - 108px))}}
+@media (prefers-reduced-motion:reduce){.noam *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.va-panel,.va-panel.open,.va-w,.btn,.chip,.tabs button,.seg button{transition:none!important}.va-msg,.va-dots i,.enter,.toast,.a11y-panel,.a11y-doc{animation:none!important}}
 .va-voices{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.9em}
 .va-voices[hidden]{display:none}
 .va-voices select{flex:1;min-width:0}
@@ -242,10 +325,12 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 #vaVoicePick[hidden]{display:none}
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol></svg>
 <a class="skip" href="#phone">דלג לתוכן הראשי</a>
 <div class="wrap">
   <div class="top">
     <div>
+      <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
       <h1>אב־טיפוס: חיבור בין בעלי עסקים קטנים למשקיעים</h1>
       <p class="sub">הדגמה לחיצה על כל זרימת ה־MVP. נתוני דוגמה, בלי שרת ובלי כסף אמיתי.</p>
     </div>
@@ -307,7 +392,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
     </ul>
     <h3>סוגי תוכן באתר</h3>
     <ul class="clean small">
-      <li><b>טקסט ותמונות:</b> כל התוכן מוצג כטקסט. אין באתר תמונות הנושאות מידע, והאייקונים הם עיטוריים בלבד.</li>
+      <li><b>טקסט ותמונות:</b> כל התוכן מוצג כטקסט. אין באתר תמונות הנושאות מידע, והאייקונים והאיורים הם עיטוריים בלבד.</li>
       <li><b>וידאו:</b> אין באתר סרטוני וידאו.</li>
       <li><b>מסמכים:</b> אין באתר מסמכי PDF להורדה. הקבצים בדמו הם שמות לדוגמה בלבד.</li>
       <li><b>מסמכי מידע אישי:</b> דוחות שנתיים ונתוני עסקה מוצגים כטקסט נגיש בתוך האתר. מסמך אישי שיועלה בגרסה מלאה יסופק בגרסה נגישה לפי בקשה.</li>
@@ -331,6 +416,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
 <!-- Voice assistant: floating button bottom-left and a non-modal chat panel. Kept outside #phone and #side, which render() rebuilds. -->
 <section class="va-panel" id="vaPanel" role="dialog" aria-labelledby="vaTitle">
   <div class="va-head">
+    <span class="noam noam-sm" data-noam aria-hidden="true"></span>
     <h2 id="vaTitle">נועם · העוזר הקולי</h2>
     <button type="button" class="btn" id="vaVoicePick" data-va="voices" aria-expanded="false" aria-controls="vaVoices" hidden>בחירת קול</button>
     <button type="button" class="a11y-x" id="vaVoice" data-va="voice" aria-pressed="true" aria-label="הקראת תשובות בקול" title="הקראת תשובות בקול">🔊</button>
@@ -338,7 +424,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
   </div>
   <div class="va-voices" id="vaVoices" hidden>
     <label for="vaVoiceSel">קול</label>
-    <select id="vaVoiceSel"><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
+    <select id="vaVoiceSel"><option value="kid">🧒 ניצוץ · ילדותי (קול הדפדפן)</option><option value="buttery">🍯 דבש · רך וחלק</option><option value="airy">🍃 רוח · קליל ואוורירי</option><option value="glassy">🔔 פעמון · צלול וחד</option><option value="rounded">☁️ ענן · עגול ומלא</option></select>
     <button type="button" class="btn" data-va="sample">השמעה</button>
   </div>
   <div class="va-log" id="vaLog" role="log" aria-live="polite" tabindex="0" aria-label="שיחה עם העוזר"></div>
@@ -357,7 +443,7 @@ html.a11y-invert.a11y-gray .va-panel,html.a11y-invert.a11y-gray .va-fab{filter:i
   </form>
   <p class="va-note">בדמו: אל תעלו מסמכים אמיתיים. שאלות חופשיות ובדיקת תוכן נשלחות ל־Claude.</p>
 </section>
-<button type="button" class="va-fab" id="vaFab" data-va="toggle" aria-expanded="false" aria-controls="vaPanel" title="העוזר הקולי (Alt+V)"><span aria-hidden="true">🎙️</span><span>עזרה מנועם</span></button>
+<button type="button" class="va-fab" id="vaFab" data-va="toggle" aria-expanded="false" aria-controls="vaPanel" title="העוזר הקולי (Alt+V)"><span class="noam" data-noam aria-hidden="true"></span><span class="va-fab-label">עזרה מנועם</span></button>
 
 <script>
 'use strict';
@@ -413,11 +499,45 @@ const chip=(t,k='')=>`<span class="chip ${k}">${t}</span>`;
 const stat=(l,v,u='')=>`<div class="stat"><span>${l}</span><b>${v==null?'<i class="nodata">אין נתונים</i>':esc(v)+u}</b></div>`;
 const meter=n=>`<div class="meter" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
 const field=(label,id,bind,val,o={})=>{const aria=`${o.req?'aria-required="true"':''} ${o.err?'aria-invalid="true"':''}`;
-  return`<label class="f">${label}${o.req?' <span class="req" aria-hidden="true">*</span><span class="sr-only">(שדה חובה)</span>':''}${o.hint?`<span class="hint">${o.hint}</span>`:''}${
+  return`<label class="f"><span>${label}${o.req?' <span class="req" aria-hidden="true">*</span><span class="sr-only">(שדה חובה)</span>':''}</span>${o.hint?`<span class="hint">${o.hint}</span>`:''}${
   o.area?`<textarea id="${id}" data-b="${bind}" ${aria} ${o.dis?'disabled':''}>${esc(val)}</textarea>`
   :`<input type="text" id="${id}" data-b="${bind}" value="${esc(val)}" ${aria} ${o.num?'inputmode="decimal"':''} ${o.dis?'disabled':''} ${o.err?'class="err"':''}>`}</label>`};
 /* File picker: the input is visually hidden but stays keyboard-reachable; the label shows the focus ring. */
 const fileBtn=(text,key,ctx)=>`<label class="btn file-btn">${text}<input type="file" class="sr-only" data-file="${key}" aria-label="${esc(text+': '+ctx)}"></label>`;
+
+/* ---------- site design: art copied from frontend/index.html (keep the two in step) ---------- */
+const ART = {
+  biz: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v150H0z" fill="#0C5647"/><path d="M0 150v-46q80-34 160-10t140-14v70z" fill="#2B7564"/><path d="M76 24h148v120H76z" fill="#F4E2BB"/><path d="M212 24h12v120h-12z" fill="#D9BE8B"/><path d="M70 16h160v10H70z" fill="#D9BE8B"/><path d="M90 74h70v48H90z" fill="#F8DD93"/><path d="M90 104h70v18H90z" fill="#D8643A"/><path d="M174 144V88a16 16 0 0 1 32 0v56z" fill="#8C3F22"/><circle cx="199" cy="116" r="2.5" fill="#F8DD93"/><path d="M80 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M100 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M120 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M140 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M160 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M180 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M200 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M0 143h300v7H0z" fill="#083D33"/></svg>`,
+  inv: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v150H0z" fill="#F4E2BB"/><circle cx="236" cy="46" r="26" fill="#FFF6E3"/><path d="M0 150v-34q90-30 170-8t130-12v54z" fill="#E3C48D"/><path d="M0 141h300v9H0z" fill="#C4A167"/><path d="M62 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="88" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M62 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="88" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 112h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="112" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 101h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="101" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 112h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="112" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 101h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="101" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 90h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="90" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 79h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="79" rx="26" ry="5.5" fill="#F3C969"/><path d="M212 79V46" stroke="#0C5647" stroke-width="5" stroke-linecap="round"/><path d="M212 58c-24 0-32-14-32-30 22 0 32 12 32 30z" fill="#1F7F69"/><path d="M212 50c0-20 12-32 32-32 0 20-12 32-32 32z" fill="#0C5647"/></svg>`,
+};
+
+/* What stands in the shop window for each line of business: awning colour and goods, drawn in a 200 by 84 window. */
+const x3 = f => [0, 1, 2].map(f).join('');
+const GOODS = {
+  'מכולת': ['#D8643A', x3(i => `<path d="M${10 + i * 62} 56h56v28h-56z" fill="#A8703A"/>` + [0, 1, 2].map(k => `<circle cx="${20 + i * 62 + k * 18}" cy="50" r="10" fill="${['#D8643A', '#5DB08F', '#E0A526'][i]}"/>`).join(''))],
+  'מאפייה': ['#C9882B', x3(i => `<path d="M${12 + i * 62} 80v-14a26 20 0 0 1 52 0v14z" fill="#B8702C"/><path d="M${24 + i * 62} 62l8-8M${36 + i * 62} 60l8-8" stroke="#F8DD93" stroke-width="4" stroke-linecap="round"/>`)],
+  'בית קפה': ['#1F7F69', x3(i => `<path d="M${16 + i * 62} 48h36v22a12 12 0 0 1-12 12h-12a12 12 0 0 1-12-12z" fill="#fff"/><path d="M${52 + i * 62} 54h4a7 7 0 0 1 0 14h-4" fill="none" stroke="#fff" stroke-width="4"/><path d="M${28 + i * 62} 40q-5-6 0-12t0-12M${40 + i * 62} 40q-5-6 0-12t0-12" fill="none" stroke="#B8702C" stroke-width="3"/>`)],
+  'מספרה': ['#B0342A', '<path d="M22 12h22v64H22z" fill="#fff"/><path d="M22 28l22-16v12L22 40zM22 54l22-16v12L22 66z" fill="#B0342A"/><path d="M18 8h30v6H18zM18 74h30v6H18z" fill="#17473D"/><path d="M84 14l44 46M128 14L84 60" stroke="#17473D" stroke-width="6" stroke-linecap="round"/><circle cx="79" cy="68" r="9" fill="none" stroke="#17473D" stroke-width="5"/><circle cx="133" cy="68" r="9" fill="none" stroke="#17473D" stroke-width="5"/><path d="M156 20h30v10h-30zM158 30h3v12h-3zM165 30h3v12h-3zM172 30h3v12h-3zM179 30h3v12h-3z" fill="#1F7F69"/>'],
+  'מסעדה': ['#8C2B22', '<path d="M56 70a44 40 0 0 1 88 0z" fill="#17473D"/><circle cx="100" cy="27" r="6" fill="#17473D"/><path d="M44 72h112v8H44z" fill="#B8702C"/><path d="M20 20v18a7 7 0 0 0 14 0V20M27 20v58" fill="none" stroke="#17473D" stroke-width="4"/><path d="M176 78V18q-12 10-10 32h10" fill="#17473D" stroke="#17473D" stroke-width="4"/>'],
+  'חנות': ['#2F6FA3', x3(i => `<path d="M${14 + i * 62} 36h44v48h-44z" fill="${['#D8643A', '#1F7F69', '#2F6FA3'][i]}"/><path d="M${26 + i * 62} 42V32a10 10 0 0 1 20 0v10" fill="none" stroke="#17473D" stroke-width="4"/>`)],
+  'סטודיו': ['#7B5AA6', '<path d="M30 84l22-72 22 72M52 12v72" fill="none" stroke="#8C5A2B" stroke-width="5"/><path d="M22 22h60v40H22z" fill="#fff"/><path d="M22 62l20-24 14 14 10-9 16 19z" fill="#1F7F69"/><circle cx="68" cy="33" r="6" fill="#E0A526"/><path d="M106 84V58h34v26z" fill="#2F6FA3"/><path d="M114 58V28M123 58V20M132 58V32" stroke="#8C5A2B" stroke-width="4"/><path d="M111 30h6V18h-6zM120 22h6V10h-6zM129 34h6V22h-6z" fill="#D8643A"/>'],
+  'שירותים': ['#1F7F69', '<path d="M30 44h84v40H30z" fill="#D8643A"/><path d="M56 44V32h32v12" fill="none" stroke="#17473D" stroke-width="6"/><path d="M30 58h84v5H30z" fill="#8C2B22"/><path d="M66 54h12v14H66z" fill="#F3C969"/><path d="M160 84V44" stroke="#17473D" stroke-width="10" stroke-linecap="round"/><path d="M146 14v18a14 14 0 0 0 28 0V14l-8 6v12h-12V20z" fill="#17473D"/>'],
+};
+function shopArt(sector) {
+  const [c, goods] = GOODS[sector] || GOODS['חנות'];
+  return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h640v220H0z" fill="#0C5647"/><circle cx="552" cy="62" r="30" fill="#F3C969"/>
+    <path d="M0 220v-84q130-50 300-12t340-24v120z" fill="#2B7564"/><path d="M140 26h360v186H140z" fill="#F4E2BB"/><path d="M482 26h18v186h-18z" fill="#D9BE8B"/><path d="M130 14h380v14H130z" fill="#D9BE8B"/>
+    <path d="M164 96h208v92H164z" fill="#fff"/><path d="M168 100h200v84H168z" fill="#F8DD93"/><g transform="translate(168 100)">${goods}</g><path d="M158 186h220v8H158z" fill="#D9BE8B"/>
+    <path d="M400 212v-84a30 30 0 0 1 60 0v84z" fill="#17473D"/><circle cx="450" cy="164" r="4" fill="#F8DD93"/>
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M${150 + i * 33} 50h33v34a16.5 12 0 0 1-33 0z" fill="${i % 2 ? '#FFF6E3' : c}"/>`).join('')}<path d="M0 210h640v10H0z" fill="#083D33"/></svg>`;
+}
+/* The demo investors are all named "משקיע/ה X", so their avatar shows the letter that tells them apart. */
+const avatar=n=>`<span class="av" aria-hidden="true">${esc([...String(n||'?').trim().replace(/^משקיעה? /,'')][0])}</span>`;
+const terms=rows=>`<div class="terms">${rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+const hero=(cls,title,text,pic)=>`<section class="hero ${cls}">${pic}<div><h3>${title}</h3><p>${text}</p></div></section>`;
+/* Step bar: steps before `now` are done, `now` is the current one. */
+const stepBar=(name,labels,now)=>`<ol class="steps" aria-label="${name}">${labels.map((l,i)=>`<li${i<now?' class="done"':i===now?' aria-current="step"':''}>${l}${i<now?'<span class="sr-only"> (הושלם)</span>':''}</li>`).join('')}</ol>`;
+const joinSteps=now=>stepBar('שלבי ההצטרפות',['זיהוי','מסמכים','פרופיל','אימות'],now);
 
 function bizScore(){
   const p=S.biz.p,keys=['name','sector','turnover','amount','purpose','pct','desc','strengths'];
@@ -581,12 +701,14 @@ function wireSwipe(){
 function onboardView(){
   const isBiz=S.role==='biz',o=isBiz?S.biz:S.inv;
   if(isBiz&&S.biz.onb===1){
-    return{title:'מסמכי עסק (שלב 2 מתוך 2)',body:`
+    return{title:'מסמכי עסק',body:`${joinSteps(1)}
       <div class="notice acc">הצוות מאמת ידנית כל עסק לפני שהוא נחשף למשקיעים. אפשר להשלים אחר כך ולשמור טיוטה.</div>
       ${docRow('מסמך רישום עסק','reg')}${docRow('חשבונית אחרונה','inv')}
       <button class="btn pri" data-act="onbNext">המשך לפרופיל העסק</button>`};
   }
-  return{title:`הרשמה וזיהוי${isBiz?' (שלב 1 מתוך 2)':''}`,body:`
+  return{title:'הרשמה וזיהוי',body:`${isBiz?joinSteps(0):''}
+    ${isBiz?hero('','יש לי עסק','מחפשים השקעה, בדרך כלל 20,000–25,000 ₪, תמורת אחוז מהרווח השנתי. העסק נשאר שלך.',ART.biz)
+      :hero('','אני רוצה להשקיע','מחפשים עסק קטן בירושלים להשקיע בו, ומקבלים אחוז קבוע מהרווח השנתי.',ART.inv)}
     <div class="notice warn">שדות זיהוי (KYC) הם דמו בלבד. אל תזינו פרטים אמיתיים.</div>
     ${field('שם מלא','kyc-name',(isBiz?'biz':'inv')+'.fname',o.fname,{req:1})}
     ${field('מספר זהות (דמו)','kyc-id',(isBiz?'biz':'inv')+'.idn',o.idn,{hint:'אין בדיקת תקינות בדמו',num:1})}
@@ -605,20 +727,20 @@ function bizProfileView(){
   const b=S.biz,p=b.p,sc=bizScore();
   const ready=p.amount&&p.purpose&&p.pct&&b.reg&&b.inv&&p.name;
   let banner;
-  if(!b.published)banner=`<div class="notice">טיוטה. ממלאים את שדות החובה, מעלים מסמכים ושולחים לאימות.</div>`;
-  else if(!b.verified)banner=`<div class="notice warn">ממתין לאימות הצוות (עד 48 שעות עבודה). רק אחרי אימות העסק נחשף למשקיעים.</div><button class="btn demo" data-act="verify">דמו: הצוות מאשר את העסק</button>`;
-  else banner=`<div class="notice ok">העסק מאומת וחשוף למשקיעים.</div>`;
+  if(!b.published)banner=joinSteps(2)+hero('',ready?'הכול מוכן לשליחה':'כמעט סיימנו',ready?'נשאר רק לשלוח את הפרטים לאימות הצוות.':'טיוטה. ממלאים את שדות החובה, מעלים מסמכים ושולחים לאימות.',shopArt(p.sector));
+  else if(!b.verified)banner=joinSteps(3)+hero('wait','העסק בבדיקת הצוות','ממתין לאימות הצוות (עד 48 שעות עבודה). רק אחרי אימות העסק נחשף למשקיעים.',shopArt(p.sector))+`<button class="btn demo" data-act="verify">דמו: הצוות מאשר את העסק</button>`;
+  else banner=hero('','העסק אומת','הוא מוצג למשקיעים שהטווחים שלהם מתאימים לו.',shopArt(p.sector));
   return{title:'פרופיל העסק',body:`${banner}
    <div class="card"><div class="row"><h3>מדד שלמות פרופיל</h3><div class="score"><b class="num">${sc.score}</b><span class="muted">/10</span></div></div>${meter(sc.score)}
     <div class="small muted">מילוי ${sc.fill}% · ${b.verified?'מאומת':'לא מאומת'}. המדד מראה כמה הפרופיל מלא ומאומת. הוא לא מעיד על כדאיות ההשקעה ואינו ייעוץ השקעות או דירוג אשראי.</div></div>
-   <div class="card">
+   <div class="card"><div class="grp"><h3>העסק</h3>
     ${field('שם העסק','p-name','biz.p.name',p.name,{req:1})}
     <label class="f">תחום<select id="p-sector" data-b="biz.p.sector">${SECTORS.map(s=>`<option ${s===p.sector?'selected':''}>${s}</option>`).join('')}</select></label>
-    ${field('מחזור שנתי משוער (₪)','p-turn','biz.p.turnover',p.turnover,{num:1})}
-    <div class="two">${field('סכום מבוקש (₪)','p-amt','biz.p.amount',p.amount,{req:1,num:1})}${field('אחוז מהרווח שמקובל','p-pct','biz.p.pct',p.pct,{req:1,num:1})}</div>
-    ${field('למה הכסף','p-purpose','biz.p.purpose',p.purpose,{req:1})}
-    ${field('תיאור העסק','p-desc','biz.p.desc',p.desc,{area:1})}
-    ${field('חוזקות','p-str','biz.p.strengths',p.strengths)}
+    ${field('מחזור שנתי משוער (₪)','p-turn','biz.p.turnover',p.turnover,{num:1})}</div>
+    <div class="grp"><h3>ההשקעה המבוקשת</h3><div class="two">${field('סכום מבוקש (₪)','p-amt','biz.p.amount',p.amount,{req:1,num:1})}${field('אחוז מהרווח שמקובל','p-pct','biz.p.pct',p.pct,{req:1,num:1})}</div>
+    ${field('למה הכסף','p-purpose','biz.p.purpose',p.purpose,{req:1})}</div>
+    <div class="grp"><h3>על העסק</h3>    ${field('תיאור העסק','p-desc','biz.p.desc',p.desc,{area:1})}
+    ${field('חוזקות','p-str','biz.p.strengths',p.strengths)}</div>
    </div>
    ${docRow('מסמך רישום עסק','reg')}${docRow('חשבונית אחרונה','inv')}
    <div class="btns"><button class="btn demo" data-act="fillBiz">מלא נתוני דוגמה</button><button class="btn" data-act="saveDraft">שמור טיוטה</button>
@@ -629,26 +751,27 @@ function bizProfileView(){
 function leadsView(){
   const ls=myDeals('biz').filter(d=>d.status==='interested');
   if(!S.biz.verified)return{title:'מתעניינים',body:`<div class="notice">אחרי שהעסק יאומת יופיעו כאן משקיעים שהביעו עניין. עברו לטאב הפרופיל ושלחו לאימות.</div>`};
-  return{title:'מתעניינים',body:ls.length?ls.map(d=>{const i=invById(d.invId);return`<div class="card">
-    <div class="row"><b>${esc(i.name)}</b>${chip('KYC אושר','ok')}</div>
-    <div class="small muted">${esc(i.hood)} · ${esc(i.strengths)}</div>
-    <div class="ask"><div>הציע סכום<b>${fmt(d.prop.amount)}</b></div><div>תמורת<b>${d.prop.pct}%</b></div></div>
+  return{title:'מתעניינים',body:ls.length?ls.map(d=>{const i=invById(d.invId);return`<div class="card ask-me">
+    <div class="who">${avatar(i.name)}<div><b>${esc(i.name)}</b><div class="small muted">${esc(i.hood)} · ${esc(i.strengths)}</div></div>${chip('KYC אושר','ok')}</div>
+    ${terms([['הציע סכום',fmt(d.prop.amount)],['תמורת',d.prop.pct+'%']])}
     <div class="btns"><button class="btn bad" data-act="reject" data-arg="${d.id}">דחה</button><button class="btn pri" data-act="approve" data-arg="${d.id}">אשר והתחל משא ומתן</button></div></div>`}).join('')
    :`<div class="notice">אין כרגע מתעניינים חדשים.</div>`+`<p class="small muted">משקיע אחד לעסקה. פיצול הסכום בין כמה משקיעים נדחה לגרסה הבאה.</p>`};
 }
+/* Agreed terms, or the open offer while there are none. */
+function dealTerms(d){const t=d.terms||d.prop;return t?terms([['סכום',fmt(t.amount)],['מהרווח החוזי',esc(t.pct)+'%'],['תקופה',esc(t.term)+' שנים']]):''}
 function dealsListView(role){
   const ls=myDeals(role).filter(d=>role==='inv'||d.status!=='interested');
   return{title:role==='biz'?'העסקאות שלי':'ההשקעות והעניין שלי',body:ls.length?ls.map(d=>`
    <button class="card" style="text-align:start;cursor:pointer" data-act="open" data-arg="${d.id}">
-    <div class="row"><b>${esc(cpName(d,role))}</b>${stBadge(d)}</div>
-    <div class="small muted num">${fmt((d.terms||d.prop||{amount:0}).amount)} · ${(d.terms||d.prop||{pct:0}).pct}% מהרווח החוזי</div></button>`).join('')
+    <div class="who">${avatar(cpName(d,role))}<div><b>${esc(cpName(d,role))}</b></div>${stBadge(d)}</div>
+    ${dealTerms(d)}</button>`).join('')
    :`<div class="notice">${role==='inv'?'עדיין אין עסקאות. גללו בפיד והביעו עניין בעסק.':'עדיין אין עסקאות. אשרו מתעניין בטאב המתעניינים.'}</div>`};
 }
 
 function invProfileView(){
   const v=S.inv;
   return{title:'פרופיל המשקיע',body:`
-   <div class="card">
+   <div class="card"><h3>מה מתאים לי</h3>
     <div class="two">${field('סכום מינימום (₪)','i-min','inv.min',v.min,{num:1})}${field('סכום מקסימום (₪)','i-max','inv.max',v.max,{num:1})}</div>
     <div class="two">${field('אחוז מקובל, מינימום','i-pmin','inv.pmin',v.pmin,{num:1})}${field('אחוז מקובל, מקסימום','i-pmax','inv.pmax',v.pmax,{num:1})}</div>
     <div><div class="small" style="font-weight:600;margin-bottom:6px">תחומים (ריק = הכול)</div><div class="btns" style="gap:6px">${SECTORS.map(s=>`<button class="chip" style="flex:0 0 auto" aria-pressed="${v.sectors.includes(s)}" data-act="sector" data-arg="${s}">${s}</button>`).join('')}</div></div>
@@ -663,9 +786,10 @@ function feedView(){
   if(!ok.length)return{title:'גילוי עסקים',body:`${head}<div class="notice">אין עוד עסקים שמתאימים לטווחים שלכם. אפשר להרחיב את הטווח בפרופיל.</div>`};
   const b=ok[0];
   return{title:'גילוי עסקים',body:`${head}
-  <div class="deck"><div class="swc" role="group" tabindex="0" aria-describedby="swc-hint" aria-label="כרטיס עסק: ${esc(b.name)}">
+  <div class="deck"><div class="swc${ok.length>1?' more':''}" role="group" tabindex="0" aria-describedby="swc-hint" aria-label="כרטיס עסק: ${esc(b.name)}">
     <span class="tag l" aria-hidden="true">מעוניין</span><span class="tag p" aria-hidden="true">דלג</span>
-    <div class="row"><div style="display:flex;gap:10px;align-items:center;min-width:0"><div class="avatar" aria-hidden="true">${esc(b.name[0])}</div><div style="min-width:0"><h2>${esc(b.name)}</h2><div class="small muted">${esc(b.sector)} · ${esc(b.hood)}</div></div></div>
+    ${shopArt(b.sector)}
+    <div class="in"><div class="row"><div style="min-width:0"><h2>${esc(b.name)}</h2><div class="small muted">${esc(b.sector)} · ${esc(b.hood)}</div></div>
       <div style="text-align:center"><div class="score"><b class="num">${b.score}</b><span class="muted">/10</span></div><div class="tiny muted">שלמות פרופיל</div></div></div>
     ${meter(b.score)}
     <div class="ask"><div>מבקש<b>${fmt(b.amount)}</b></div><div>מציע מהרווח החוזי<b>${b.pct}% </b></div></div>
@@ -674,9 +798,9 @@ function feedView(){
     <div class="small"><b>חוזקות:</b> ${esc(b.strengths)}</div>
     <div class="tiny muted" style="margin-top:2px">מידע שהעסק בחר להציג על עצמו. מחזור שנתי משוער: ${b.turnover?fmt(b.turnover):'לא צוין'}</div>
     <div class="stats">${stat('עסקאות מוצלחות',b.stats.deals)}${stat('משקיעים מרוצים',b.stats.happy)}${stat('זמן באפליקציה',b.stats.months,' חודשים')}${stat('טווחי השקעה',b.stats.range)}</div>
-    <div class="tiny muted">המדד אינו ייעוץ השקעות ואינו דירוג אשראי. השקעה בעסק עלולה לאבד את כולה.</div>
+    <div class="tiny muted">המדד אינו ייעוץ השקעות ואינו דירוג אשראי. השקעה בעסק עלולה לאבד את כולה.</div></div>
   </div></div>
-  <div class="deckbtns"><button class="round no" aria-label="דלג" data-act="swipe" data-arg="pass">✕</button><button class="round yes" aria-label="מעוניין" data-act="swipe" data-arg="like">✓</button></div>
+  <div class="deckbtns"><button class="btn pri" data-act="swipe" data-arg="like"><span aria-hidden="true">✓ </span>מעוניין</button><button class="btn bad" data-act="swipe" data-arg="pass"><span aria-hidden="true">✕ </span>דלג</button></div>
   <p class="tiny muted" id="swc-hint" style="text-align:center">אפשר ללחוץ על הכפתורים, לגרור את הכרטיס ימינה (מעוניין) או שמאלה (דלג), או במקלדת: על הכרטיס חץ ימינה למעוניין וחץ שמאלה לדלג.</p>`};
 }
 
@@ -684,9 +808,9 @@ function feedView(){
 function dealView(d){
   const role=S.role,idx={interested:0,negotiating:1,contract:2,signed:3,closed:4}[d.status];
   const labels=['התאמה','משא ומתן','חוזה','הפקדה','פעילה'];
-  const steps=idx==null?'':`<div class="steps">${labels.map((l,i)=>`<div class="${i<=idx?'done':''}">${l}</div>`).join('')}</div>`;
+  const steps=idx==null?'':stepBar('שלבי העסקה',labels,idx);
   const head=`<div class="row"><button class="btn link" data-act="back">‹ חזרה</button>${stBadge(d)}</div>
-    <div><h2>${esc(cpName(d,role))}</h2><div class="small muted">${role==='biz'?'משקיע':'עסק'} · עסקה #${d.id}</div></div>${steps}`;
+    <div class="who">${avatar(cpName(d,role))}<div><h2>${esc(cpName(d,role))}</h2><div class="small muted">${role==='biz'?'משקיע':'עסק'} · עסקה #${d.id}</div></div></div>${steps}`;
   let body='';
   if(d.status==='interested')body=interestedBody(d,role);
   else if(d.status==='negotiating')body=negBody(d,role);
@@ -701,10 +825,11 @@ function dealView(d){
 function chatCard(d,role){
   const open=['negotiating','contract','signed','closed'].includes(d.status),msgs=d.chat||[];
   if(!open&&!msgs.length)return'';
-  return`<div class="card"><h3>צ׳אט עם ${esc(cpName(d,role))}</h3>
-    <div class="stack chatlog" id="chatLog" role="region" aria-label="הודעות הצ׳אט" tabindex="0">${msgs.length?msgs.map(m=>`<div class="bubble ${m.by}"><small>${m.by===role?'אני':RL[m.by]} · ${new Date(m.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</small>${esc(m.text)}</div>`).join(''):'<p class="small muted">עוד אין הודעות. כאן מדברים על פרטי ההשקעה.</p>'}</div>
-    ${open?`${field('הודעה','chatMsg','cf',S.cf||'',{hint:'בלי פרטי חשבון או כרטיס. כסף עובר רק דרך ספק התשלומים.'})}
-    <button class="btn pri" data-act="chatSend">שלח הודעה</button>
+  return`<div class="card"><div class="who">${avatar(cpName(d,role))}<div><h3>צ׳אט עם ${esc(cpName(d,role))}</h3></div></div>
+    <div class="chat-terms">${dealTerms(d)}</div>
+    <div class="stack chatlog" id="chatLog" role="region" aria-label="הודעות הצ׳אט" tabindex="0">${msgs.length?msgs.map(m=>`<div class="bubble ${m.by===role?'mine':'theirs'}"><small>${m.by===role?'אני':RL[m.by]} · ${new Date(m.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</small>${esc(m.text)}</div>`).join(''):'<p class="small muted">עוד אין הודעות. כאן מדברים על פרטי ההשקעה.</p>'}</div>
+    ${open?`<div class="send">${field('הודעה','chatMsg','cf',S.cf||'',{hint:'בלי פרטי חשבון או כרטיס. כסף עובר רק דרך ספק התשלומים.'})}
+    <button class="btn pri" data-act="chatSend">שליחה</button></div>
     <button class="btn demo" data-act="demoChat">דמו: ${RL[other(role)]} עונה</button>`:'<p class="small muted">הצ׳אט נסגר.</p>'}</div>`;
 }
 const CHAT_DEMO={biz:['שלום! אשמח לספר על העסק. מה חשוב לך לדעת?','הכסף מיועד לציוד, ואפשר לקבוע ביקור בעסק.','אפשר לדבר על האחוז ועל התקופה. מה מתאים לך?'],
@@ -780,7 +905,7 @@ function closedBody(d,role){
     <div class="small num">רווח חוזי: ${fmt(r.con)} · חלק המשקיע (${t.pct}%): <b>${fmt(r.share)}</b></div>
     ${r.expl?`<div class="tiny muted">הסבר העסק לירידה ברווח: ${esc(r.expl)}</div>`:''}
     ${role==='inv'&&!r.audit?`<button class="btn" data-act="audit" data-arg="${i}">בקש בדיקת רו״ח מטעמי</button>`:''}</div>`).join('');
-  return`<div class="notice ok">העסקה נסגרה: החוזה נחתם והכסף הופקד.</div>
+  return`${hero('','העסקה נסגרה','החוזה נחתם והכסף הופקד.',role==='inv'?shopArt(bizById(d.bizId).sector):ART.inv)}
   <div class="card"><h3>${role==='inv'?'סטטוס ההשקעה':'סטטוס העסקה'}</h3>
    <div class="stats"><div class="stat"><span>הופקד</span><b class="num">${fmt(t.amount)}</b></div><div class="stat"><span>${role==='biz'?'נטו אחרי עמלה':'עמלה (משולמת מהעסק)'}</span><b class="num">${fmt(role==='biz'?t.amount-f:f)}</b></div>
    <div class="stat"><span>אחוז מהרווח החוזי</span><b class="num">${t.pct}%</b></div><div class="stat"><span>תקופה · דיווח</span><b>${t.term} שנים · ${esc(d.c.freq)}</b></div></div>
@@ -980,9 +1105,9 @@ try{va.voice=localStorage.getItem(VA_KEY)!=='off'}catch(e){}
 const va$live=new Map();          /* id -> sentence still waiting to be fully shown */
 let vaSeq=0,vaFresh=true,vaDog=0;
 /* Speaking rate (ms per weight unit) for each voice, learned as it is heard and kept for next time. */
-const VA_RATE_KEY='mvp-va-rate';
+const VA_RATE_KEY='mvp-va-rate2';
 let vaRates={};try{vaRates=JSON.parse(localStorage.getItem(VA_RATE_KEY)||'{}')||{}}catch(e){}
-const vaRate=()=>vaRates[vaVoiceId]||72;
+const vaRate=()=>vaRates[vaVoiceId]||64;
 function vaLearnRate(ms,units,voice){
   if(!(ms>900&&units>12))return;
   const r=Math.max(40,Math.min(160,ms/units)),old=vaRates[voice];
@@ -993,8 +1118,10 @@ function vaLearnRate(ms,units,voice){
 function vaHeardThrough(seg){if(seg.heard){vaLearnRate(seg.heard+60,seg.units,seg.voice);seg.heard=0}vaDone(seg)}
 const vaIsOpen=()=>$('#vaPanel').classList.contains('open');
 /* The four voices the platform offers. */
-const VA_VOICES=['buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice';
-let vaVoiceId='buttery';
+const VA_VOICES=['kid','buttery','airy','glassy','rounded'],VA_VOICE_KEY='mvp-va-voice3';
+let vaVoiceId='kid';
+/* Noam sounds young: a light voice, read a bit faster. Claude voices have no pitch control. */
+const VA_PACE=1.12;
 try{const v=localStorage.getItem(VA_VOICE_KEY);if(VA_VOICES.includes(v))vaVoiceId=v}catch(e){}
 /* What is read aloud. Symbols, lists and file names can make the voice change its accent, so they are spelled out or left out. */
 const VA_SAY={claude:'קלוד',pdf:'פי די אף',jpg:'ג׳ייפג',jpeg:'ג׳ייפג',png:'פי אן ג׳י',webp:'ווב פי',mb:'מגה',kyc:'זיהוי לקוח',mvp:'אב טיפוס',alt:'אלט',v:'וי'};
@@ -1030,11 +1157,21 @@ function vaHebrewVoice(){
   const all=window.speechSynthesis?speechSynthesis.getVoices():[];
   return all.find(x=>/^(he|iw)/i.test(x.lang))||(all.length?null:undefined);
 }
+/* The childlike voice is the device's own Hebrew voice, pitched up: Claude voices cannot change pitch.
+   Where there is no such voice, or it stays silent, Noam uses the light Claude voice, read faster. */
+let vaKidBroken=false;
+const vaKid=()=>vaVoiceId==='kid'&&!vaKidBroken&&!!vaHebrewVoice();
+const vaCloudVoice=()=>vaVoiceId==='kid'?'airy':vaVoiceId;
+const vaCloudPace=()=>vaVoiceId==='kid'?1.25:VA_PACE;
+function vaUtterance(text){
+  const u=new SpeechSynthesisUtterance(text),voice=vaHebrewVoice(),kid=vaVoiceId==='kid';
+  u.lang='he-IL';if(voice)u.voice=voice;u.pitch=kid?1.9:1.5;u.rate=kid?1.15:VA_PACE;return u;
+}
 function vaSpeakSegments(segs){
   if(!va.voice||va.listening||!vaIsOpen())return segs.forEach(vaCascade);
-  if(va.tts){
-    segs.forEach(g=>{g.voice=vaVoiceId;va$live.set(g.id,g)});vaWatch();
-    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaVoiceId,language:'he'}));
+  if(va.tts&&!vaKid()){
+    segs.forEach(g=>{g.voice=vaCloudVoice();va$live.set(g.id,g)});vaWatch();
+    const lines=segs.map(g=>({text:vaSpoken(g.text).slice(0,1900),id:g.id,voice:vaCloudVoice(),language:'he',rate:vaCloudPace()}));
     /* The first lines after a stop replace the old reading; later ones queue behind it. */
     const call=vaFresh?va.tts.speak(lines):va.tts.add(lines);vaFresh=false;
     call.then(()=>segs.forEach(g=>{if(va$live.has(g.id))vaHeardThrough(g)})).catch(e=>{
@@ -1048,12 +1185,16 @@ function vaSpeakSegments(segs){
   if(!window.speechSynthesis||voice===null)return segs.forEach(vaCascade);
   if(vaFresh)speechSynthesis.cancel();vaFresh=false;
   segs.forEach(g=>{
-    va$live.set(g.id,g);
-    const said=vaSpoken(g.text),u=new SpeechSynthesisUtterance(said);u.lang='he-IL';if(voice)u.voice=voice;
+    g.voice=vaVoiceId;va$live.set(g.id,g);
+    const said=vaSpoken(g.text),u=vaUtterance(said);
     let timer=0,t0=0,exact=false;
     u.onstart=()=>{t0=performance.now();vaWatch();vaReveal(g,1);timer=setInterval(()=>{if(!exact)vaProgress(g,performance.now()-t0)},80)};
     u.onboundary=e=>{exact=true;vaWatch();vaReveal(g,said.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length+1)};
-    u.onend=u.onerror=()=>{clearInterval(timer);vaDone(g)};
+    u.onend=()=>{clearInterval(timer);clearTimeout(silent);vaDone(g)};
+    u.onerror=e=>{clearTimeout(silent);if(e.error==='canceled'||e.error==='interrupted'){clearInterval(timer);vaDone(g)}else fail()};
+    const fail=()=>{clearInterval(timer);if(vaKid()&&va.tts){vaKidBroken=true;speechSynthesis.cancel();vaFresh=true;vaSpeakSegments([g])}else vaDone(g)};
+    /* Some views accept the request and never make a sound. */
+    const silent=vaKid()&&va.tts?setTimeout(()=>{if(!t0&&va$live.has(g.id)&&!speechSynthesis.speaking)fail()},2500):0;
     speechSynthesis.speak(u);
   });
   vaWatch();
@@ -1065,11 +1206,14 @@ function vaProgress(seg,ms){
   while(n<seg.words.length&&sum<=at)sum+=vaWordWeight(seg.words[n++]);
   vaReveal(seg,n);
 }
-const VA_SAMPLE='שלום, כאן נועם. ככה נשמע הקול הזה.';
+const VA_SAMPLE='היי היי! זה אני, נועם. ככה אני נשמע!';
 function vaTryVoice(){
+  vaStopSpeak();vaStatus('');
+  if(vaKid())return speechSynthesis.speak(vaUtterance(vaSpoken(VA_SAMPLE)));
+  if(vaVoiceId==='kid')vaStatus('אין כאן קול ילדותי, אז אשתמש בקול הקליל.');
   if(!va.tts)return;
-  vaStopSpeak();const voice=vaVoiceId;vaStatus('');
-  va.tts.speak(VA_SAMPLE,{voice,language:'he'})
+  const voice=vaCloudVoice();
+  va.tts.speak(VA_SAMPLE,{voice,language:'he',rate:vaCloudPace()})
     .then(({playedMs})=>vaLearnRate(playedMs,VA_SAMPLE.split(' ').reduce((n,w)=>n+vaWeight(w),0),voice))
     .catch(e=>{if(e&&e.code!=='stopped')vaStatus('לא הצלחתי להשמיע כרגע. נסו שוב.')});
 }
@@ -1130,12 +1274,49 @@ function vaSay(text,btn){
   if(!vaIsOpen())announce(text);
   return msg.d;
 }
+/* Noam's drawing is built from shape tests on a 40x46 pixel grid, with a dark outline around every part. */
+function noamSvg(){
+  const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+  const oval=(cx,cy,rx,ry)=>(x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
+  const box=(x0,y0,x1,y1,r)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&Math.hypot(Math.max(x0+r-x,0,x-(x1-r)),Math.max(y0+r-y,0,y-(y1-r)))<=r;
+  const part=(inside,fill)=>{let out='';
+    const has=(i,j)=>inside(i+.5,j+.5);
+    for(let j=-1;j<47;j++)for(let i=-1;i<41;i++){
+      if(has(i,j))out+=rect(i,j,1,1,fill||(!has(i-2,j-2)?'#6d8cff':!has(i+2,j+2)?'#1c2c9c':'#2f4cdb'));
+      else if(has(i-1,j)||has(i+1,j)||has(i,j-1)||has(i,j+1))out+=rect(i,j,1,1,'#0a1048');
+    }
+    return out};
+  const eye='#8fe9ff',px=list=>list.map(([x,y,w=1,h=1])=>rect(x,y,w,h,eye)).join('');
+  const face=(name,inner)=>'<g class="nm-face nm-'+name+'">'+inner+'</g>';
+  const calm=px([13,23].flatMap(x=>[[x,17],[x+1,18,2,1],[x+3,17]]));
+  return '<svg viewBox="0 0 40 46" focusable="false">'
+    +'<ellipse class="nm-shadow" cx="20" cy="44" rx="11" ry="1.6" fill="#000" opacity=".22"/><g class="nm-body">'
+    +part(box(19,4,21,9,0),'#0a1048')+'<g class="nm-orb">'+part(oval(20,3,2.6,2.6),'#8fe9ff')+'</g>'
+    +part(oval(15.5,40,3.6,2.4))+part(oval(24.5,40,3.6,2.4))
+    +'<g class="nm-arm-l">'+part(oval(11,33,2.6,4))+'</g>'
+    +part(box(13,28,27,38,5))+part(box(7,8,33,28,10))
+    +'<g class="nm-arm-r">'+part(oval(29,33,2.6,4))+'</g>'
+    +part(oval(6.5,18,3,5.5))+part(oval(33.5,18,3,5.5))
+    +part(box(10,12,30,24,4),'#0c1238')
+    +face('calm',calm)
+    +face('wave',[[13,3],[16,7],[19,9],[22,5],[25,3]].map(([x,h])=>rect(x,18.5-h/2,2,h,eye)).join(''))
+    +face('open',px([[14,16,3,4],[23,16,3,4]]))
+    +face('think',px([[14,17,2,2],[19,17,2,2],[24,17,2,2]]))
+    +'<g class="nm-blink">'+[[17,32,2],[20,31,4],[23,32,2]].map(([x,y,h])=>rect(x-.5,y,1.5,h,eye)).join('')+'</g>'
+    +'</g></svg>';
+}
+/* What Noam is doing now, shown on his face. Read from the same state the chat uses. */
+function noamMood(){
+  const mood=va.listening?'listen':va$live.size?'talk':$('#vaLog .va-msg:not(.wait) .va-dots')?'think':'idle';
+  document.querySelectorAll('[data-noam]').forEach(n=>{if(n.dataset.mood!==mood)n.dataset.mood=mood});
+}
+function noamInit(){const svg=noamSvg();document.querySelectorAll('[data-noam]').forEach(n=>n.innerHTML=svg);noamMood();setInterval(noamMood,150)}
 function vaStatus(t){$('#vaStatus').textContent=t||''}
 
 function vaOpen(focus=true){
   if(!vaIsOpen()){
     const p=$('#vaPanel');p.classList.add('open');p.offsetWidth;$('#vaFab').setAttribute('aria-expanded','true');
-    if(!$('#vaLog').children.length)vaSay(`היי, אני ${VA_NAME}. נעים להכיר. אני כאן איתך, אז אפשר פשוט לדבר איתי: לשאול, לבקש שאקח אותך למקום מסוים, או שאציץ במסמכים. מה הביא אותך לכאן?`);
+    if(!$('#vaLog').children.length)vaSay(`היי! אני ${VA_NAME}, איזה כיף שבאת! אפשר לשאול אותי דברים, לבקש שאקח אותך לאנשהו, או שאציץ במסמכים. אז מה עושים היום?`);
   }
   if(focus)$('#vaInput').focus({preventScroll:true});
 }
@@ -1199,7 +1380,7 @@ function vaNext(){
   const act=myDeals(role).find(d=>['negotiating','contract','signed'].includes(d.status));
   if(act)return vaSay(`העסקה עם ${cpName(act,role)} מחכה לך. נפתח אותה יחד?`,open(act));
   if(role==='inv'){go({tabInv:'feed',screen:null});vaPoint('.swc');return vaSay('עכשיו החלק הנחמד: להכיר עסקים. אם משהו מדבר אליך, ״מעוניין״. אם לא, ״דלג״. אין שום לחץ.')}
-  vaSay('כרגע שום דבר לא מחכה לך. אפשר לנשום.');
+  vaSay('וואו, הכול מסודר! כרגע שום דבר לא מחכה לך.');
 }
 
 /* --- explanations --- */
@@ -1317,7 +1498,7 @@ function vaLocal(q){
   if(has(/מה עכשיו|מה הלאה|הצעד הבא|השלב הבא|מה (צריך |עלי |כדאי )?לעשות|איך ממשיכים|תקוע/)){vaNext();return true}
   if(has(/מה (אפשר|אתה יכול|את יכולה)|^עזרה$|^הוראות$/)){vaSay('כל מה שנוח לך להגיד. למשל ״קח אותי למתעניינים״, ״אני רוצה להשקיע״, ״בדוק את המסמכים״ או ״הגדל טקסט״. ואפשר גם סתם לשאול אותי משהו.');return true}
   if(has(/(תחתום|חתום בשמי|תשלם|תבצע הפקדה|תעביר כסף|תאשר|תדחה|תשלח לאימות|תגיש)/)){vaSay('את זה אני משאיר לך, כי זו החלטה שלך. רוצה שאראה לך איפה הכפתור?',{label:'כן, תראה לי',run:vaNext});return true}
-  if(has(/הגדל.*(טקסט|כתב|גופן)|(טקסט|כתב) גדול/)){$('[data-a11y="bigger"]').click();vaSay('הגדלתי לך. ככה יותר נוח?');return true}
+  if(has(/הגדל.*(טקסט|כתב|גופן)|(טקסט|כתב) גדול/)){$('[data-a11y="bigger"]').click();vaSay('טה־דם, הגדלתי! ככה יותר נוח?');return true}
   if(has(/הקטן.*(טקסט|כתב|גופן)/)){$('[data-a11y="smaller"]').click();vaSay('הקטנתי. ככה טוב?');return true}
   if(has(/ניגודיות/)){$('[data-a11y-opt="contrast"]').click();vaSay(A11Y.contrast?'שמתי ניגודיות גבוהה.':'החזרתי את הצבעים הרגילים.');return true}
   if(has(/נגישות/)){if(has(/הצהר/)){vaSay('הנה הצהרת הנגישות.');stOpen()}else{vaSay('פתחתי לך את תפריט הנגישות.');a11yOpen()}return true}
@@ -1337,9 +1518,9 @@ function vaLocal(q){
   if(has(/מסמכים|להעלות|העלאה|העלאת/)){
     go({role:'biz',screen:null,tabBiz:'profile'});
     vaPoint('[data-file="reg"]');vaSay('פה מעלים את המסמכים. אחרי שתעלה, אציץ בקובץ.');return true}
-  if(has(/^(ה)?(חזרה|אחורה)$|חזור|תחזור/)){go({screen:null});vaSay('חזרנו.',null);return true}
-  if(has(/^(היי|שלום|בוקר טוב|ערב טוב|הי)( |$)/)){vaSay('היי! מה נשמע? במה אוכל לעזור לך?');return true}
-  if(has(/תודה/)){vaSay('בשמחה. אני פה.');return true}
+  if(has(/^(ה)?(חזרה|אחורה)$|חזור|תחזור/)){go({screen:null});vaSay('הופ, חזרנו!',null);return true}
+  if(has(/^(היי|שלום|בוקר טוב|ערב טוב|הי)( |$)/)){vaSay('היייי! מה קורה? במה עוזרים?');return true}
+  if(has(/תודה/)){vaSay('בכיף גדול! אני פה.');return true}
   const f=general&&VA_FAQ.find(x=>x[0].test(t));if(f){vaSay(f[1]);return true}
   return false;
 }
@@ -1358,7 +1539,7 @@ async function vaAsk(q){
   if(!va.sample)return vaSay('על זה אין לי תשובה טובה כרגע. אבל על עמלה, סיכון או החזרים אשמח לדבר, ואפשר גם לשאול אותי ״מה עכשיו״.');
   va.busy&&va.busy.abort();const ctl=va.busy=new AbortController(),ep=va.epoch;
   const rules=`את/ה ${VA_NAME}, העוזר הקולי בפלטפורמה (אב־טיפוס) שמחברת בין עסקים קטנים בירושלים למשקיעים פרטיים. המטרה: שהמשתמש לא ירגיש אבוד. `+
-    `דבר/י כמו אדם שמשוחח עם אדם אחד, לא כמו מדריך: בגוף ראשון, בפנייה ביחיד ובניסוח שמתאים לכל מגדר, בעברית מדוברת וחמה. קודם להגיב למה שנאמר ולענות ישר, בלי רשימות, כותרות או ״שלבים״. עד 5 משפטים קצרים, בלי Markdown כי התשובה מוקראת. לסיים בשאלה או הצעה קצרה אחת. `+
+    `דבר/י כמו אדם שמשוחח עם אדם אחד, לא כמו מדריך: בגוף ראשון, בפנייה ביחיד ובניסוח שמתאים לכל מגדר, בעברית מדוברת, פשוטה ושובבה, כמו דמות צעירה, סקרנית ונלהבת: משפטים קצרצרים, מילים קלות, ומדי פעם ״יש!״ או ״וואו״. בענייני כסף, סיכון וחוזה לדבר ברור ומדויק, בלי בדיחות. קודם להגיב למה שנאמר ולענות ישר, בלי רשימות, כותרות או ״שלבים״. עד 5 משפטים קצרים, בלי Markdown כי התשובה מוקראת. לסיים בשאלה או הצעה קצרה אחת. `+
     `מותר ורצוי לחשב דוגמאות מספריות ולהציג את ההנחות: החזר שנתי = אחוז × רווח חוזי שנתי; ההחזר שנתי ולא חודשי; סכום ההשקעה לבדו לא קובע אותו; אין בפלטפורמה נתוני רווח, ומחזור אינו רווח. `+
     `אל תמליץ/י על עסק מסוים ואל תבטיח/י תשואה. אזהרת סיכון: משפט אחד לכל היותר, פעם אחת. אל תמציא/י יכולות או נתונים. אינך חותם, משלם או מאשר בשם המשתמש. `+
     `מסכים: בעל עסק: פרופיל, מתעניינים, עסקאות. משקיע: גילוי, העסקאות שלי, פרופיל (טווחים). כדי להציע כפתור מעבר, הוסף/י בסוף התשובה תג אחד או שניים מתוך: [[feed]] [[invprofile]] [[mine]] [[bizprofile]] [[leads]] [[deals]] [[fill]] (למלא פרטי דוגמה בהרשמה).\n`+
@@ -1556,4 +1737,6 @@ function vaInit(){
 a11yApply();
 render();
 vaInit();
+noamInit();
+window.speechSynthesis&&speechSynthesis.getVoices();
 </script>
