@@ -244,35 +244,60 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
   --bg:#0B2036;--surface:#132F4A;--surface2:#1C3D5C;--ink:#F2F7FB;--muted:#B4C6D6;--line:#33536F;--field:#7F9DB6;--accent:#FF8A73;--accent-ink:#2B0B05;--accent-soft:#4B3442;
   --brand:#081A2D;--stat:#1D4568;--av:#FFD27A;--av-ink:#0B2036;--sky:#0B2036;--on-sky:#fff}
 /* A business signing up keeps the navy of the first screen, and gets its own line of text. */
-[data-world=biz] body:is([data-step=signup],[data-step=verify]){--accent:light-dark(#0B2036,#5CC7CF);--on-sky:light-dark(#0B2036,#FFE9D2)}
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]){--accent:light-dark(#0B2036,#5CC7CF);--on-sky:light-dark(#0B2036,#FFE9D2)}
 [data-world=biz] body[data-step=signup] main h1{font-size:26px}
 .hero .sub-biz,[data-world=biz] body:is([data-step=signup],[data-step=verify]) .sub-any{display:none}
 [data-world=biz] body:is([data-step=signup],[data-step=verify]) .sub-biz{display:block}
 /* The business sign-up and code cards: glass with a shop awning on top. In sign-up also a numbered bridge stone per field that is laid
    (.done, set by paintScene) once the field is filled. The icons' brown works on both the light and dark field. */
-[data-world=biz] body:is([data-step=signup],[data-step=verify]) main{--bad:light-dark(#8E1F16,#F5A098);--muted:light-dark(#3B474F,#C9D6D6);--field:light-dark(#87746A,#8AA5AC);padding-top:62px;border-top:0;
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main{--bad:light-dark(#8E1F16,#F5A098);--muted:light-dark(#3B474F,#C9D6D6);--field:light-dark(#87746A,#8AA5AC);padding-top:62px;border-top:0;
   background:linear-gradient(160deg,light-dark(rgba(255,255,255,.93),rgba(24,53,64,.94)),light-dark(rgba(255,240,224,.84),rgba(24,53,64,.8)));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-[data-world=biz] body:is([data-step=signup],[data-step=verify]) main::before{content:"";position:absolute;inset:-12px 0 auto;height:54px;border-radius:14px 14px 0 0;filter:drop-shadow(0 4px 4px rgba(60,20,0,.28));
-  background:repeating-linear-gradient(90deg,#C8402F 0 calc(100%/11),#FFF6EA 0 calc(200%/11));
-  --m:linear-gradient(#000 0 0) top/100% 39px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 38px/calc(100%/11) 16px repeat-x;-webkit-mask:var(--m);mask:var(--m)}
-[data-world=biz] body[data-step=signup] main form{gap:18px;counter-reset:stone}
-[data-world=biz] body[data-step=signup] main form>:is(label,.fld,.err){position:relative;padding-inline-start:50px}
-[data-world=biz] body[data-step=signup] main form>:is(label,.fld){counter-increment:stone}
-[data-world=biz] body[data-step=signup] main form>:is(label,.fld)::before{content:counter(stone);content:counter(stone)/"";position:absolute;inset-inline-start:0;top:0;z-index:1;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main::before{content:"";position:absolute;inset:-12px 0 auto;height:54px;border-radius:14px 14px 0 0;filter:drop-shadow(0 4px 4px rgba(60,20,0,.28));
+  background:repeating-linear-gradient(90deg,#C8402F 0 calc(100%/var(--k,11)),#FFF6EA 0 calc(200%/var(--k,11)));
+  --m:linear-gradient(#000 0 0) top/100% 39px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 38px/calc(100%/var(--k,11)) 16px repeat-x;-webkit-mask:var(--m);mask:var(--m)}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form{gap:18px;counter-reset:stone}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form>:is(label,.fld,.err,.grp){position:relative;padding-inline-start:50px}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form>:is(label,.fld,.grp){counter-increment:stone}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form>:is(label,.fld,.grp)::before{content:counter(stone);content:counter(stone)/"";position:absolute;inset-inline-start:0;top:0;z-index:1;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
   font-weight:800;background:var(--surface);color:var(--ink);border:2px dashed var(--field);transition:background .3s,scale .3s}
-[data-world=biz] body[data-step=signup] main form>:is(label,.fld,.err)::after{content:"";position:absolute;inset-inline-start:16px;top:0;bottom:-18px;width:4px;background:repeating-linear-gradient(light-dark(#B98D6C,#8AA5AC) 0 5px,#0000 5px 10px)}
-[data-world=biz] body[data-step=signup] main form>.done::before{content:"✓";content:"✓"/"";background:#A9472B;color:#fff;border:2px solid #A9472B;scale:1.08}
-[data-world=biz] body[data-step=signup] main form>.done::after{background:#A9472B}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form>:is(label,.fld,.err,.grp)::after{content:"";position:absolute;inset-inline-start:16px;top:0;bottom:-18px;width:4px;background:repeating-linear-gradient(light-dark(#B98D6C,#8AA5AC) 0 5px,#0000 5px 10px)}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form>.done::before{content:"✓";content:"✓"/"";background:#A9472B;color:#fff;border:2px solid #A9472B;scale:1.08}
+[data-world=biz] body:is([data-step=signup],[data-step=biz]) main form>.done::after{background:#A9472B}
 [data-world=biz] body[data-step=signup] main input{min-height:50px;border:1.5px solid var(--field);border-radius:999px;padding-right:46px;background:var(--surface) no-repeat right 16px center/20px}
-[data-world=biz] body:is([data-step=signup],[data-step=verify]) main [aria-invalid=true]{border:2px solid var(--bad)}
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main [aria-invalid=true]{border:2px solid var(--bad)}
 [data-world=biz] body[data-step=signup] main #name{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387746A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c1-5 4-7 8-7s7 2 8 7'/></svg>")}
 [data-world=biz] body[data-step=signup] main #email{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387746A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 7 9-7'/></svg>")}
 [data-world=biz] body[data-step=signup] main #pw{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387746A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/></svg>")}
-[data-world=biz] body:is([data-step=signup],[data-step=verify]) main :is(.pri,#resend,input.code){border-radius:999px}
-[data-world=biz] body:is([data-step=signup],[data-step=verify]) main button.pri{box-shadow:0 8px 20px rgba(11,32,54,.3)}
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main :is(.pri,#resend,input.code){border-radius:999px}
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main button.pri{box-shadow:0 8px 20px rgba(11,32,54,.3)}
 /* On a phone the card covers the water, which would show through as grey. */
-@media (max-width:759.98px){[data-world=biz] body:is([data-step=signup],[data-step=verify]) main{background-color:light-dark(#FFEBD8,#183540)}}
-@media (min-width:760px){[data-world=biz] body:is([data-step=signup],[data-step=verify]) main{border:1.5px solid light-dark(rgba(255,255,255,.9),#3A5D68);border-top:0;margin-top:32px}[data-world=biz] body:is([data-step=signup],[data-step=verify]) main::before{inset-inline:-12px}}
+@media (max-width:759.98px){[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main{background-color:light-dark(#FFEBD8,#183540)}}
+@media (min-width:760px){[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main{border:1.5px solid light-dark(rgba(255,255,255,.9),#3A5D68);border-top:0;margin-top:32px}[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz]) main::before{inset-inline:-12px}}
+/* The business profile: the same card, wider, over the fixed scene; its three groups are the stones. */
+[data-world=biz] body[data-step=biz] .bar{background:none;padding-bottom:0}[data-world=biz] body[data-step=biz] .bar .logo{color:var(--on-sky)}
+[data-world=biz] body[data-step=biz] main{position:relative;background-color:light-dark(rgba(255,235,216,.7),rgba(24,53,64,.7))}
+[data-world=biz] body[data-step=biz] form{gap:30px;margin-top:24px}
+[data-world=biz] body[data-step=biz] .grp{border:0;margin:0;padding-block:0}[data-world=biz] body[data-step=biz] .grp h2{line-height:36px}
+[data-world=biz] body[data-step=biz] :is(input,select,textarea){border:1.5px solid var(--field);border-radius:999px;min-height:50px;padding-inline:18px}
+[data-world=biz] body[data-step=biz] select{appearance:none;padding-left:42px;background:var(--surface) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387746A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") no-repeat left 16px center/18px}
+[data-world=biz] body[data-step=biz] textarea{border-radius:22px;padding-block:12px}
+@media (min-width:600px){[data-world=biz] body[data-step=biz] main{--k:19}}
+/* The card investors will see, filled in while the owner types (paintPreview). Beside the form, or before its button on a phone. */
+.pv h2{margin:0 0 8px;font-size:17px;line-height:1.3}
+.pv .c{border-radius:18px;overflow:hidden;background:#132F4A;color:#F2F7FB;box-shadow:0 10px 26px rgba(11,32,54,.35)}
+.pv svg{display:block;width:100%;height:130px;transition:opacity .4s,filter .4s}.pv .dark svg{opacity:.35;filter:grayscale(1)}
+.pv .in{padding:14px 16px 16px;display:grid;gap:10px}
+.pv .in p{margin:0;color:inherit;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.pv .in .n{font-size:21px;font-weight:800;line-height:1.2}.pv .in .q,.pv .two-n span{color:#B4C6D6;font-size:14px}
+.pv .two-n{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pv .two-n div{background:#1C3D5C;border-radius:10px;padding:8px 10px}.pv .two-n b{display:block;font-size:19px;overflow-wrap:anywhere}
+.pv i{font-style:normal;font-weight:400;color:#A3BACD;border-bottom:2px dashed #557591}
+@media (min-width:740px){
+  [data-world=biz] body[data-step=biz] main{max-width:1060px}
+  [data-world=biz] body[data-step=biz] form{grid-template-columns:minmax(0,1fr) 262px;column-gap:26px}
+  [data-world=biz] body[data-step=biz] form>*{grid-column:1}
+  [data-world=biz] body[data-step=biz] form>.pv{grid-column:2;grid-row:1/span 4;position:sticky;top:16px;align-self:start}
+}
+@media (min-width:740px) and (max-width:1000px){[data-world=biz] body[data-step=biz] .two{grid-template-columns:1fr}[data-world=biz] body[data-step=biz] .two>*{grid-column:1!important;grid-row:auto!important}}
 .w-biz,.w-inv{background:var(--sky);color:var(--on-sky)}
 [data-world=inv] main,[data-world=inv] .panel{box-shadow:0 0 0 1px #3E6385}
 [data-world=inv] body[data-step=home] main{box-shadow:none}
@@ -317,7 +342,8 @@ body[data-step=home] main>.note{background:var(--surface);border-radius:12px;pad
 :is([data-world=biz],[data-world=inv]) .steps li{border:0;padding:0;position:relative}
 .steps .t{display:block;padding:8px 4px 0}
 .me{display:none;position:absolute;left:50%;translate:-50% 0}
-[data-world=biz] .me.b{display:block;width:30px;height:44px;top:-33px}
+[data-world=biz] .me.b{display:block;width:26px;height:76px;top:-67px;overflow:visible}
+[data-world=biz] .steps{padding-top:62px}
 [data-world=inv] .me.i{display:block;width:30px;height:38px;top:-26px}
 /* A deal: the two sides, and whether they are connected yet. */
 .join{display:flex;align-items:center;gap:0}
@@ -721,7 +747,8 @@ const seg = on => `<svg class="seg b" viewBox="0 0 100 44" preserveAspectRatio="
   ? '<path d="M0 14h100v30h-10v-4a40 20 0 0 0-80 0v4h-10z" fill="#E08A5B"/><path d="M0 9h100v7h-100z" fill="#B65F3E"/>'
   : '<path class="off" d="M0 12h100M10 44v-4a40 20 0 0 1 80 0v4"/>'}</svg><svg class="seg i" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${on
   ? '<path class="leg halo" d="M0 34h24l26-20 26 20h24"/><path class="leg" d="M0 34h24l26-20 26 20h24"/>' : '<path class="off" d="M0 34h24l26-20 26 20h24"/>'}</svg>`;
-const ME = `<svg class="me b" viewBox="0 0 30 44" aria-hidden="true"><path d="M11 43v-10M19 43v-10" stroke="var(--ink)" stroke-width="5"/><path d="M5 35v-11a10 10 0 0 1 20 0v11z" fill="#C4513A"/><path d="M10 25h10v10h-10z" fill="#fff"/><circle cx="15" cy="9" r="8" fill="#8F5A3C"/><path d="M6 9a9 9 0 0 1 18 0q-9-5-18 0z" fill="#1E1410"/></svg><svg class="me i" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38c-10-12-14-16-14-23a14 14 0 0 1 28 0c0 7-4 11-14 23z" fill="#FFD27A"/><circle cx="15" cy="11" r="4.5" fill="#0B2036"/><path d="M7 23a8 7 0 0 1 16 0z" fill="#0B2036"/></svg>`;
+/* The shop owner of the scene, standing on the step the business is at. */
+const ME = `<svg class="me b" viewBox="473 80 30 88" aria-hidden="true">${document.querySelector('.hero .w2').innerHTML}</svg><svg class="me i" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38c-10-12-14-16-14-23a14 14 0 0 1 28 0c0 7-4 11-14 23z" fill="#FFD27A"/><circle cx="15" cy="11" r="4.5" fill="#0B2036"/><path d="M7 23a8 7 0 0 1 16 0z" fill="#0B2036"/></svg>`;
 /* Two sides of a deal: the middle is open until the business approves. */
 const join = (name, on) => `<div class="join" aria-hidden="true">${avatar(st.profile.row.name)}<span class="segs">${[1, on, 1].map(x => `<span>${seg(x)}</span>`).join('')}</span>${avatar(name)}</div>`;
 
@@ -851,6 +878,7 @@ const VIEWS = {
       ${field('turnover', 'מחזור שנתי משוער (₪)', 'number', { attrs: 'min="0" step="1000" inputmode="numeric"', val: r.annual_turnover && Number(r.annual_turnover) })}
       ${area('desc', 'על העסק', { val: r.description })}
       ${area('strengths', 'חוזקות', { hint: 'למשל: לקוחות קבועים, מיקום ברחוב ראשי', val: r.strengths })}`, 'לא חובה, אבל עוזר למשקיעים להכיר אותך.')}
+      <aside class="pv" aria-labelledby="pv-t"><h2 id="pv-t">כך המשקיעים יראו את העסק</h2><div class="c" id="pv"></div></aside>
       ${busyBtn(st.editing ? 'שמירת הפרופיל' : 'שמירה והמשך למסמכים', 'שומרים…')}
     </form>
     <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
@@ -1133,9 +1161,25 @@ const VIEWS = {
     ${who()}`; },
 };
 
+/* The investors' card for what is in the business form right now; what is still missing is marked, and the shop is dark until its line of business is chosen. */
+function paintPreview() {
+  const box = document.getElementById('pv'), v = keep(); if (!box) return;
+  const t = (id, empty, show = esc) => v[id]?.trim() ? show(v[id].trim()) : empty && `<i>${empty}</i>`;
+  box.classList.toggle('dark', !v.sector);
+  box.innerHTML = `${shopArt(v.sector)}<div class="in"><p class="n">${t('bname', 'שם העסק')}</p>
+    <p class="q">${t('sector', 'תחום')} · ${t('hood', 'שכונה')}</p>
+    <div class="two-n"><div><span>מבקש</span><b>${t('amount', 'סכום', money)}</b></div><div><span>מציע מהרווח</span><b>${t('pct', 'אחוז', x => Number(x) + '%')}</b></div></div>
+    <p><b>ייעוד הכסף:</b> ${t('purpose', 'למה צריך את הכסף')}</p>
+    ${t('desc', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
+    ${t('turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}</div>`;
+}
+
 /* How much of the sign-up scene is built: one step per field that is filled in correctly. The code screen shows all of it. */
 function paintScene() {
   const hero = document.querySelector('.hero');
+  /* In the business profile each group is a stone, laid when all of its fields are filled. */
+  if (st.step === 'biz') paintPreview();
+  if (st.step === 'biz') for (const g of app.querySelectorAll('.grp')) g.classList.toggle('done', [...g.querySelectorAll('input,select,textarea')].every(i => i.value.trim() && !i.validity.rangeUnderflow && !i.validity.rangeOverflow));
   if (!document.body.hasAttribute('data-auth')) { hero.dataset.p = 3; return; }
   const v = keep(), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v.email || '').trim());
   const done = { name: !!v.name?.trim(), email: mail, pw: v.pw?.length >= MIN_PW };
