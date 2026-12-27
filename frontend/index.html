@@ -6,7 +6,7 @@
 <title>MiniVest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@430,8&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -310,8 +310,15 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 .side .scene{flex:1;min-height:150px;height:150px;transition:scale .6s ease;transform-origin:50% 100%}
 .side:hover .scene{scale:1.04}
 .side.w-biz{--on-sky:light-dark(#0B2036,#FFE9D2);--accent:light-dark(#0B2036,#5CC7CF)}
-.side.w-inv{--on-sky:#FFE6C7}
-.side.w-inv b{color:#FFF1EA;text-shadow:0 0 3px #FF8A73,0 0 12px #FF5A43,0 0 30px #FF5A43,0 0 60px rgb(255 90 67/.6)}
+.side.w-inv{--on-sky:#C9DDF0;--accent:#A9DDFF;--accent-ink:#0B2036}
+/* The investors' heading comes out of an old dot-matrix printer, one letter at a time (--n), with the print head running ahead of it.
+   Without motion it is simply there. */
+.side .print{font-family:Handjet,Heebo,Arial,sans-serif;font-weight:430;font-variation-settings:'ELSH' 8;font-size:clamp(46px,6.6vw,92px);line-height:calc(clamp(32px,5vw,68px)*1.05);color:#EAF7FF;text-shadow:0 0 3px #8FD3FF,0 0 12px #2F9BFF,0 0 32px #2F9BFF}
+.print i{font-style:normal;position:relative;animation:print .01s linear calc(.5s + var(--n)*.12s) backwards}
+.print i::after{content:'';position:absolute;inset-inline-start:100%;bottom:.12em;width:.3em;height:.62em;background:#A9DDFF;box-shadow:0 0 14px #2F9BFF;opacity:0;animation:head .12s linear calc(.5s + var(--n)*.12s)}
+.print i:last-child::after{animation:head .5s linear calc(.5s + var(--n)*.12s) 4}
+@keyframes print{from{opacity:0}to{opacity:1}}
+@keyframes head{0%,60%{opacity:1}61%,100%{opacity:0}}
 button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 @media (min-width:760px){.sides{grid-template-columns:1fr 1fr}.side .d{min-height:2lh}}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
@@ -680,7 +687,7 @@ const VIEWS = {
       <p>כבר יש לך חשבון? <button class="link" data-go="signin">להתחברות</button></p></div>
     <div class="sides">
       <button class="side w-biz" type="button" data-world="biz" data-p="3"><span class="tx"><b>יש לי עסק</b><span class="d">משקיע פרטי נותן לכם כסף לעסק, ואתם נותנים לו אחוז קבוע מהרווח השנתי. העסק נשאר שלכם.</span><span class="cta">הרשמה לבעלי עסקים</span></span>${scene('biz')}</button>
-      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b>אני רוצה להשקיע</b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${scene('inv')}</button>
+      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b class="print"><span class="sr-only">אני רוצה להשקיע</span><span aria-hidden="true">${[...'אני רוצה להשקיע'].map((c, n) => `<i style="--n:${n}">${c}</i>`).join('')}</span></b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו.</span><span class="cta">הרשמה למשקיעים</span></span>${scene('inv')}</button>
     </div>`,
 
   signup: () => `
