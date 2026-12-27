@@ -4,17 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MiniVest – הרשמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
   --bg:light-dark(#E9EFEC,#0C1311); --surface:light-dark(#FFFFFF,#18241F); --surface2:light-dark(#EDF3F1,#1F2E29);
-  --ink:light-dark(#12201C,#E6F0EC); --muted:light-dark(#586966,#9DB0AA); --line:light-dark(#B9C7C3,#3A4D47);
+  --ink:light-dark(#12201C,#E6F0EC); --muted:light-dark(#586966,#9DB0AA); --line:light-dark(#B9C7C3,#3A4D47); --field:light-dark(#6E827C,#7A938B);
   --accent:light-dark(#0C6A58,#3FC0A4); --accent-ink:light-dark(#FFFFFF,#06201A); --accent-soft:light-dark(#D9EFE8,#173A32);
   --bad:light-dark(#B0342A,#F08A80); --bad-soft:light-dark(#F7DEDA,#3C1A17); --good:light-dark(#17703A,#6FD598); --good-soft:light-dark(#D9EFE0,#143323);
   --warn:light-dark(#7A5200,#F2C46D); --warn-soft:light-dark(#FBEFD5,#3A2D12);
 }
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:24px 16px}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:24px 16px}
 main{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
 .brand{font-weight:700;color:var(--accent);margin:0 0 4px}
 h1{font-size:28px;line-height:1.15;margin:0 0 6px}
@@ -24,13 +27,13 @@ p{margin:0 0 16px;color:var(--muted)}
 form{display:grid;gap:14px}
 label{display:grid;gap:4px;font-weight:600}
 .hint{font-weight:400;font-size:14px;color:var(--muted)}
-input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--field);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
 input[type=file]{font-size:14px;padding:6px}
 textarea{resize:vertical}
 [aria-invalid=true]{border-color:var(--bad)}
 input.code{font-size:24px;letter-spacing:.4em;text-align:center;direction:ltr}
 input[type=email],input[type=password],input[type=number],input.ltr{direction:ltr;text-align:right}
-button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--field);background:var(--surface);color:var(--ink);cursor:pointer}
 button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button.danger{color:var(--bad);border-color:var(--bad)}
 button.link{border:0;background:none;color:var(--accent);text-decoration:underline;padding:10px 4px}
@@ -93,6 +96,143 @@ button.item b{font-weight:700}
 .ask span{font-size:13px;color:var(--muted)}
 .ask b{font-size:20px}
 .deck{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pw{position:relative;display:block}
+.pw input{padding-left:84px}
+.pw button{position:absolute;left:0;top:0;bottom:0;border:0;background:none;color:var(--accent);font-size:14px;padding:0 14px}
+.fld{display:grid;gap:4px}
+.err{color:var(--bad);font-size:14px;font-weight:500;margin-top:-8px}
+.fld .err{margin-top:0}
+[aria-invalid=true]{border-width:2px}
+
+/* Screens after sign-in: a green bar on top and one card; the profile and document forms get a wider card split into groups. */
+body:not([data-auth]){grid-template:auto 1fr/minmax(0,1fr);padding:0;place-items:start center}
+.bar{width:100%;background:#0C5647;padding:14px max(20px,calc((100% - 720px)/2))}
+.bar .logo{margin:0}
+[data-auth] .bar{display:none}
+main .brand{display:none}
+body:not([data-auth]) main{width:calc(100% - 32px);margin:28px 0 40px}
+body:is([data-step=role],[data-step=biz],[data-step=inv],[data-step=docs]) main{max-width:720px;padding:clamp(20px,4vw,36px)}
+main h1{font-weight:800}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 26px;padding:0;font-size:14px;color:var(--muted)}
+.steps li{border-top:5px solid var(--line);border-radius:3px;padding-top:6px;line-height:1.3}
+.steps .done{border-color:var(--accent)}
+.steps [aria-current]{border-color:#D79A1E;color:var(--ink);font-weight:700}
+.grp{border-top:1px solid var(--line);padding-top:20px;margin-top:8px;display:grid;gap:14px}
+.grp h2{font-size:20px;margin:0}
+.grp>p{margin:-10px 0 0;font-size:15px}
+.two{display:grid;gap:14px;align-items:end}
+/* Side-by-side fields: an error sits in the row below, in its own field's column. */
+.pair>label:first-child,.pair>label:first-child+.err{grid-column:1}.pair>label:not(:first-child),.pair>label:not(:first-child)+.err{grid-column:2}
+.pair>label{grid-row:1}.pair>.err{grid-row:2}
+@media (min-width:600px){
+  .two,.choices{grid-template-columns:1fr 1fr}
+  .two>label:first-child,.two>label:first-child+.err{grid-column:1}.two>label:not(:first-child),.two>label:not(:first-child)+.err{grid-column:2}
+  .two>label{grid-row:1}.two>.err{grid-row:2}
+}
+main button.pri[type=submit]{font-size:17px;min-height:50px}
+.choice svg{width:100%;height:150px;border-radius:8px;margin-bottom:10px;display:block}
+.choice b{font-size:20px}
+main .choice{align-content:start}
+.choice .go{color:var(--accent);font-weight:700;font-size:16px;margin-top:6px}
+.checks label:has(input){border:1px solid var(--field);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
+.checks label:has(:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.checks{gap:8px}.checks input{accent-color:var(--accent)}
+.grp fieldset{border:0;padding:0}.grp legend{padding:0}
+.grp .doc{padding:16px;gap:8px}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:8px;background:var(--accent-soft);color:var(--ink);padding:6px 14px;margin-inline-end:10px;cursor:pointer}
+
+/* The account's home: a status banner, then panels; the profile details sit beside them on wide screens. */
+body[data-step=home] main{max-width:960px;background:none;border:0;padding:0}
+body[data-step=home] h1{margin-bottom:16px}
+main h1{text-wrap:balance}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,26px);margin:0 0 16px}
+.panel>h2,.chat-head h1{font-size:22px;font-weight:800;margin:0 0 14px}
+.panel .steps{margin:0}
+.panel>:last-child{margin-bottom:0}
+.stat{display:grid;grid-template-columns:minmax(0,1fr);border-radius:16px;overflow:hidden;margin:0 0 16px;background:#0C5647;color:#fff}
+.stat>div{padding:clamp(20px,3vw,30px)}
+.stat h2{font-size:clamp(22px,3vw,28px);line-height:1.2;font-weight:800;margin:0 0 6px}
+.stat p{color:#D5EBE4;margin:0}
+.stat svg{display:none}
+.stat .btns{margin-top:16px}
+.stat button{background:#F3C969;border-color:#F3C969;color:#2B2005}
+.stat :focus-visible{outline-color:#fff}
+.stat.wait{background:#F3C969;color:#2B2005}.stat.wait p{color:#453509}
+.stat.wait button{background:#2B2005;border-color:#2B2005;color:#fff}
+.stat.wait :focus-visible{outline-color:#2B2005}
+.stat.back{background:#8C2B22}.stat.back p{color:#FBE3E0}
+@media (min-width:720px){
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
+  .stat{grid-template-columns:minmax(0,1fr) 260px}
+  .stat svg{display:block;width:100%;height:100%;min-height:150px}
+}
+.cols dl{grid-template-columns:minmax(0,1fr);gap:0}
+.cols dt{font-size:14px}.cols dd{font-weight:600;margin:0 0 10px}
+.deal{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.deal.ask-me{border:2px solid var(--accent)}
+.deal p{margin:0;font-size:15px}
+.who{display:flex;align-items:center;gap:12px}
+.who>div{flex:1}.who b{display:block;font-size:18px;line-height:1.25}
+.who .hint{display:block}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:#0C5647;color:#fff;font-size:21px;font-weight:800}
+.terms{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
+.terms span{font-size:13px;color:var(--muted)}
+.terms b{display:block;font-size:20px;line-height:1.2;color:var(--ink)}
+
+/* The investor's feed: one large card. The answers come after it, so the risk note is read first. */
+body[data-step=feed] main{max-width:640px;padding:clamp(18px,3vw,30px)}
+body[data-step=feed] .card{padding:0;overflow:hidden;border-radius:18px}
+.card.more{box-shadow:0 9px 0 -4px var(--surface2),0 10px 0 -3px var(--field)}
+.card>svg{display:block;width:100%;height:clamp(150px,32vw,200px)}
+.card .in{padding:18px 20px 6px}
+.card .in h2{font-size:26px;font-weight:800;line-height:1.2;padding:0}
+.card .ask b{font-size:clamp(19px,5.4vw,26px);line-height:1.2}
+.ask b,.terms b{white-space:nowrap}
+.card .tag{background:var(--surface);font-size:18px;padding:4px 14px}
+.deck{padding:10px 0 4px}
+.deck button{min-height:56px;font-size:18px;border-width:2px}
+.deck #pass{color:var(--bad);border-color:var(--bad)}
+.deck #like:disabled{opacity:1;background:var(--surface2);border-color:var(--line);color:var(--muted)}
+
+/* Chat: who and what on top, the messages, then the message box beside its button. */
+body[data-step=chat] main{max-width:760px;padding:clamp(18px,3vw,30px)}
+.chat-head{display:grid;gap:14px;margin:0 0 16px}
+.chat-head h1{margin:0}
+.chat-head .terms{background:var(--surface2);border-radius:12px;padding:12px 16px}
+body[data-step=chat] .chat{height:clamp(240px,42vh,520px);padding:16px}
+.bub{font-size:16px;border-radius:16px}
+@media (min-width:600px){
+  .send{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .send>.err{grid-area:2/1/3/-1}.send>button{grid-area:1/2;min-width:110px}
+}
+
+/* Sign-up, sign-in and email code: a green welcome panel (.hero and .how) beside the form; stacked on phones. */
+.hero,.how{display:none}
+body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template-columns:minmax(0,1fr);background:var(--surface)}
+[data-auth] .hero,[data-auth] .how{display:grid;color:#fff;--gut:clamp(20px,4vw,56px)}
+[data-auth] .hero{background:#0C5647;align-content:space-between;gap:16px;overflow:hidden}
+[data-auth] .how{background:#083D33;padding:24px var(--gut) 28px;gap:16px;align-content:start}
+.hero div{padding:24px var(--gut) 0}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:20px;font-weight:800;margin:0 0 18px}
+.logo svg{width:32px;height:32px;flex:none}
+.pitch{color:#fff;font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:800;margin:0;max-width:13em;text-wrap:balance}
+.hero .sub{color:#D5EBE4;font-size:17px;margin:12px 0 0;max-width:32em}
+.street{display:block;width:100%;height:170px}
+.how h2{font-size:18px;margin:0}
+.how ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.how li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;color:#D5EBE4;font-size:15px}
+.how li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:#F3C969;color:#2B2005;font-weight:800;display:grid;place-items:center}
+.how b{color:#fff;font-size:16px}
+.how p{color:#D5EBE4;font-size:14px;margin:0}
+[data-auth] main{max-width:none;border:0;border-radius:0;padding:32px max(20px,calc((100% - 420px)/2));align-self:center}
+[data-auth] main h1{font-size:32px;font-weight:800}
+[data-auth] main button.pri{font-size:17px;min-height:50px;margin-top:4px}
+@media (min-width:760px){
+  body[data-auth]{grid-template:"hero main" 1fr "how main" auto/minmax(0,1fr) minmax(400px,1fr)}
+  [data-auth] .hero{grid-area:hero}[data-auth] .how{grid-area:how}[data-auth] main{grid-area:main}
+  .hero div{padding-top:36px}
+  .street{height:clamp(200px,26vw,340px)}
+}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
 .bub{max-width:85%;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
 .bub.mine{align-self:flex-start;background:var(--accent-soft);border-color:transparent}
@@ -103,7 +243,46 @@ button.item b{font-weight:700}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol></svg>
+<header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p></header>
+<header class="hero">
+  <div>
+    <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
+    <p class="pitch">משקיעים בעסק שמעבר לפינה</p>
+    <p class="sub">MiniVest מחבר בין עסקים קטנים בירושלים למשקיעים פרטיים.</p>
+  </div>
+  <svg class="street" viewBox="0 0 640 316" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<circle cx="500" cy="92" r="40" fill="#F3C969"/>
+<path d="M0 316V170q90-60 190-30t180-24 270 34v166z" fill="#2B7564"/>
+<path d="M60 160v-34h30v34zM236 150v-40a24 24 0 0 1 48 0v40zM258 88h4V70h-4zM410 146V84l12-16 12 16v62zM540 160v-28a20 20 0 0 1 40 0v28z" fill="#3D8B77"/>
+<path d="M0 316V226q160-44 320-14t320-16v120z" fill="#1C6353"/>
+<g><path d="M28 110h178v190h-178z" fill="#EBD3A2"/><path d="M192 110h14v190h-14z" fill="#CFB07A"/><path d="M24 102h186v10h-186z" fill="#CFB07A"/>
+<path d="M65 172v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M65 172v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M61 172h34v5h-34z" fill="#CFB07A"/><path d="M143 172v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M143 172v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M139 172h34v5h-34z" fill="#CFB07A"/>
+<path d="M42 214h89v58h-89z" fill="#F8DD93"/><path d="M42 250h89v22h-89z" fill="#C98A4B"/>
+<path d="M145 300v-66a18 18 0 0 1 36 0v66z" fill="#0F5A4B"/><circle cx="174" cy="264" r="2.5" fill="#F8DD93"/>
+<path d="M36 218h162v12h-162z" fill="#000" opacity=".16"/><path d="M36.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#D8643A"/><path d="M63.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#FFF6E3"/><path d="M90.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#D8643A"/><path d="M117.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#FFF6E3"/><path d="M144.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#D8643A"/><path d="M171.0 196h27.0v22a13.5 8 0 0 1-27.0 0z" fill="#FFF6E3"/></g><g><path d="M222 68h166v232h-166z" fill="#F4E2BB"/><path d="M374 68h14v232h-14z" fill="#D9BE8B"/><path d="M218 60h174v10h-174z" fill="#D9BE8B"/>
+<path d="M255 130v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M255 130v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M251 130h34v5h-34z" fill="#D9BE8B"/><path d="M329 130v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M329 130v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M325 130h34v5h-34z" fill="#D9BE8B"/>
+<path d="M236 214h83v58h-83z" fill="#F8DD93"/><path d="M236 250h83v22h-83z" fill="#D8643A"/>
+<path d="M332 300v-66a18 18 0 0 1 36 0v66z" fill="#8C3F22"/><circle cx="361" cy="264" r="2.5" fill="#F8DD93"/>
+<path d="M230 218h150v12h-150z" fill="#000" opacity=".16"/><path d="M230.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#1F7F69"/><path d="M255.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#FFF6E3"/><path d="M280.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#1F7F69"/><path d="M305.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#FFF6E3"/><path d="M330.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#1F7F69"/><path d="M355.0 196h25.0v22a12.5 8 0 0 1-25.0 0z" fill="#FFF6E3"/></g><g><path d="M404 124h190v176h-190z" fill="#E3C48D"/><path d="M580 124h14v176h-14z" fill="#C4A167"/><path d="M400 116h198v10h-198z" fill="#C4A167"/>
+<path d="M444 186v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M444 186v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M440 186h34v5h-34z" fill="#C4A167"/><path d="M528 186v-24a13 13 0 0 1 26 0v24z" fill="#17473D"/><path d="M528 186v-24a13 13 0 0 1 13-13v37z" fill="#F8DD93"/><path d="M524 186h34v5h-34z" fill="#C4A167"/>
+<path d="M418 214h95v58h-95z" fill="#F8DD93"/><path d="M418 250h95v22h-95z" fill="#1F7F69"/>
+<path d="M529 300v-66a18 18 0 0 1 36 0v66z" fill="#17473D"/><circle cx="558" cy="264" r="2.5" fill="#F8DD93"/>
+<path d="M412 218h174v12h-174z" fill="#000" opacity=".16"/><path d="M412.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#C9973A"/><path d="M441.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#FFF6E3"/><path d="M470.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#C9973A"/><path d="M499.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#FFF6E3"/><path d="M528.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#C9973A"/><path d="M557.0 196h29.0v22a14.5 8 0 0 1-29.0 0z" fill="#FFF6E3"/></g>
+<path d="M206 300v-150a8 12 0 0 1 16 0v150zM388 300v-130a8 12 0 0 1 16 0v130z" fill="#0A4A3D"/>
+<path d="M607 300h22l-3-24h-16z" fill="#B5532E"/><path d="M618 278c-22-14-18-44 0-66 18 22 22 52 0 66z" fill="#5DB08F"/><path d="M618 278c14-14 16-40 0-66z" fill="#3F8F71"/>
+<path d="M0 298h640v18H0z" fill="#083D33"/></svg>
+</header>
 <main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
+<section class="how" aria-labelledby="how-t">
+  <h2 id="how-t">איך זה עובד</h2>
+  <ol>
+    <li><b>פותחים פרופיל</b><span>בעלי עסק או משקיעים, כל אחד עם הפרטים שלו.</span></li>
+    <li><b>עוברים אימות</b><span>הצוות בודק זהות ומסמכים לפני שמתקדמים.</span></li>
+    <li><b>מוצאים התאמה</b><span>לפי סכום ההשקעה והאחוז מהרווח השנתי.</span></li>
+  </ol>
+  <p>בעל העסק נשאר הבעלים. כל השקעה כרוכה בסיכון.</p>
+</section>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <datalist id="hoods"></datalist>
 <script>
@@ -284,6 +463,13 @@ const common = (id, o) => `id="${id}" name="${id}" ${o.req ? 'required aria-requ
 function field(id, label, type, o = {}) {
   return wrap(id, label, o, `<input ${common(id, o)} type="${type}" ${o.auto ? `autocomplete="${o.auto}"` : ''} ${o.attrs || ''} value="${esc(o.val ?? '')}">`);
 }
+/* A password field with a show/hide button. The button sits outside the label, so it is not part of the field's name. */
+function pwField(id, label, of, o = {}) {
+  return `<div class="fld"><label for="${id}"><span>${label}${REQ}</span></label>
+    ${o.hint ? `<span class="hint" id="${id}-h">${o.hint}</span>` : ''}
+    <span class="pw"><input ${common(id, { ...o, req: 1 })} class="ltr" type="password" autocomplete="${o.auto}">
+    <button type="button" data-show="${id}" aria-controls="${id}"><span>הצגה</span><span class="sr-only"> של ${of}</span></button></span></div>`;
+}
 function area(id, label, o = {}) {
   return wrap(id, label, o, `<textarea ${common(id, o)} rows="3" ${o.attrs || ''}>${esc(o.val ?? '')}</textarea>`);
 }
@@ -310,9 +496,10 @@ function dealRow(x, inv) {
     ? `<button class="small pri" type="button" data-answer="yes" data-deal="${x.id}">אישור ופתיחת צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>
        <button class="small danger" type="button" data-answer="no" data-deal="${x.id}">דחייה<span class="sr-only"> של ${esc(x.name)}</span></button>`
     : x.id && HAS_CHAT.includes(x.status) ? `<button class="small pri" type="button" data-chat="${x.id}">צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>` : '';
-  return `<div class="doc"><b>${esc(x.name)}</b>
-    <span class="st">${[...about.filter(Boolean).map(esc), `${money(x.amount)} תמורת ${Number(x.pct)}% מהרווח`].join(' · ')}</span>
-    ${!inv && x.strengths ? `<span class="st">מה מביא חוץ מכסף: ${esc(x.strengths)}</span>` : ''}
+  return `<div class="deal${!inv && x.status === 'interested' ? ' ask-me' : ''}">
+    <div class="who">${avatar(x.name)}<div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
+    ${terms([['סכום', money(x.amount)], ['מהרווח השנתי', Number(x.pct) + '%']])}
+    ${!inv && x.strengths ? `<p>מה מביא חוץ מכסף: ${esc(x.strengths)}</p>` : ''}
     <div><span class="chip">${(inv ? DEAL : DEAL_BIZ)[x.status] || esc(x.status)}</span>${n ? ` <span class="chip new">${n === 1 ? 'הודעה חדשה' : n + ' הודעות חדשות'}</span>` : ''}</div>
     ${act ? `<div class="btns">${act}</div>` : ''}</div>`;
 }
@@ -335,19 +522,53 @@ function docRow(d) {
   </div>`;
 }
 
+/* The road from a new account to the team's review; the profile step covers both the role choice and the form. */
+const STEPS = ['חשבון', 'פרופיל', 'זיהוי ומסמכים', 'שליחה לבדיקה'];
+const steps = n => `<ol class="steps" aria-label="שלבי ההצטרפות">${STEPS.map((s, i) => `<li${i + 1 < n ? ' class="done"' : i + 1 === n ? ' aria-current="step"' : ''}>${s}${i + 1 < n ? '<span aria-hidden="true"> ✓</span><span class="sr-only"> (הושלם)</span>' : ''}</li>`).join('')}</ol>`;
+/* The title takes focus on each new screen, so it also says which step this is. */
+const stepSr = n => `<span class="sr-only">, שלב ${n} מתוך ${STEPS.length}</span>`;
+const grp = (id, title, body, sub) => `<section class="grp" aria-labelledby="g-${id}"><h2 id="g-${id}">${title}</h2>${sub ? `<p>${sub}</p>` : ''}${body}</section>`;
+const ART = {
+  biz: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v150H0z" fill="#0C5647"/><path d="M0 150v-46q80-34 160-10t140-14v70z" fill="#2B7564"/><path d="M76 24h148v120H76z" fill="#F4E2BB"/><path d="M212 24h12v120h-12z" fill="#D9BE8B"/><path d="M70 16h160v10H70z" fill="#D9BE8B"/><path d="M90 74h70v48H90z" fill="#F8DD93"/><path d="M90 104h70v18H90z" fill="#D8643A"/><path d="M174 144V88a16 16 0 0 1 32 0v56z" fill="#8C3F22"/><circle cx="199" cy="116" r="2.5" fill="#F8DD93"/><path d="M80 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M100 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M120 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M140 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M160 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M180 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M200 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M0 143h300v7H0z" fill="#083D33"/></svg>`,
+  inv: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v150H0z" fill="#F4E2BB"/><circle cx="236" cy="46" r="26" fill="#FFF6E3"/><path d="M0 150v-34q90-30 170-8t130-12v54z" fill="#E3C48D"/><path d="M0 141h300v9H0z" fill="#C4A167"/><path d="M62 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="88" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M62 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="88" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 112h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="112" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 101h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="101" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 112h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="112" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 101h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="101" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 90h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="90" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 79h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="79" rx="26" ry="5.5" fill="#F3C969"/><path d="M212 79V46" stroke="#0C5647" stroke-width="5" stroke-linecap="round"/><path d="M212 58c-24 0-32-14-32-30 22 0 32 12 32 30z" fill="#1F7F69"/><path d="M212 50c0-20 12-32 32-32 0 20-12 32-32 32z" fill="#0C5647"/></svg>`,
+};
+
+/* What stands in the shop window for each line of business: awning colour and goods, drawn in a 200 by 84 window. */
+const x3 = f => [0, 1, 2].map(f).join('');
+const GOODS = {
+  'מכולת': ['#D8643A', x3(i => `<path d="M${10 + i * 62} 56h56v28h-56z" fill="#A8703A"/>` + [0, 1, 2].map(k => `<circle cx="${20 + i * 62 + k * 18}" cy="50" r="10" fill="${['#D8643A', '#5DB08F', '#E0A526'][i]}"/>`).join(''))],
+  'מאפייה': ['#C9882B', x3(i => `<path d="M${12 + i * 62} 80v-14a26 20 0 0 1 52 0v14z" fill="#B8702C"/><path d="M${24 + i * 62} 62l8-8M${36 + i * 62} 60l8-8" stroke="#F8DD93" stroke-width="4" stroke-linecap="round"/>`)],
+  'בית קפה': ['#1F7F69', x3(i => `<path d="M${16 + i * 62} 48h36v22a12 12 0 0 1-12 12h-12a12 12 0 0 1-12-12z" fill="#fff"/><path d="M${52 + i * 62} 54h4a7 7 0 0 1 0 14h-4" fill="none" stroke="#fff" stroke-width="4"/><path d="M${28 + i * 62} 40q-5-6 0-12t0-12M${40 + i * 62} 40q-5-6 0-12t0-12" fill="none" stroke="#B8702C" stroke-width="3"/>`)],
+  'מספרה': ['#B0342A', '<path d="M22 12h22v64H22z" fill="#fff"/><path d="M22 28l22-16v12L22 40zM22 54l22-16v12L22 66z" fill="#B0342A"/><path d="M18 8h30v6H18zM18 74h30v6H18z" fill="#17473D"/><path d="M84 14l44 46M128 14L84 60" stroke="#17473D" stroke-width="6" stroke-linecap="round"/><circle cx="79" cy="68" r="9" fill="none" stroke="#17473D" stroke-width="5"/><circle cx="133" cy="68" r="9" fill="none" stroke="#17473D" stroke-width="5"/><path d="M156 20h30v10h-30zM158 30h3v12h-3zM165 30h3v12h-3zM172 30h3v12h-3zM179 30h3v12h-3z" fill="#1F7F69"/>'],
+  'מסעדה': ['#8C2B22', '<path d="M56 70a44 40 0 0 1 88 0z" fill="#17473D"/><circle cx="100" cy="27" r="6" fill="#17473D"/><path d="M44 72h112v8H44z" fill="#B8702C"/><path d="M20 20v18a7 7 0 0 0 14 0V20M27 20v58" fill="none" stroke="#17473D" stroke-width="4"/><path d="M176 78V18q-12 10-10 32h10" fill="#17473D" stroke="#17473D" stroke-width="4"/>'],
+  'חנות': ['#2F6FA3', x3(i => `<path d="M${14 + i * 62} 36h44v48h-44z" fill="${['#D8643A', '#1F7F69', '#2F6FA3'][i]}"/><path d="M${26 + i * 62} 42V32a10 10 0 0 1 20 0v10" fill="none" stroke="#17473D" stroke-width="4"/>`)],
+  'סטודיו': ['#7B5AA6', '<path d="M30 84l22-72 22 72M52 12v72" fill="none" stroke="#8C5A2B" stroke-width="5"/><path d="M22 22h60v40H22z" fill="#fff"/><path d="M22 62l20-24 14 14 10-9 16 19z" fill="#1F7F69"/><circle cx="68" cy="33" r="6" fill="#E0A526"/><path d="M106 84V58h34v26z" fill="#2F6FA3"/><path d="M114 58V28M123 58V20M132 58V32" stroke="#8C5A2B" stroke-width="4"/><path d="M111 30h6V18h-6zM120 22h6V10h-6zM129 34h6V22h-6z" fill="#D8643A"/>'],
+  'שירותים': ['#1F7F69', '<path d="M30 44h84v40H30z" fill="#D8643A"/><path d="M56 44V32h32v12" fill="none" stroke="#17473D" stroke-width="6"/><path d="M30 58h84v5H30z" fill="#8C2B22"/><path d="M66 54h12v14H66z" fill="#F3C969"/><path d="M160 84V44" stroke="#17473D" stroke-width="10" stroke-linecap="round"/><path d="M146 14v18a14 14 0 0 0 28 0V14l-8 6v12h-12V20z" fill="#17473D"/>'],
+};
+function shopArt(sector) {
+  const [c, goods] = GOODS[sector] || GOODS['חנות'];
+  return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h640v220H0z" fill="#0C5647"/><circle cx="552" cy="62" r="30" fill="#F3C969"/>
+    <path d="M0 220v-84q130-50 300-12t340-24v120z" fill="#2B7564"/><path d="M140 26h360v186H140z" fill="#F4E2BB"/><path d="M482 26h18v186h-18z" fill="#D9BE8B"/><path d="M130 14h380v14H130z" fill="#D9BE8B"/>
+    <path d="M164 96h208v92H164z" fill="#fff"/><path d="M168 100h200v84H168z" fill="#F8DD93"/><g transform="translate(168 100)">${goods}</g><path d="M158 186h220v8H158z" fill="#D9BE8B"/>
+    <path d="M400 212v-84a30 30 0 0 1 60 0v84z" fill="#17473D"/><circle cx="450" cy="164" r="4" fill="#F8DD93"/>
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M${150 + i * 33} 50h33v34a16.5 12 0 0 1-33 0z" fill="${i % 2 ? '#FFF6E3' : c}"/>`).join('')}<path d="M0 210h640v10H0z" fill="#083D33"/></svg>`;
+}
+const avatar = name => `<span class="av" aria-hidden="true">${esc([...String(name || '?').trim()][0])}</span>`;
+const terms = rows => `<div class="terms">${rows.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div>`;
+
 const VIEWS = {
   loading: () => `<p class="brand">MiniVest</p><p role="status">טוענים את החשבון…</p>`,
 
   signup: () => `
     <p class="brand">MiniVest</p>
     <h1 id="title" tabindex="-1">הרשמה</h1>
-    <p>פותחים חשבון כדי לחבר בין עסקים קטנים בירושלים למשקיעים פרטיים.</p>
+    <p>פתיחת החשבון חינם. בשלב הבא נשלח אליך קוד לאימות האימייל.</p>
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('name', 'שם מלא', 'text', { req: 1, auto: 'name', val: st.name })}
       ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
-      ${field('pw', 'סיסמה', 'password', { req: 1, auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
-      ${field('pw2', 'אימות סיסמה', 'password', { req: 1, auto: 'new-password' })}
+      ${pwField('pw', 'סיסמה', 'הסיסמה', { auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
+      ${pwField('pw2', 'אימות סיסמה', 'אימות הסיסמה', { auto: 'new-password' })}
       ${busyBtn('הרשמה', 'יוצרים חשבון…')}
     </form>
     <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>`,
@@ -358,7 +579,7 @@ const VIEWS = {
     ${msgHtml()}
     <form id="f" novalidate>
       ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
-      ${field('pw', 'סיסמה', 'password', { req: 1, auto: 'current-password' })}
+      ${pwField('pw', 'סיסמה', 'הסיסמה', { auto: 'current-password' })}
       ${busyBtn('התחברות', 'מתחברים…')}
     </form>
     <div class="row"><span>אין לך חשבון?</span><button class="link" data-go="signup">להרשמה</button></div>`,
@@ -381,31 +602,38 @@ const VIEWS = {
 
   /* Step 1 after sign-in: the two user types of the spec, each with its own profile and checks. */
   role: () => `
-    <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">איך נכנסים ל־MiniVest?</h1>
+    ${steps(2)}
+    <h1 id="title" tabindex="-1">איך נכנסים ל־MiniVest?${stepSr(2)}</h1>
     <p>בוחרים פעם אחת. לכל סוג חשבון יש פרופיל ודרישות אימות משלו.</p>
     ${msgHtml()}
     <div class="choices">
-      <button class="choice" type="button" data-role="biz"><b>יש לי עסק</b><span>מחפשים השקעה (בדרך כלל 20,000–25,000 ₪) בתמורה לאחוז מהרווח השנתי, בלי לוותר על בעלות.</span></button>
-      <button class="choice" type="button" data-role="inv"><b>אני רוצה להשקיע</b><span>מחפשים עסק קטן בירושלים להשקיע בו ולקבל אחוז קבוע מהרווח שלו לתקופה מוסכמת.</span></button>
+      <button class="choice" type="button" data-role="biz">${ART.biz}<b>יש לי עסק</b><span>מחפשים השקעה (בדרך כלל 20,000–25,000 ₪) בתמורה לאחוז מהרווח השנתי, בלי לוותר על בעלות.</span><span class="go">פתיחת פרופיל עסק</span></button>
+      <button class="choice" type="button" data-role="inv">${ART.inv}<b>אני רוצה להשקיע</b><span>מחפשים עסק קטן בירושלים להשקיע בו ולקבל אחוז קבוע מהרווח שלו לתקופה מוסכמת.</span><span class="go">פתיחת פרופיל משקיע</span></button>
     </div>
     ${who()}`,
 
   biz: () => { const r = cur(); return `
-    <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל העסק' : 'פרופיל העסק'}</h1>
-    <p>${st.editing ? 'זה מה שמשקיעים יראו.' : 'שלב 1 מתוך 2. זה מה שמשקיעים יראו.'} סכום, ייעוד הכסף ואחוז מהרווח הם חובה, כדי שנוכל להתאים לכם משקיעים.</p>
+    ${st.editing ? '' : steps(2)}
+    <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל העסק' : 'פרופיל העסק' + stepSr(2)}</h1>
+    <p>זה מה שמשקיעים יראו. סכום, ייעוד הכסף ואחוז מהרווח הם חובה, כדי שנוכל להתאים לכם משקיעים.</p>
     ${msgHtml()}
     <form id="f" novalidate>
+      ${grp('who', 'העסק', `
       ${field('bname', 'שם העסק', 'text', { req: 1, auto: 'organization', val: r.name })}
+      <div class="two">
       ${pick('sector', 'תחום', SECTORS, { req: 1, val: r.sector })}
       ${field('hood', 'שכונה', 'text', { req: 1, attrs: 'list="hoods"', val: r.neighborhood })}
+      </div>`)}
+      ${grp('ask', 'ההשקעה המבוקשת', `
+      <div class="two">
       ${field('amount', 'סכום ההשקעה המבוקש (₪)', 'number', { req: 1, hint: 'בדרך כלל 20,000–25,000 ₪', attrs: 'min="1" step="500" inputmode="numeric"', val: r.requested_amount && Number(r.requested_amount) })}
       ${field('pct', 'אחוז מהרווח השנתי שמוצע למשקיע', 'number', { req: 1, hint: 'מהרווח החוזי, לכל תקופת ההסכם (עד 10 שנים)', attrs: 'min="0.5" max="100" step="0.5"', val: r.offered_pct && Number(r.offered_pct) })}
-      ${area('purpose', 'למה צריך את הכסף?', { req: 1, hint: 'למשל: הקמת אגף מאפים וקירור חדש', val: r.purpose })}
+      </div>
+      ${area('purpose', 'למה צריך את הכסף?', { req: 1, hint: 'למשל: הקמת אגף מאפים וקירור חדש', val: r.purpose })}`)}
+      ${grp('more', 'עוד על העסק', `
       ${field('turnover', 'מחזור שנתי משוער (₪)', 'number', { attrs: 'min="0" step="1000" inputmode="numeric"', val: r.annual_turnover && Number(r.annual_turnover) })}
       ${area('desc', 'על העסק', { val: r.description })}
-      ${area('strengths', 'חוזקות', { hint: 'למשל: לקוחות קבועים, מיקום ברחוב ראשי', val: r.strengths })}
+      ${area('strengths', 'חוזקות', { hint: 'למשל: לקוחות קבועים, מיקום ברחוב ראשי', val: r.strengths })}`, 'לא חובה, אבל עוזר למשקיעים להכיר אותך.')}
       ${busyBtn(st.editing ? 'שמירת הפרופיל' : 'שמירה והמשך למסמכים', 'שומרים…')}
     </form>
     <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
@@ -414,31 +642,36 @@ const VIEWS = {
   /* Step 2: KYC details and the documents the team checks (three for a business, the ID card for an investor).
      Files upload as soon as they are chosen. */
   docs: () => { const k = st.profile?.kyc || {}, inv = st.profile?.role === 'inv'; return `
-    <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">${inv ? 'אימות זהות' : 'פרטי זיהוי ומסמכים'}</h1>
-    <p>${st.profile?.kyc ? '' : 'שלב 2 מתוך 2. '}${inv
+    ${st.profile?.row?.review_status === 'draft' ? steps(3) : ''}
+    <h1 id="title" tabindex="-1">${inv ? 'אימות זהות' : 'פרטי זיהוי ומסמכים'}${st.profile?.row?.review_status === 'draft' ? stepSr(3) : ''}</h1>
+    <p>${inv
       ? `לפני שאפשר להביע עניין בעסקים, הצוות בודק את הזהות שלך. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה, ובינתיים כבר אפשר לעיין בעסקים.`
       : `לפני שהעסק נחשף למשקיעים, הצוות בודק את הזהות שלך ואת מסמכי העסק. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה.`}</p>
     <div class="box warn">גרסת בדיקה: אל תעלו מסמכים אמיתיים ואל תזינו מספר זהות אמיתי.</div>
     ${msgHtml()}
     <form id="f" novalidate>
+      ${grp('id', 'פרטי זיהוי', `
       ${field('kname', 'שם מלא כפי שמופיע בתעודת הזהות', 'text', { req: 1, auto: 'name', val: k.full_name ?? st.user?.name })}
-      ${field('kid', 'מספר זהות', 'text', { req: 1, hint: '9 ספרות, כולל ספרת ביקורת', attrs: 'class="ltr" inputmode="numeric" maxlength="9" autocomplete="off"', val: k.id_number })}
-      <h2>${inv ? 'מסמך' : 'מסמכים'}</h2>
-      ${docsFor(st.profile?.role).map(docRow).join('')}
+      ${field('kid', 'מספר זהות', 'text', { req: 1, hint: '9 ספרות, כולל ספרת ביקורת', attrs: 'class="ltr" inputmode="numeric" maxlength="9" autocomplete="off"', val: k.id_number })}`)}
+      ${grp('docs', inv ? 'מסמך' : 'מסמכים', docsFor(st.profile?.role).map(docRow).join(''), 'כל קובץ נשמר מיד כשבוחרים אותו.')}
       ${busyBtn('שמירה וחזרה לסיכום', 'שומרים…', anyUploading())}
     </form>
     <div class="row"><button class="link" data-go="home">חזרה בלי לשמור את פרטי הזיהוי</button></div>
     ${who()}`; },
 
   inv: () => { const r = cur(); const chosen = r.sectors || []; return `
-    <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל המשקיע' : 'פרופיל המשקיע'}</h1>
-    <p>${st.editing ? '' : 'שלב 1 מתוך 2. '}הטווחים קובעים אילו עסקים יופיעו לכם בפיד.</p>
+    ${st.editing ? '' : steps(2)}
+    <h1 id="title" tabindex="-1">${st.editing ? 'עריכת פרופיל המשקיע' : 'פרופיל המשקיע' + stepSr(2)}</h1>
+    <p>הטווחים קובעים אילו עסקים יופיעו לכם בפיד.</p>
     ${msgHtml()}
     <form id="f" novalidate>
+      ${grp('me', 'קצת עליי', `
+      <div class="two">
       ${field('iname', 'השם שיוצג לעסקים', 'text', { req: 1, auto: 'name', val: r.name ?? st.user?.name })}
       ${field('hood', 'שכונה', 'text', { attrs: 'list="hoods"', val: r.neighborhood })}
+      </div>
+      ${area('strengths', 'מה אני מביא חוץ מכסף', { hint: 'למשל: ניסיון בשיווק, קשרים בשכונה', val: r.strengths })}`)}
+      ${grp('range', 'טווחי ההשקעה', `
       <div class="pair">
         ${field('minA', 'סכום מינימלי (₪)', 'number', { req: 1, attrs: 'min="1" step="500" inputmode="numeric"', val: Number(r.min_amount ?? 20000) })}
         ${field('maxA', 'סכום מקסימלי (₪)', 'number', { req: 1, attrs: 'min="1" step="500" inputmode="numeric"', val: Number(r.max_amount ?? 25000) })}
@@ -446,56 +679,61 @@ const VIEWS = {
       <div class="pair">
         ${field('minP', 'אחוז מינימלי מהרווח', 'number', { req: 1, attrs: 'min="0.5" max="100" step="0.5"', val: Number(r.min_pct ?? 8) })}
         ${field('maxP', 'אחוז מקסימלי מהרווח', 'number', { req: 1, attrs: 'min="0.5" max="100" step="0.5"', val: Number(r.max_pct ?? 15) })}
-      </div>
-      <fieldset><legend>תחומים שמעניינים אותי</legend>
+      </div>`)}
+      ${grp('sec', 'תחומים', `
+      <fieldset><legend>אילו עסקים מעניינים אותך?</legend>
         <p class="hint" style="margin:0 0 4px">בלי סימון, יוצגו עסקים מכל התחומים.</p>
         <div class="checks">${SECTORS.map((s, n) => `<label for="sec-${n}"><input type="checkbox" id="sec-${n}" value="${esc(s)}"${chosen.includes(s) ? ' checked' : ''}>${esc(s)}</label>`).join('')}</div>
-      </fieldset>
-      ${area('strengths', 'מה אני מביא חוץ מכסף', { hint: 'למשל: ניסיון בשיווק, קשרים בשכונה', val: r.strengths })}
+      </fieldset>`)}
       ${busyBtn(st.editing ? 'שמירת הפרופיל' : 'שמירה והמשך לאימות זהות', 'שומרים…')}
     </form>
     <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
     ${who()}`; },
 
   home: () => {
-    const head = `<p class="brand">MiniVest</p><h1 id="title" tabindex="-1">שלום${st.user?.name ? ', ' + esc(st.user.name) : ''}</h1>${msgHtml()}`;
-    if (st.loadErr) return `${head}<div class="btns"><button id="retry" class="pri" type="button">נסו שוב</button></div>${who()}`;
-    const p = st.profile, r = p.row, s = r.review_status, inv = p.role === 'inv';
-    const status = s === 'pending'
-        ? (inv ? `<div class="box warn" role="status"><b>פרטי הזיהוי בבדיקת הצוות.</b> נשלחו ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). בינתיים אפשר לעיין בעסקים, והבעת עניין תיפתח אחרי האישור.</div>`
-               : `<div class="box warn" role="status"><b>העסק בבדיקת הצוות.</b> נשלח ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). עד אז אי אפשר לשנות פרטים.</div>`)
-      : s === 'approved' ? (inv ? `<div class="box ok" role="status"><b>הזהות שלך אומתה.</b> אפשר להביע עניין בעסקים שמתאימים לך.</div>`
-               : `<div class="box ok" role="status"><b>העסק אומת</b> ומוצג למשקיעים שהטווחים שלהם מתאימים לו.</div>`)
-      : s === 'rejected' ? `<div class="box bad" role="status"><b>הצוות החזיר את הבקשה לתיקון:</b><br>${esc(r.review_note)}</div>`
-      : `<div class="box">${inv ? 'כדי לראות עסקים, משלימים את אימות הזהות ושולחים לבדיקת הצוות.' : 'כדי שהעסק ייחשף למשקיעים, משלימים את הרשימה ושולחים לבדיקת הצוות.'}</div>`;
-    const items = [[inv ? 'פרופיל המשקיע' : 'פרופיל העסק', true], ['פרטי זיהוי (שם ומספר זהות)', !!p.kyc], ...docsFor(p.role).map(d => [d.label, !!docOf(d.kind)])];
-    const checklist = editable() ? `<ul class="check">${items.map(([t, ok]) => `<li class="${ok ? 'done' : 'todo'}"><span class="mark" aria-hidden="true">${ok ? '✓' : '○'}</span><span>${t}<span class="sr-only">: ${ok ? 'הושלם' : 'חסר'}</span></span></li>`).join('')}</ul>` : '';
+    const p = st.profile, r = p?.row, s = r?.review_status, inv = p?.role === 'inv';
+    const step = s === 'draft' ? (complete() ? 4 : 3) : 0;
+    const head = `<h1 id="title" tabindex="-1">שלום${st.user?.name ? ', ' + esc(st.user.name) : ''}${step ? stepSr(step) : ''}</h1>${msgHtml()}`;
+    if (st.loadErr) return `<div class="panel">${head}<div class="btns"><button id="retry" class="pri" type="button">נסו שוב</button></div>${who()}</div>`;
     /* Investors can browse the feed once they have sent their details; the profile ranges stay editable. */
-    const feed = inv && s !== 'draft';
-    const btns = [
-      feed ? `<button type="button" data-go="feed" class="${editable() ? '' : 'pri'}">לעסקים שמתאימים לי</button>` : '',
-      editable() ? `<button id="submit-review" class="pri" type="button" ${complete() && !st.busy ? '' : 'disabled'} ${complete() ? '' : 'aria-describedby="submit-h"'}>${st.busy ? 'שולחים…' : s === 'rejected' ? 'שליחה מחדש לבדיקה' : 'שליחה לבדיקת הצוות'}</button>` : '',
-      editable() ? `<button type="button" data-go="docs">${inv ? 'אימות זהות' : 'פרטי זיהוי ומסמכים'}</button>` : '',
-      inv || editable() ? '<button id="edit" type="button">עריכת הפרופיל</button>' : '',
-    ].join('');
-    const actions = `<div class="btns">${btns}</div>${editable() && !complete() ? '<p class="hint" id="submit-h" style="margin-top:8px">אפשר לשלוח אחרי שכל הסעיפים ברשימה מסומנים.</p>' : ''}`;
+    const feed = inv && s !== 'draft' ? '<div class="btns"><button type="button" data-go="feed">לעסקים שמתאימים לי</button></div>' : '';
+    const banner = (cls, title, text) => `<section class="stat ${cls}" aria-labelledby="stat-t"><div><h2 id="stat-t">${title}</h2><p>${text}</p>${feed}</div>${inv ? ART.inv : shopArt(r.sector)}</section>`;
+    const status = s === 'pending'
+        ? (inv ? banner('wait', 'פרטי הזיהוי בבדיקת הצוות', `נשלחו ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). בינתיים אפשר לעיין בעסקים, והבעת עניין תיפתח אחרי האישור.`)
+               : banner('wait', 'העסק בבדיקת הצוות', `נשלח ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). עד אז אי אפשר לשנות פרטים.`))
+      : s === 'approved' ? (inv ? banner('', 'הזהות שלך אומתה', 'אפשר להביע עניין בעסקים שמתאימים לך.')
+               : banner('', 'העסק אומת', 'הוא מוצג למשקיעים שהטווחים שלהם מתאימים לו.'))
+      : s === 'rejected' ? banner('back', 'הצוות החזיר את הבקשה לתיקון', esc(r.review_note))
+      : complete() ? banner('', 'הכול מוכן לשליחה', 'נשאר רק לשלוח את הפרטים לבדיקת הצוות.')
+      : banner('', 'כמעט סיימנו', inv ? 'כדי לראות עסקים, משלימים את אימות הזהות ושולחים לבדיקת הצוות.' : 'כדי שהעסק ייחשף למשקיעים, משלימים את הרשימה ושולחים לבדיקת הצוות.');
+    const items = [[inv ? 'פרופיל המשקיע' : 'פרופיל העסק', true], ['פרטי זיהוי (שם ומספר זהות)', !!p.kyc], ...docsFor(p.role).map(d => [d.label, !!docOf(d.kind)])];
+    const todo = !editable() ? '' : `<section class="panel" aria-labelledby="todo-t"><h2 id="todo-t">לפני השליחה</h2>
+      <ul class="check">${items.map(([t, ok]) => `<li class="${ok ? 'done' : 'todo'}"><span class="mark" aria-hidden="true">${ok ? '✓' : '○'}</span><span>${t}<span class="sr-only">: ${ok ? 'הושלם' : 'חסר'}</span></span></li>`).join('')}</ul>
+      <div class="btns">
+        <button id="submit-review" class="${complete() ? 'pri' : ''}" type="button" ${complete() && !st.busy ? '' : 'disabled'} ${complete() ? '' : 'aria-describedby="submit-h"'}>${st.busy ? 'שולחים…' : s === 'rejected' ? 'שליחה מחדש לבדיקה' : 'שליחה לבדיקת הצוות'}</button>
+        <button type="button" data-go="docs" class="${complete() ? '' : 'pri'}">${inv ? 'אימות זהות' : 'פרטי זיהוי ומסמכים'}</button>
+      </div>${complete() ? '' : '<p class="hint" id="submit-h" style="margin-top:8px">אפשר לשלוח אחרי שכל הסעיפים ברשימה מסומנים.</p>'}</section>`;
     const list = p.interests || [];
     const interests = list.length || (!inv && p.interests && s === 'approved')
-      ? `<h2>${inv ? 'עסקים שהבעתי בהם עניין' : 'משקיעים שהתעניינו בעסק'}</h2>
+      ? `<section class="panel" aria-labelledby="deals-t"><h2 id="deals-t">${inv ? 'עסקים שהבעתי בהם עניין' : 'משקיעים שהתעניינו בעסק'}</h2>
         ${list.length ? `<div class="list">${list.map(x => dealRow(x, inv)).join('')}</div>` : '<p>עוד אין משקיעים שהביעו עניין. הם יופיעו כאן.</p>'}
-        <div class="btns"><button id="reload" type="button" class="small">רענון הרשימה</button></div>` : '';
-    return `${head}${status}${checklist}${actions}${interests}<h2>${inv ? 'הפרופיל שלי' : 'פרטי העסק'}</h2>${dl(inv ? invRows(r) : bizRows(r))}${who()}`;
+        <div class="btns"><button id="reload" type="button" class="small">רענון הרשימה</button></div></section>` : '';
+    const details = `<section class="panel" aria-labelledby="mine-t"><h2 id="mine-t">${inv ? 'הפרופיל שלי' : 'פרטי העסק'}</h2>${dl(inv ? invRows(r) : bizRows(r))}
+      ${inv || editable() ? '<div class="btns"><button id="edit" type="button">עריכת הפרופיל</button></div>' : ''}</section>`;
+    const left = todo + interests;
+    return `${head}${step ? `<div class="panel">${steps(step)}</div>` : ''}${status}${left ? `<div class="cols"><div>${left}</div>${details}</div>` : details}${who()}`;
   },
 
   /* Chat with the other side of one deal. It opens once the business owner approves the investor.
      New messages are added to #chat-log directly (drawLog), so typing is not interrupted. */
   chat: () => { const C = st.chat, I = C.info; return `
-    <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">צ׳אט עם ${esc(C.name)}</h1>
-    ${I ? `<p class="hint">${DEAL[I.status] || esc(I.status)} · ${money(I.amount)} תמורת ${Number(I.pct)}% מהרווח השנתי · ${I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים'}</p>` : ''}
+    <div class="chat-head">
+      <div class="who">${avatar(C.name)}<div><h1 id="title" tabindex="-1">צ׳אט עם ${esc(C.name)}</h1>${I ? `<span class="chip">${DEAL[I.status] || esc(I.status)}</span>` : ''}</div></div>
+      ${I ? terms([['סכום', money(I.amount)], ['מהרווח השנתי', Number(I.pct) + '%'], ['לתקופה של', I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים']]) : ''}
+    </div>
     ${msgHtml()}
     <div class="chat" id="chat-log" role="region" aria-label="ההודעות" tabindex="0">${I ? C.msgs.map(bubble).join('') : '<p role="status">טוענים הודעות…</p>'}</div>
-    ${!I ? '' : I.can_send ? `<form id="f" novalidate>
+    ${!I ? '' : I.can_send ? `<form id="f" class="send" novalidate>
       ${area('msg', 'הודעה', { hint: 'Enter שולח, Shift+Enter יורד שורה', attrs: `maxlength="${MAX_MSG}"` })}
       <button class="pri" id="send" type="submit">שליחה</button></form>
       <p class="note">מה שנכתב בצ׳אט הוא לא חוזה. כסף עובר רק אחרי חתימה של שני הצדדים ודרך ספק התשלומים, אז לא שולחים כאן פרטי חשבון או כרטיס.</p>`
@@ -518,20 +756,21 @@ const VIEWS = {
     const b = F.items[0];
     return `${head}${lock}
       <p class="hint">עסק 1 מתוך ${F.items.length}${F.outside ? ` · עוד ${F.outside} מחוץ לטווח שלך` : ''}</p>
-      <article class="card" id="card" aria-labelledby="card-name">
+      <article class="card${F.items.length > 1 ? ' more' : ''}" id="card" aria-labelledby="card-name">
+        ${shopArt(b.sector)}
         <span class="tag like" aria-hidden="true">מעוניין</span><span class="tag pass" aria-hidden="true">דלג</span>
-        <h2 id="card-name">${esc(b.name)}</h2>
+        <div class="in"><h2 id="card-name">${esc(b.name)}</h2>
         <p class="hint">${esc(b.sector)} · ${esc(b.neighborhood)}</p>
         <div class="ask"><div><span>מבקש</span><b>${money(b.requested_amount)}</b></div><div><span>מציע מהרווח השנתי</span><b>${Number(b.offered_pct)}%</b></div></div>
         <p><b>ייעוד הכסף:</b> ${esc(b.purpose)}</p>
         ${b.description ? `<p>${esc(b.description)}</p>` : ''}
         ${b.strengths ? `<p><b>חוזקות:</b> ${esc(b.strengths)}</p>` : ''}
         <p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל ${b.profile_score}/10` : ''}</p>
-        <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p>
+        <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p></div>
       </article>
-      <div class="deck">
-        <button id="pass" type="button" ${st.busy ? 'disabled' : ''}>✕ דלג</button>
+      <div class="deck">${/* same sides as the drag: interested on the right, skip on the left */''}
         <button id="like" class="pri" type="button" ${st.busy || !F.can_like ? 'disabled' : ''} ${F.can_like ? '' : 'aria-describedby="like-h"'}>✓ מעוניין</button>
+        <button id="pass" type="button" ${st.busy ? 'disabled' : ''}>✕ דלג</button>
       </div>
       <p class="hint" style="text-align:center;margin-top:8px">אפשר גם לגרור את הכרטיס: ימינה למעוניין, שמאלה לדלג.</p>
       ${foot}`; },
@@ -581,6 +820,8 @@ const VIEWS = {
 
 function render(focusTitle) {
   app.removeAttribute('aria-busy');
+  document.body.dataset.step = st.step;
+  document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
   app.innerHTML = VIEWS[st.step]();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
@@ -589,8 +830,16 @@ function render(focusTitle) {
 }
 function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {
-  st.msg = msg; st.kind = 'bad'; st.busy = false; repaint();
-  if (focusId) { const el = document.getElementById(focusId); el.setAttribute('aria-invalid', 'true'); el.focus(); }
+  /* An error about one field is shown under that field; anything else goes in the message at the top. */
+  st.msg = focusId ? '' : msg; st.kind = 'bad'; st.busy = false; repaint();
+  if (focusId) {
+    const el = document.getElementById(focusId), err = document.createElement('span'), box = el.closest('.fld');
+    err.id = focusId + '-e'; err.className = 'err'; err.textContent = msg;
+    if (box) box.append(err); else (el.closest('label') || el).after(err);
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', [el.getAttribute('aria-describedby'), err.id].filter(Boolean).join(' '));
+    el.focus();
+  }
   else announce(msg);
 }
 /* Re-render without losing what the user typed. File inputs cannot be refilled, and do not need to be: files upload on selection. */
@@ -943,7 +1192,11 @@ app.addEventListener('submit', e => {
 });
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
-  if (t.dataset.go === 'team') openTeam(st.team.tab);
+  if (t.dataset.show) {
+    const i = document.getElementById(t.dataset.show), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; t.firstElementChild.textContent = show ? 'הסתרה' : 'הצגה';
+  }
+  else if (t.dataset.go === 'team') openTeam(st.team.tab);
   else if (t.dataset.go === 'feed') openFeed();
   else if (t.dataset.go === 'home' && st.step === 'chat') { st.chat = null; enter(); }
   else if (t.dataset.chat) openChat(+t.dataset.chat);
@@ -975,6 +1228,7 @@ app.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.tar
 app.addEventListener('input', e => {
   if (!e.target.matches('input,select,textarea')) return;
   e.target.removeAttribute('aria-invalid');
+  document.getElementById(e.target.id + '-e')?.remove();
   /* An error is stale once the user starts fixing it. */
   if (st.msg && st.kind === 'bad') { st.msg = ''; const m = app.querySelector('.msg'); if (m) m.textContent = ''; }
 });
