@@ -285,9 +285,16 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 /* A document: a dashed sheet that gets a solid green edge once its file is in. */
 [data-world=biz] body[data-step=docs] .doc{background:var(--surface);border:1.5px dashed var(--field);border-radius:20px;padding:16px 18px;transition:border-color .3s}
 [data-world=biz] body[data-step=docs] .doc:has(.st.ok){border:2px solid var(--good)}
-[data-world=biz] body[data-step=docs] input[type=file]{padding:6px 8px}
-[data-world=biz] body[data-step=docs] input[type=file]::file-selector-button{border-radius:999px;min-height:36px;background:var(--accent);color:var(--accent-ink)}
-[data-world=biz] body[data-step=docs] .doc button{border-radius:999px}
+/* One button per file: the real file input lies invisible over its label, so clicks, drops and the keyboard still reach it. */
+.file{position:relative;display:inline-flex}
+.file label{display:grid;place-items:center;min-height:44px;padding:6px 22px;border-radius:999px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.file.has label{background:none;color:var(--accent)}
+.file input[type=file]{position:absolute;inset:0;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer;z-index:1}
+.file input::file-selector-button{width:100%;height:100%;cursor:pointer}
+.file:hover label{box-shadow:0 4px 12px rgba(11,32,54,.25)}
+.file input:focus-visible+label{outline:3px solid var(--accent);outline-offset:3px}
+.file input:disabled{cursor:not-allowed}.file input:disabled+label{opacity:.55}
+[data-world=biz] body[data-step=docs] .doc button{border-radius:999px;min-height:44px;padding-inline:18px;font-size:16px}
 /* The card investors will see, filled in while the owner types (paintPreview). Beside the form, or before its button on a phone. */
 .pv h2{margin:0 0 8px;font-size:17px;line-height:1.3}
 .pv .c{border-radius:18px;overflow:hidden;background:#132F4A;color:#F2F7FB;box-shadow:0 10px 26px rgba(11,32,54,.35)}
@@ -700,11 +707,13 @@ function docRow(d) {
     : u ? `<span class="st err" role="alert">${esc(u)}</span>`
     : has ? `<span class="st ok">✓ הועלה: <bdi>${esc(has.file_name)}</bdi> (${kb(has.size_bytes)})</span>`
     : `<span class="st">עוד לא הועלה</span>`;
+  const input = `<input type="file" id="file-${d.kind}" data-kind="${d.kind}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" ${u === 'busy' ? 'disabled' : ''}>`;
+  const view = has && u !== 'busy' ? `<button class="small" type="button" data-doc="${has.id}">צפייה בקובץ</button>` : '';
   return `<div class="doc">
     <label for="file-${d.kind}"><span>${d.label}${REQ}</span><span class="hint">${d.hint}. PDF, JPG או PNG, עד 4MB.</span></label>
     ${stat}
-    <input type="file" id="file-${d.kind}" data-kind="${d.kind}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" ${u === 'busy' ? 'disabled' : ''}>
-    ${has && u !== 'busy' ? `<div><button class="small" type="button" data-doc="${has.id}">צפייה בקובץ</button></div>` : ''}
+    ${st.profile?.role === 'biz' ? `<div class="btns"><span class="file${has ? ' has' : ''}">${input}<label for="file-${d.kind}">${has ? 'החלפת קובץ' : 'בחירת קובץ'}</label></span>${view}</div>`
+      : `${input}${view && `<div>${view}</div>`}`}
   </div>`;
 }
 
