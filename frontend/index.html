@@ -300,6 +300,9 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 .side .cta{display:inline-block;margin-top:16px;padding:11px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
 .side .scene{flex:1;min-height:150px;height:150px;transition:scale .6s ease;transform-origin:50% 100%}
 .side:hover .scene{scale:1.04}
+/* The route on the first screen is a neon tube: light spilling on the roofs, a coral tube and a white-hot core. */
+.side .glow{stroke:#FF5A43;stroke-width:9;stroke-opacity:1;filter:url(#neon);mix-blend-mode:screen}
+.side .route:not(.glow){stroke:#FFF1EA;stroke-width:3.5}
 button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 @media (min-width:760px){.sides{grid-template-columns:1fr 1fr}.side .d{min-height:2lh}}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
@@ -312,7 +315,7 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><filter id="neon" filterUnits="userSpaceOnUse" x="40" y="60" width="520" height="360" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="26" result="far"/><feGaussianBlur in="SourceGraphic" stdDeviation="11" result="mid"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="near"/><feMerge><feMergeNode in="far"/><feMergeNode in="far"/><feMergeNode in="mid"/><feMergeNode in="mid"/><feMergeNode in="near"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
 <header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p></header>
 <header class="hero">
   <div>
