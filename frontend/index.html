@@ -282,6 +282,22 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 [data-world=biz] body[data-step=biz] select{appearance:none;padding-left:42px;background:var(--surface) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387746A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") no-repeat left 16px center/18px}
 [data-world=biz] body[data-step=biz] textarea{border-radius:22px;padding-block:12px}
 @media (min-width:600px){[data-world=biz] body[data-step=biz] main{--k:19}}
+/* The card investors will see, filled in while the owner types (paintPreview). Beside the form, or before its button on a phone. */
+.pv h2{margin:0 0 8px;font-size:17px;line-height:1.3}
+.pv .c{border-radius:18px;overflow:hidden;background:#132F4A;color:#F2F7FB;box-shadow:0 10px 26px rgba(11,32,54,.35)}
+.pv svg{display:block;width:100%;height:130px;transition:opacity .4s,filter .4s}.pv .dark svg{opacity:.35;filter:grayscale(1)}
+.pv .in{padding:14px 16px 16px;display:grid;gap:10px}
+.pv .in p{margin:0;color:inherit;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.pv .in .n{font-size:21px;font-weight:800;line-height:1.2}.pv .in .q,.pv .two-n span{color:#B4C6D6;font-size:14px}
+.pv .two-n{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pv .two-n div{background:#1C3D5C;border-radius:10px;padding:8px 10px}.pv .two-n b{display:block;font-size:19px;overflow-wrap:anywhere}
+.pv i{font-style:normal;font-weight:400;color:#A3BACD;border-bottom:2px dashed #557591}
+@media (min-width:740px){
+  [data-world=biz] body[data-step=biz] main{max-width:1060px}
+  [data-world=biz] body[data-step=biz] form{grid-template-columns:minmax(0,1fr) 262px;column-gap:26px}
+  [data-world=biz] body[data-step=biz] form>*{grid-column:1}
+  [data-world=biz] body[data-step=biz] form>.pv{grid-column:2;grid-row:1/span 4;position:sticky;top:16px;align-self:start}
+}
+@media (min-width:740px) and (max-width:1000px){[data-world=biz] body[data-step=biz] .two{grid-template-columns:1fr}[data-world=biz] body[data-step=biz] .two>*{grid-column:1!important;grid-row:auto!important}}
 .w-biz,.w-inv{background:var(--sky);color:var(--on-sky)}
 [data-world=inv] main,[data-world=inv] .panel{box-shadow:0 0 0 1px #3E6385}
 [data-world=inv] body[data-step=home] main{box-shadow:none}
@@ -815,6 +831,7 @@ const VIEWS = {
       ${field('turnover', 'מחזור שנתי משוער (₪)', 'number', { attrs: 'min="0" step="1000" inputmode="numeric"', val: r.annual_turnover && Number(r.annual_turnover) })}
       ${area('desc', 'על העסק', { val: r.description })}
       ${area('strengths', 'חוזקות', { hint: 'למשל: לקוחות קבועים, מיקום ברחוב ראשי', val: r.strengths })}`, 'לא חובה, אבל עוזר למשקיעים להכיר אותך.')}
+      <aside class="pv" aria-labelledby="pv-t"><h2 id="pv-t">כך המשקיעים יראו את העסק</h2><div class="c" id="pv"></div></aside>
       ${busyBtn(st.editing ? 'שמירת הפרופיל' : 'שמירה והמשך למסמכים', 'שומרים…')}
     </form>
     <div class="row">${st.editing ? '<button class="link" data-go="home">ביטול</button>' : '<button class="link" data-go="role">חזרה לבחירה</button>'}</div>
@@ -1000,10 +1017,24 @@ const VIEWS = {
     ${who()}`; },
 };
 
+/* The investors' card for what is in the business form right now; what is still missing is marked, and the shop is dark until its line of business is chosen. */
+function paintPreview() {
+  const box = document.getElementById('pv'), v = keep(); if (!box) return;
+  const t = (id, empty, show = esc) => v[id]?.trim() ? show(v[id].trim()) : empty && `<i>${empty}</i>`;
+  box.classList.toggle('dark', !v.sector);
+  box.innerHTML = `${shopArt(v.sector)}<div class="in"><p class="n">${t('bname', 'שם העסק')}</p>
+    <p class="q">${t('sector', 'תחום')} · ${t('hood', 'שכונה')}</p>
+    <div class="two-n"><div><span>מבקש</span><b>${t('amount', 'סכום', money)}</b></div><div><span>מציע מהרווח</span><b>${t('pct', 'אחוז', x => Number(x) + '%')}</b></div></div>
+    <p><b>ייעוד הכסף:</b> ${t('purpose', 'למה צריך את הכסף')}</p>
+    ${t('desc', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
+    ${t('turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}</div>`;
+}
+
 /* How much of the sign-up scene is built: one step per field that is filled in correctly. The code screen shows all of it. */
 function paintScene() {
   const hero = document.querySelector('.hero');
   /* In the business profile each group is a stone, laid when all of its fields are filled. */
+  if (st.step === 'biz') paintPreview();
   if (st.step === 'biz') for (const g of app.querySelectorAll('.grp')) g.classList.toggle('done', [...g.querySelectorAll('input,select,textarea')].every(i => i.value.trim() && !i.validity.rangeUnderflow && !i.validity.rangeOverflow));
   if (!document.body.hasAttribute('data-auth')) { hero.dataset.p = 3; return; }
   const v = keep(), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v.email || '').trim());
