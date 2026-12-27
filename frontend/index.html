@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiniVest – הרשמה</title>
+<title>MiniVest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -106,7 +106,7 @@ button.item b{font-weight:700}
 
 /* Screens after sign-in: a green bar on top and one card; the profile and document forms get a wider card split into groups. */
 body:not([data-auth]){grid-template:auto 1fr/minmax(0,1fr);padding:0;place-items:start center}
-.bar{width:100%;background:#0C5647;padding:14px max(20px,calc((100% - 720px)/2))}
+.bar{width:100%;background:var(--brand);padding:14px max(20px,calc((100% - 720px)/2))}
 .bar .logo{margin:0}
 [data-auth] .bar{display:none}
 main .brand{display:none}
@@ -130,7 +130,7 @@ main h1{font-weight:800}
   .two>label{grid-row:1}.two>.err{grid-row:2}
 }
 main button.pri[type=submit]{font-size:17px;min-height:50px}
-.choice svg{width:100%;height:150px;border-radius:8px;margin-bottom:10px;display:block}
+main .choice .art{height:170px;border-radius:8px;margin-bottom:10px}
 .choice b{font-size:20px}
 main .choice{align-content:start}
 .choice .go{color:var(--accent);font-weight:700;font-size:16px;margin-top:6px}
@@ -149,11 +149,11 @@ main h1{text-wrap:balance}
 .panel>h2,.chat-head h1{font-size:22px;font-weight:800;margin:0 0 14px}
 .panel .steps{margin:0}
 .panel>:last-child{margin-bottom:0}
-.stat{display:grid;grid-template-columns:minmax(0,1fr);border-radius:16px;overflow:hidden;margin:0 0 16px;background:#0C5647;color:#fff}
+.stat{display:grid;grid-template-columns:minmax(0,1fr);border-radius:16px;overflow:hidden;margin:0 0 16px;background:var(--stat,var(--brand));color:#fff}
 .stat>div{padding:clamp(20px,3vw,30px)}
 .stat h2{font-size:clamp(22px,3vw,28px);line-height:1.2;font-weight:800;margin:0 0 6px}
 .stat p{color:#D5EBE4;margin:0}
-.stat svg{display:none}
+.stat .art{display:none}
 .stat .btns{margin-top:16px}
 .stat button{background:#F3C969;border-color:#F3C969;color:#2B2005}
 .stat :focus-visible{outline-color:#fff}
@@ -164,7 +164,7 @@ main h1{text-wrap:balance}
 @media (min-width:720px){
   .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
   .stat{grid-template-columns:minmax(0,1fr) 260px}
-  .stat svg{display:block;width:100%;height:100%;min-height:150px}
+  .stat .art{display:block;min-height:170px}
 }
 .cols dl{grid-template-columns:minmax(0,1fr);gap:0}
 .cols dt{font-size:14px}.cols dd{font-weight:600;margin:0 0 10px}
@@ -174,7 +174,7 @@ main h1{text-wrap:balance}
 .who{display:flex;align-items:center;gap:12px}
 .who>div{flex:1}.who b{display:block;font-size:18px;line-height:1.25}
 .who .hint{display:block}
-.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:#0C5647;color:#fff;font-size:21px;font-weight:800}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--av,var(--brand));color:var(--av-ink,#fff);font-size:21px;font-weight:800}
 .terms{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
 .terms span{font-size:13px;color:var(--muted)}
 .terms b{display:block;font-size:20px;line-height:1.2;color:var(--ink)}
@@ -207,7 +207,7 @@ body[data-step=chat] .chat{height:clamp(240px,42vh,520px);padding:16px}
 }
 
 /* Sign-up, sign-in and email code: one full-screen scene with the form as a card on it. The scene answers the form:
-   body[data-p] counts the fields filled in correctly (0 to 3), and .s1, .s2 and .s3 appear in turn. */
+   data-p on .hero counts the fields filled in correctly (0 to 3), and .s1, .s2 and .s3 appear in turn. */
 .logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:20px;font-weight:800;margin:0}
 .logo svg{width:32px;height:32px;flex:none}
 .hero{display:none}
@@ -219,7 +219,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 .hero .sub{font-size:clamp(15px,1.5vw,19px);margin:12px 0 0;max-width:30em}
 .scene{display:block;width:100%;height:190px;overflow:visible;margin-top:8px}
 .s{opacity:0;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.9,.3,1.15);transform:var(--from,translateY(-46px))}
-body:is([data-p="1"],[data-p="2"],[data-p="3"]) .s1,body:is([data-p="2"],[data-p="3"]) .s2,body[data-p="3"] .s3{opacity:1;transform:none}
+:is([data-p="1"],[data-p="2"],[data-p="3"]) .s1,:is([data-p="2"],[data-p="3"]) .s2,[data-p="3"] .s3{opacity:1;transform:none}
 [data-auth] main{width:auto;max-width:none;border:0;border-radius:24px 24px 0 0;padding:24px 20px 28px;margin:0;position:relative;z-index:2}
 [data-auth] main h1{font-size:30px;font-weight:800}
 [data-auth] main h1+p{margin-bottom:12px}
@@ -233,13 +233,75 @@ body:is([data-p="1"],[data-p="2"],[data-p="3"]) .s1,body:is([data-p="2"],[data-p
   .scene{flex:1;height:auto;min-height:0}
   [data-auth] main{align-self:center;border-radius:24px;margin:20px;margin-inline-end:clamp(20px,3vw,56px);padding:26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
 }
-/* Scene: a bridge between the investor's side and the shop's side. One span per field; then the lamps go on and the two meet. */
-:root{--sky:linear-gradient(180deg,light-dark(#FFD9B8,#16323D),light-dark(#FFB98F,#8A4B4A) 78%);--on-sky:light-dark(#0B3A42,#FFE9D2)}
-[data-auth] main{--accent:light-dark(#0B6470,#5CC7CF);--accent-ink:light-dark(#fff,#05262B)}
+/* Two worlds: investors get the city at night, businesses get the bridge at sunrise. render() puts the world on <html>;
+   without one (the team, a first visit) the green look above stays. .w-biz and .w-inv use a world inside another page. */
+:root{--brand:#0C5647;--sky:#0C5647;--on-sky:#fff}
+:root[data-world=biz],.w-biz{
+  --bg:light-dark(#FFF1E4,#10252C);--surface:light-dark(#fff,#183540);--surface2:light-dark(#FBEADB,#21434F);--ink:light-dark(#12303A,#F6EBDD);--muted:light-dark(#536769,#B8C8C8);
+  --line:light-dark(#E8D2BF,#3A5D68);--field:light-dark(#87746A,#8AA5AC);--accent:light-dark(#0B6470,#5CC7CF);--accent-ink:light-dark(#fff,#05262B);--accent-soft:light-dark(#D6EEEE,#1C4A53);
+  --brand:#0B4A52;--sky:linear-gradient(180deg,light-dark(#FFD9B8,#16323D),light-dark(#FFB98F,#8A4B4A) 78%);--on-sky:light-dark(#0B3A42,#FFE9D2)}
+:root[data-world=inv],.w-inv{color-scheme:dark;
+  --bg:#0B2036;--surface:#132F4A;--surface2:#1C3D5C;--ink:#F2F7FB;--muted:#B4C6D6;--line:#33536F;--field:#7F9DB6;--accent:#FF8A73;--accent-ink:#2B0B05;--accent-soft:#4B3442;
+  --brand:#081A2D;--stat:#1D4568;--av:#FFD27A;--av-ink:#0B2036;--sky:#0B2036;--on-sky:#fff}
+.w-biz,.w-inv{background:var(--sky);color:var(--on-sky)}
+[data-world=inv] main,[data-world=inv] .panel{box-shadow:0 0 0 1px #3E6385}
+[data-world=inv] body[data-step=home] main{box-shadow:none}
+[data-world=inv] .deck #pass{color:var(--ink);border-color:var(--field)}
+/* The scenes. A wrapper's data-p (0 to 3) says how much of a scene is built. */
 .sun{transform:translateY(150px);transition:transform 1.2s ease}
 [data-p="1"] .sun{transform:translateY(100px)}[data-p="2"] .sun{transform:translateY(50px)}[data-p="3"] .sun{transform:none}
 .lamp{fill:#0B4A52;transition:fill .6s ease .5s}[data-p="3"] .lamp{fill:#FFE28A}
 .walk{transition:transform 1.4s ease-in-out .5s}[data-p="3"] .w1{transform:translateX(180px)}[data-p="3"] .w2{transform:translateX(-160px)}
+.city .s{--from:none}
+.route{fill:none;stroke:#FF7A66;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 4;stroke-dashoffset:3.1;transition:stroke-dashoffset 1s ease}
+.glow{stroke-width:16;stroke-opacity:.3}
+[data-p="1"] .route{stroke-dashoffset:2}[data-p="2"] .route{stroke-dashoffset:1}[data-p="3"] .route{stroke-dashoffset:0}
+.hero .scene,.hero .pitch{display:none}
+[data-world=biz] .hero :is(.bridge,.p-biz),[data-world=inv] .hero :is(.city,.p-inv),:root:not([data-world=biz],[data-world=inv]) .hero .p-any{display:block}
+.art{display:block;overflow:hidden}
+.art .scene{height:100%;margin:0}
+/* Behind the screens after sign-in: the same scene, quiet, fixed to the bottom of the window. */
+:root:is([data-world=biz],[data-world=inv]) body:not([data-auth]){background:var(--sky) fixed}
+:root:is([data-world=biz],[data-world=inv]) body:not([data-auth],[data-step=start]) .hero{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
+[data-world=inv] body:not([data-auth],[data-step=start]) .hero{opacity:.55}
+body:not([data-auth]) .hero>div,body:not([data-auth]) .hero :is(.pin,.route,.city>path[fill=none]){display:none}
+body:not([data-auth]) .hero .scene{position:absolute;inset:auto 0 0;height:60vh;margin:0}
+body[data-step=home] main>h1{color:var(--on-sky)}
+body[data-step=home] main>.note{background:var(--surface);border-radius:12px;padding:6px 16px;width:fit-content;max-width:100%}
+/* Progress: spans of the bridge, or legs of the route. */
+.seg{display:none;width:100%;height:44px;overflow:visible}
+[data-world=biz] .seg.b,[data-world=inv] .seg.i{display:block}
+.seg .off{fill:none;stroke:var(--field);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.seg .leg{fill:none;stroke:#FF7A66;stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.seg .halo{stroke-width:14;stroke-opacity:.28}
+:is([data-world=biz],[data-world=inv]) .steps{gap:0;padding-top:30px;text-align:center}
+:is([data-world=biz],[data-world=inv]) .steps li{border:0;padding:0;position:relative}
+.steps .t{display:block;padding:8px 4px 0}
+.me{display:none;position:absolute;left:50%;translate:-50% 0}
+[data-world=biz] .me.b{display:block;width:30px;height:44px;top:-33px}
+[data-world=inv] .me.i{display:block;width:30px;height:38px;top:-26px}
+/* A deal: the two sides, and whether they are connected yet. */
+.join{display:flex;align-items:center;gap:0}
+.join .segs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);max-width:420px}
+.join .seg{height:34px}
+[data-world=biz] .join{align-items:start}[data-world=biz] .join .segs{margin-top:20px}
+/* First screen: one half per world. */
+body[data-step=start] main{max-width:none;width:100%;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none;display:grid;grid-template-rows:auto 1fr}
+body[data-step=start] .bar{display:none}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:14px clamp(18px,4vw,56px);background:var(--surface)}
+.top .logo{color:var(--ink)}
+.top h1{font-size:clamp(22px,2.6vw,30px);margin:0;flex:1 1 260px}
+.top p{margin:0}
+.sides{display:grid}
+button.side{display:flex;flex-direction:column;text-align:start;border:0;border-radius:0;padding:0;overflow:hidden;position:relative;font-weight:400;min-height:330px}
+.side .tx{padding:clamp(22px,4vw,56px) clamp(20px,4vw,56px) 0;display:block;position:relative;z-index:1}
+.side b{display:block;font-size:clamp(32px,5vw,68px);line-height:1.05;font-weight:800}
+.side .d{display:block;font-size:clamp(16px,1.5vw,19px);margin-top:10px;max-width:26em}
+.side .cta{display:inline-block;margin-top:16px;padding:11px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
+.side .scene{flex:1;min-height:150px;height:150px;transition:scale .6s ease;transform-origin:50% 100%}
+.side:hover .scene{scale:1.04}
+button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
+@media (min-width:760px){.sides{grid-template-columns:1fr 1fr}}
 .chat{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
 .bub{max-width:85%;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
 .bub.mine{align-self:flex-start;background:var(--accent-soft);border-color:transparent}
@@ -250,15 +312,15 @@ body:is([data-p="1"],[data-p="2"],[data-p="3"]) .s1,body:is([data-p="2"],[data-p
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
 <header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p></header>
 <header class="hero">
   <div>
     <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
-    <p class="pitch">כל השקעה מתחילה בחיבור</p>
+    <p class="pitch p-biz">כל השקעה מתחילה בחיבור</p><p class="pitch p-inv">יש עסק קטן שמחכה למשקיע שלו</p><p class="pitch p-any">עסקים קטנים ומשקיעים, במקום אחד</p>
     <p class="sub">MiniVest מחבר בין עסקים קטנים למשקיעים פרטיים. בעל העסק נשאר הבעלים, וכל השקעה כרוכה בסיכון.</p>
   </div>
-  <svg class="scene" viewBox="0 0 600 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+  <svg class="scene bridge" viewBox="0 0 600 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
   <circle class="sun" cx="300" cy="78" r="50" fill="#FFF1C9"/>
   <path d="M-2000 230l240-70 260 60 300-100 260 90 280-80 220 70 200-90 150 60 120-50 130 60 140-90 180 90 220-60v300h-2700z" fill="#EFA088"/>
   <path d="M-2000 262q300-70 620-20t640-14 520 6 420-14 500 20v200h-2700z" fill="#5FA7A0"/>
@@ -275,6 +337,36 @@ body:is([data-p="1"],[data-p="2"],[data-p="3"]) .s1,body:is([data-p="2"],[data-p
   <path d="M512 84h92v80h-92z" fill="#FFF1DC"/><path d="M522 112h34v36h-34z" fill="#FFD27A"/><path d="M566 164v-48h24v48z" fill="#0B4A52"/><path d="M506 76h104v10h-104z" fill="#C4513A"/><path d="M508 86h20v14a10 8 0 0 1-20 0z" fill="#C4513A"/><path d="M528 86h20v14a10 8 0 0 1-20 0z" fill="#fff"/><path d="M548 86h20v14a10 8 0 0 1-20 0z" fill="#C4513A"/><path d="M568 86h20v14a10 8 0 0 1-20 0z" fill="#fff"/><path d="M588 86h20v14a10 8 0 0 1-20 0z" fill="#C4513A"/>
   <g class="walk w1"><path d="M86 168v-16M98 168v-16" stroke="#12303A" stroke-width="7"/><path d="M79 154v-22a13 13 0 0 1 26 0v22z" fill="#F2B441"/><circle cx="92" cy="108" r="11" fill="#8F5A3C"/><path d="M80 108a12 12 0 0 1 24 0q-12-7-24 0z" fill="#3A2018"/></g><g class="walk w2"><path d="M482 168v-16M494 168v-16" stroke="#12303A" stroke-width="7"/><path d="M475 154v-22a13 13 0 0 1 26 0v22z" fill="#C4513A"/><path d="M480 134h16v20h-16z" fill="#fff"/><circle cx="488" cy="108" r="11" fill="#8F5A3C"/><path d="M476 108a12 12 0 0 1 24 0q-12-7-24 0z" fill="#1E1410"/></g>
 </svg>
+  <svg class="scene city" viewBox="0 0 600 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+  <g id="blocks"></g><path d="M-2200-900h3000v1060h-3000z" fill="url(#fade)"/>
+  <path d="M468 166L444 154 348 202 444 250 300 322 204 274 132 310" fill="none" stroke="#FF7A66" stroke-opacity=".8" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>
+  <path class="route glow" pathLength="3" d="M468 166L444 154 348 202 444 250 300 322 204 274 132 310"/><path class="route" pathLength="3" d="M468 166L444 154 348 202 444 250 300 322 204 274 132 310"/>
+  <g class="pin"><path d="M492 150c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z" fill="#FF7A66"/><path d="M470 84h44v22h-44z" fill="#fff"/><path d="M466 66h52l4 14a7 7 0 0 1-15 2 7 7 0 0 1-15 0 7 7 0 0 1-15 0 7 7 0 0 1-15-2z" fill="#0B2036"/><path d="M496 90h11v16h-11z" fill="#0B2036"/></g>
+  <g class="pin"><path d="M108 296c-30-34-40-46-40-66a40 40 0 0 1 80 0c0 20-10 32-40 66z" fill="#FFD27A"/><circle cx="108" cy="218" r="12" fill="#0B2036"/><path d="M86 250a22 20 0 0 1 44 0z" fill="#0B2036"/></g>
+</svg>
+  <script>
+  /* The city: rows of blocks from back to front, each with windows that light up in three steps. */
+  {
+    let seed = 7, html = '';
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let row = -14; row < 18; row++) {
+      const y = row * 24 + 10, f = { top: '', left: '', right: '' }, win = ['', '', '', ''];
+      for (let x = 300 - 48 * (46 + Math.abs(row % 2)); x < 760; x += 96) {
+        const h = 8 + rnd() * 26, w = 35, t = y - h;
+        f.top += `M${x} ${t - w / 2}l${w} ${w / 2}l-${w} ${w / 2}l-${w}-${w / 2}z`;
+        f.left += `M${x - w} ${t}l${w} ${w / 2}v${h}l-${w}-${w / 2}z`;
+        f.right += `M${x + w} ${t}l-${w} ${w / 2}v${h}l${w}-${w / 2}z`;
+        for (let k = 0; k < 3; k++) {
+          const n = Math.floor(rnd() * 5), a = 5 + k * 10; if (n > 3 || h < 14) continue;
+          win[n] += rnd() < .5 ? `M${x - w + a} ${t + a / 2 + 4}l6 3v6l-6-3z` : `M${x + a} ${t + w / 2 - a / 2 + 4}l6-3v6l-6 3z`;
+        }
+      }
+      html += `<path d="${f.top}" fill="#28577D"/><path d="${f.left}" fill="#1A3F5E"/><path d="${f.right}" fill="#122E48"/>
+        <path d="${win[0]}" fill="#6F8FA8"/>` + [1, 2, 3].map(i => `<path class="s s${i}" d="${win[i]}" fill="#FFD27A"/>`).join('');
+    }
+    document.getElementById('blocks').innerHTML = html;
+  }
+  </script>
 </header>
 <main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
 <div id="live" class="sr-only" aria-live="polite"></div>
@@ -316,7 +408,12 @@ const live = document.getElementById('live');
    upl: per document kind, 'busy' or an error message while a file uploads.
    feed: the investor's feed from investor_feed(), or null while it loads.
    team: the review screen's account type (biz / inv), status tab, list and the item opened in it. */
-const st = { step: 'signup', email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
+/* world: the look, by account type ('biz' or 'inv'). Chosen on the first screen and remembered on this device; once there is a profile, its role decides. */
+const WORLD_KEY = 'minivest-world';
+const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); return ['biz', 'inv'].includes(w) ? w : ''; } catch (e) { return ''; } };
+function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
+const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
+const st = { step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
   profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
@@ -491,7 +588,8 @@ function dealRow(x, inv) {
        <button class="small danger" type="button" data-answer="no" data-deal="${x.id}">דחייה<span class="sr-only"> של ${esc(x.name)}</span></button>`
     : x.id && HAS_CHAT.includes(x.status) ? `<button class="small pri" type="button" data-chat="${x.id}">צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>` : '';
   return `<div class="deal${!inv && x.status === 'interested' ? ' ask-me' : ''}">
-    <div class="who">${avatar(x.name)}<div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
+    ${join(x.name, HAS_CHAT.includes(x.status))}
+    <div class="who"><div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
     ${terms([['סכום', money(x.amount)], ['מהרווח השנתי', Number(x.pct) + '%']])}
     ${!inv && x.strengths ? `<p>מה מביא חוץ מכסף: ${esc(x.strengths)}</p>` : ''}
     <div><span class="chip">${(inv ? DEAL : DEAL_BIZ)[x.status] || esc(x.status)}</span>${n ? ` <span class="chip new">${n === 1 ? 'הודעה חדשה' : n + ' הודעות חדשות'}</span>` : ''}</div>
@@ -518,16 +616,23 @@ function docRow(d) {
 
 /* The road from a new account to the team's review; the profile step covers both the role choice and the form. */
 const STEPS = ['חשבון', 'פרופיל', 'זיהוי ומסמכים', 'שליחה לבדיקה'];
-const steps = n => `<ol class="steps" aria-label="שלבי ההצטרפות">${STEPS.map((s, i) => `<li${i + 1 < n ? ' class="done"' : i + 1 === n ? ' aria-current="step"' : ''}>${s}${i + 1 < n ? '<span aria-hidden="true"> ✓</span><span class="sr-only"> (הושלם)</span>' : ''}</li>`).join('')}</ol>`;
+const steps = n => `<ol class="steps" aria-label="שלבי ההצטרפות">${STEPS.map((s, i) => `<li${i + 1 < n ? ' class="done"' : i + 1 === n ? ' aria-current="step"' : ''}>${seg(i < n)}${i + 1 === n ? ME : ''}<span class="t">${s}${i + 1 < n ? '<span aria-hidden="true"> ✓</span><span class="sr-only"> (הושלם)</span>' : ''}</span></li>`).join('')}</ol>`;
 /* The title takes focus on each new screen, so it also says which step this is. */
 const stepSr = n => `<span class="sr-only">, שלב ${n} מתוך ${STEPS.length}</span>`;
 const grp = (id, title, body, sub) => `<section class="grp" aria-labelledby="g-${id}"><h2 id="g-${id}">${title}</h2>${sub ? `<p>${sub}</p>` : ''}${body}</section>`;
-const ART = {
-  biz: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v150H0z" fill="#0C5647"/><path d="M0 150v-46q80-34 160-10t140-14v70z" fill="#2B7564"/><path d="M76 24h148v120H76z" fill="#F4E2BB"/><path d="M212 24h12v120h-12z" fill="#D9BE8B"/><path d="M70 16h160v10H70z" fill="#D9BE8B"/><path d="M90 74h70v48H90z" fill="#F8DD93"/><path d="M90 104h70v18H90z" fill="#D8643A"/><path d="M174 144V88a16 16 0 0 1 32 0v56z" fill="#8C3F22"/><circle cx="199" cy="116" r="2.5" fill="#F8DD93"/><path d="M80 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M100 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M120 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M140 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M160 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M180 48h20v20a10 8 0 0 1-20 0z" fill="#FFF6E3"/><path d="M200 48h20v20a10 8 0 0 1-20 0z" fill="#D8643A"/><path d="M0 143h300v7H0z" fill="#083D33"/></svg>`,
-  inv: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v150H0z" fill="#F4E2BB"/><circle cx="236" cy="46" r="26" fill="#FFF6E3"/><path d="M0 150v-34q90-30 170-8t130-12v54z" fill="#E3C48D"/><path d="M0 141h300v9H0z" fill="#C4A167"/><path d="M62 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="88" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M62 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="88" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 112h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="112" rx="26" ry="5.5" fill="#F3C969"/><path d="M124 101h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="150" cy="101" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 134h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="134" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 123h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="123" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 112h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="112" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 101h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="101" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 90h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="90" rx="26" ry="5.5" fill="#F3C969"/><path d="M186 79h52v7a26 5 0 0 1-52 0z" fill="#C9912B"/><ellipse cx="212" cy="79" rx="26" ry="5.5" fill="#F3C969"/><path d="M212 79V46" stroke="#0C5647" stroke-width="5" stroke-linecap="round"/><path d="M212 58c-24 0-32-14-32-30 22 0 32 12 32 30z" fill="#1F7F69"/><path d="M212 50c0-20 12-32 32-32 0 20-12 32-32 32z" fill="#0C5647"/></svg>`,
-};
+/* A copy of a scene for a banner or a button; p says how much of it is built. Ids stay with the original. */
+const scene = w => document.querySelector(`.hero .${w === 'inv' ? 'city' : 'bridge'}`).outerHTML.replace(/ id="[^"]*"/g, '');
+const art = (w, p) => `<span class="art w-${w}" data-p="${p}">${scene(w).replace('xMaxYMax meet', 'xMidYMax slice')}</span>`;
+/* One step of the way, drawn for both worlds; the stylesheet shows the right one. */
+const seg = on => `<svg class="seg b" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${on
+  ? '<path d="M0 14h100v30h-10v-4a40 20 0 0 0-80 0v4h-10z" fill="#E08A5B"/><path d="M0 9h100v7h-100z" fill="#B65F3E"/>'
+  : '<path class="off" d="M0 12h100M10 44v-4a40 20 0 0 1 80 0v4"/>'}</svg><svg class="seg i" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${on
+  ? '<path class="leg halo" d="M0 34h24l26-20 26 20h24"/><path class="leg" d="M0 34h24l26-20 26 20h24"/>' : '<path class="off" d="M0 34h24l26-20 26 20h24"/>'}</svg>`;
+const ME = `<svg class="me b" viewBox="0 0 30 44" aria-hidden="true"><path d="M11 43v-10M19 43v-10" stroke="var(--ink)" stroke-width="5"/><path d="M5 35v-11a10 10 0 0 1 20 0v11z" fill="#C4513A"/><path d="M10 25h10v10h-10z" fill="#fff"/><circle cx="15" cy="9" r="8" fill="#8F5A3C"/><path d="M6 9a9 9 0 0 1 18 0q-9-5-18 0z" fill="#1E1410"/></svg><svg class="me i" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38c-10-12-14-16-14-23a14 14 0 0 1 28 0c0 7-4 11-14 23z" fill="#FFD27A"/><circle cx="15" cy="11" r="4.5" fill="#0B2036"/><path d="M7 23a8 7 0 0 1 16 0z" fill="#0B2036"/></svg>`;
+/* Two sides of a deal: the middle is open until the business approves. */
+const join = (name, on) => `<div class="join" aria-hidden="true">${avatar(st.profile.row.name)}<span class="segs">${[1, on, 1].map(x => `<span>${seg(x)}</span>`).join('')}</span>${avatar(name)}</div>`;
 
-/* What stands in the shop window for each line of business: awning colour and goods, drawn in a 200 by 84 window. */
+/* The feed shows each business as a lit shop in the night city. What stands in the window for each line of business: awning colour and goods, drawn in a 200 by 84 window. */
 const x3 = f => [0, 1, 2].map(f).join('');
 const GOODS = {
   'מכולת': ['#D8643A', x3(i => `<path d="M${10 + i * 62} 56h56v28h-56z" fill="#A8703A"/>` + [0, 1, 2].map(k => `<circle cx="${20 + i * 62 + k * 18}" cy="50" r="10" fill="${['#D8643A', '#5DB08F', '#E0A526'][i]}"/>`).join(''))],
@@ -541,11 +646,11 @@ const GOODS = {
 };
 function shopArt(sector) {
   const [c, goods] = GOODS[sector] || GOODS['חנות'];
-  return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h640v220H0z" fill="#0C5647"/><circle cx="552" cy="62" r="30" fill="#F3C969"/>
-    <path d="M0 220v-84q130-50 300-12t340-24v120z" fill="#2B7564"/><path d="M140 26h360v186H140z" fill="#F4E2BB"/><path d="M482 26h18v186h-18z" fill="#D9BE8B"/><path d="M130 14h380v14H130z" fill="#D9BE8B"/>
-    <path d="M164 96h208v92H164z" fill="#fff"/><path d="M168 100h200v84H168z" fill="#F8DD93"/><g transform="translate(168 100)">${goods}</g><path d="M158 186h220v8H158z" fill="#D9BE8B"/>
-    <path d="M400 212v-84a30 30 0 0 1 60 0v84z" fill="#17473D"/><circle cx="450" cy="164" r="4" fill="#F8DD93"/>
-    ${Array.from({ length: 10 }, (_, i) => `<path d="M${150 + i * 33} 50h33v34a16.5 12 0 0 1-33 0z" fill="${i % 2 ? '#FFF6E3' : c}"/>`).join('')}<path d="M0 210h640v10H0z" fill="#083D33"/></svg>`;
+  return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h640v220H0z" fill="#0B2036"/><circle cx="556" cy="52" r="20" fill="#F2F7FB"/><path d="M40 40h3v3h-3zM92 78h3v3h-3zM600 96h3v3h-3zM520 24h3v3h-3zM70 118h3v3h-3z" fill="#F2F7FB"/>
+    <path d="M0 220v-84q130-50 300-12t340-24v120z" fill="#17395A"/><path d="M140 26h360v186H140z" fill="#4A6A8A"/><path d="M482 26h18v186h-18z" fill="#304E6C"/><path d="M130 14h380v14H130z" fill="#304E6C"/>
+    <path d="M34 220v-70h46v70zM92 220v-46h34v46zM520 220v-62h40v62zM574 220v-88h42v88z" fill="#23486B"/><path d="M44 160h7v9h-7zM60 178h7v9h-7zM102 184h7v9h-7zM530 168h7v9h-7zM584 144h7v9h-7zM598 162h7v9h-7zM584 180h7v9h-7z" fill="#FFD27A"/><path d="M152 90h232v110H152z" fill="#FFD27A" opacity=".25"/><path d="M164 96h208v92H164z" fill="#fff"/><path d="M168 100h200v84H168z" fill="#F8DD93"/><g transform="translate(168 100)">${goods}</g><path d="M158 186h220v8H158z" fill="#304E6C"/>
+    <path d="M400 212v-84a30 30 0 0 1 60 0v84z" fill="#0E2438"/><circle cx="450" cy="164" r="4" fill="#F8DD93"/>
+    ${Array.from({ length: 10 }, (_, i) => `<path d="M${150 + i * 33} 50h33v34a16.5 12 0 0 1-33 0z" fill="${i % 2 ? '#FFF6E3' : c}"/>`).join('')}<path d="M0 210h640v10H0z" fill="#071726"/></svg>`;
 }
 const avatar = name => `<span class="av" aria-hidden="true">${esc([...String(name || '?').trim()][0])}</span>`;
 const terms = rows => `<div class="terms">${rows.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div>`;
@@ -553,9 +658,19 @@ const terms = rows => `<div class="terms">${rows.map(([k, v]) => `<div><span>${k
 const VIEWS = {
   loading: () => `<p class="brand">MiniVest</p><p role="status">טוענים את החשבון…</p>`,
 
+  /* First screen: the choice comes before the form, so the sign-up already has the right look. */
+  start: () => `
+    <div class="top"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
+      <h1 id="title" tabindex="-1">איך מצטרפים ל־MiniVest?</h1>
+      <p>כבר יש לך חשבון? <button class="link" data-go="signin">להתחברות</button></p></div>
+    <div class="sides">
+      <button class="side w-biz" type="button" data-world="biz" data-p="3"><span class="tx"><b>יש לי עסק</b><span class="d">מקבלים השקעה תמורת אחוז מהרווח השנתי, ונשארים הבעלים.</span><span class="cta">הרשמה לבעלי עסקים</span></span>${scene('biz')}</button>
+      <button class="side w-inv" type="button" data-world="inv" data-p="3"><span class="tx"><b>אני רוצה להשקיע</b><span class="d">בוחרים עסק קטן ומקבלים אחוז מהרווח שלו. כל השקעה כרוכה בסיכון.</span><span class="cta">הרשמה למשקיעים</span></span>${scene('inv')}</button>
+    </div>`,
+
   signup: () => `
     <p class="brand">MiniVest</p>
-    <h1 id="title" tabindex="-1">הרשמה</h1>
+    <h1 id="title" tabindex="-1">${st.world === 'inv' ? 'הרשמה למשקיעים' : 'הרשמה לבעלי עסקים'}</h1>
     <p>חינם. בשלב הבא נשלח קוד לאימייל.</p>
     ${msgHtml()}
     <form id="f" novalidate>
@@ -564,7 +679,7 @@ const VIEWS = {
       ${pwField('pw', 'סיסמה', 'הסיסמה', { auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
       ${busyBtn('הרשמה', 'יוצרים חשבון…')}
     </form>
-    <div class="row"><span>כבר יש לך חשבון?</span><button class="link" data-go="signin">להתחברות</button></div>`,
+    <div class="row"><button class="link" data-go="start">חזרה לבחירה</button><button class="link" data-go="signin">כבר יש לי חשבון</button></div>`,
 
   signin: () => `
     <p class="brand">MiniVest</p>
@@ -575,7 +690,7 @@ const VIEWS = {
       ${pwField('pw', 'סיסמה', 'הסיסמה', { auto: 'current-password' })}
       ${busyBtn('התחברות', 'מתחברים…')}
     </form>
-    <div class="row"><span>אין לך חשבון?</span><button class="link" data-go="signup">להרשמה</button></div>`,
+    <div class="row"><span>אין לך חשבון?</span><button class="link" data-go="start">להרשמה</button></div>`,
 
   verify: () => `
     <p class="brand">MiniVest</p>
@@ -600,8 +715,8 @@ const VIEWS = {
     <p>בוחרים פעם אחת. לכל סוג חשבון יש פרופיל ודרישות אימות משלו.</p>
     ${msgHtml()}
     <div class="choices">
-      <button class="choice" type="button" data-role="biz">${ART.biz}<b>יש לי עסק</b><span>מחפשים השקעה (בדרך כלל 20,000–25,000 ₪) בתמורה לאחוז מהרווח השנתי, בלי לוותר על בעלות.</span><span class="go">פתיחת פרופיל עסק</span></button>
-      <button class="choice" type="button" data-role="inv">${ART.inv}<b>אני רוצה להשקיע</b><span>מחפשים עסק קטן בירושלים להשקיע בו ולקבל אחוז קבוע מהרווח שלו לתקופה מוסכמת.</span><span class="go">פתיחת פרופיל משקיע</span></button>
+      <button class="choice" type="button" data-role="biz">${art('biz', 3)}<b>יש לי עסק</b><span>מחפשים השקעה (בדרך כלל 20,000–25,000 ₪) בתמורה לאחוז מהרווח השנתי, בלי לוותר על בעלות.</span><span class="go">פתיחת פרופיל עסק</span></button>
+      <button class="choice" type="button" data-role="inv">${art('inv', 3)}<b>אני רוצה להשקיע</b><span>מחפשים עסק קטן בירושלים להשקיע בו ולקבל אחוז קבוע מהרווח שלו לתקופה מוסכמת.</span><span class="go">פתיחת פרופיל משקיע</span></button>
     </div>
     ${who()}`,
 
@@ -690,7 +805,7 @@ const VIEWS = {
     if (st.loadErr) return `<div class="panel">${head}<div class="btns"><button id="retry" class="pri" type="button">נסו שוב</button></div>${who()}</div>`;
     /* Investors can browse the feed once they have sent their details; the profile ranges stay editable. */
     const feed = inv && s !== 'draft' ? '<div class="btns"><button type="button" data-go="feed">לעסקים שמתאימים לי</button></div>' : '';
-    const banner = (cls, title, text) => `<section class="stat ${cls}" aria-labelledby="stat-t"><div><h2 id="stat-t">${title}</h2><p>${text}</p>${feed}</div>${inv ? ART.inv : shopArt(r.sector)}</section>`;
+    const banner = (cls, title, text) => `<section class="stat ${cls}" aria-labelledby="stat-t"><div><h2 id="stat-t">${title}</h2><p>${text}</p>${feed}</div>${art(p.role, s === 'approved' ? 3 : s === 'pending' || complete() ? 2 : 1)}</section>`;
     const status = s === 'pending'
         ? (inv ? banner('wait', 'פרטי הזיהוי בבדיקת הצוות', `נשלחו ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). בינתיים אפשר לעיין בעסקים, והבעת עניין תיפתח אחרי האישור.`)
                : banner('wait', 'העסק בבדיקת הצוות', `נשלח ב־${when(r.submitted_at)}. הבדיקה לוקחת עד ${REVIEW_HOURS} שעות עבודה (א׳–ה׳). עד אז אי אפשר לשנות פרטים.`))
@@ -721,7 +836,8 @@ const VIEWS = {
      New messages are added to #chat-log directly (drawLog), so typing is not interrupted. */
   chat: () => { const C = st.chat, I = C.info; return `
     <div class="chat-head">
-      <div class="who">${avatar(C.name)}<div><h1 id="title" tabindex="-1">צ׳אט עם ${esc(C.name)}</h1>${I ? `<span class="chip">${DEAL[I.status] || esc(I.status)}</span>` : ''}</div></div>
+      ${join(C.name, true)}
+      <div class="who"><div><h1 id="title" tabindex="-1">צ׳אט עם ${esc(C.name)}</h1>${I ? `<span class="chip">${DEAL[I.status] || esc(I.status)}</span>` : ''}</div></div>
       ${I ? terms([['סכום', money(I.amount)], ['מהרווח השנתי', Number(I.pct) + '%'], ['לתקופה של', I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים']]) : ''}
     </div>
     ${msgHtml()}
@@ -813,13 +929,15 @@ const VIEWS = {
 
 /* How much of the sign-up scene is built: one step per field that is filled in correctly. The code screen shows all of it. */
 function paintScene() {
-  if (!document.body.hasAttribute('data-auth')) return;
+  const hero = document.querySelector('.hero');
+  if (!document.body.hasAttribute('data-auth')) { hero.dataset.p = 3; return; }
   const v = keep(), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v.email || '').trim());
-  document.body.dataset.p = st.step === 'signup' ? !!v.name?.trim() + mail + (v.pw?.length >= MIN_PW) : st.step === 'signin' ? mail + 2 * !!v.pw : 3;
+  hero.dataset.p = st.step === 'signup' ? !!v.name?.trim() + mail + (v.pw?.length >= MIN_PW) : st.step === 'signin' ? mail + 2 * !!v.pw : 3;
 }
 function render(focusTitle) {
   app.removeAttribute('aria-busy');
   document.body.dataset.step = st.step;
+  document.documentElement.dataset.world = worldOf();
   document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
   app.innerHTML = VIEWS[st.step]();
   paintScene();
@@ -848,17 +966,18 @@ const restore = v => { for (const k in v) { const el = document.getElementById(k
 function repaint() { const vals = keep(); render(false); restore(vals); paintScene(); }
 function setBusy(b) { st.busy = b; repaint(); }
 
-/* Signed in: the team goes to the review screen; everyone else to their profile, or to the role choice if they have none. */
+/* Signed in: the team goes to the review screen; everyone else to their account, or to the profile form of the type they chose (the role choice if that is not known). */
 async function enter(msg = '', kind = 'ok') {
   st.busy = false; st.editing = false; st.upl = {}; st.step = 'loading'; render(false);
   try {
     if (await api('/api/is-team')) return openTeam('pending', msg, kind);
     st.profile = await loadProfile(); st.loadErr = false;
+    if (st.profile) setWorld(st.profile.role);
   } catch (e) {
     if (e.code === 'NO_SESSION') { st.user = null; return go('signin', e.message); }
     st.loadErr = true; msg = 'לא הצלחנו לטעון את הפרופיל. ' + e.message; kind = 'bad';
   }
-  go(st.loadErr || st.profile ? 'home' : 'role', msg, kind);
+  go(st.loadErr || st.profile ? 'home' : st.world || 'role', msg, kind);
 }
 
 async function onSignup(v) {
@@ -1201,7 +1320,8 @@ app.addEventListener('click', e => {
   else if (t.dataset.chat) openChat(+t.dataset.chat);
   else if (t.dataset.answer) onAnswer(+t.dataset.deal, t.dataset.answer === 'yes');
   else if (t.dataset.go) { clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
-  else if (t.dataset.role) { st.editing = false; go(t.dataset.role); }
+  else if (t.dataset.world) { setWorld(t.dataset.world); go('signup'); }
+  else if (t.dataset.role) { setWorld(t.dataset.role); st.editing = false; go(t.dataset.role); }
   else if (t.dataset.doc) openDoc(t.dataset.doc);
   else if (t.dataset.who) { st.team.who = t.dataset.who; openTeam('pending'); }
   else if (t.dataset.tab) openTeam(t.dataset.tab);
