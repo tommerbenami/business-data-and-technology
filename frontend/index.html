@@ -286,6 +286,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 [data-world=biz] body[data-step=docs] .doc{background:var(--surface);border:1.5px dashed var(--field);border-radius:20px;padding:16px 18px;transition:border-color .3s}
 [data-world=biz] body[data-step=docs] .doc:has(.st.ok){border:2px solid var(--good)}
 /* One button per file: the real file input lies invisible over its label, so clicks, drops and the keyboard still reach it. */
+.pays{width:100%;border-collapse:collapse;margin:0 0 12px}.pays th,.pays td{text-align:start;vertical-align:top;padding:9px 6px;border-bottom:1px solid var(--line)}.pays td:nth-child(2){white-space:nowrap}.pays .hint{display:block}
 .deal dl.sum{grid-template-columns:1fr auto}.deal dl.sum dd{white-space:nowrap}.deal .chip+.hint{margin-inline-start:6px}
 .file{position:relative;display:inline-flex}
 .file label{display:grid;place-items:center;min-height:44px;padding:6px 22px;border-radius:999px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
@@ -528,6 +529,8 @@ const SIDE = { biz: 'בעל העסק', inv: 'המשקיע' };
 const PAY = { pending: 'ממתין לתשלום', held: 'מוחזק בנאמנות', released: 'הועבר לעסק', failed: 'נדחה', canceled: 'בוטל' };
 /* Annual reports (db/migrations/004_annual_reports.sql). The adjustments (a)-(d) are the contract template's. */
 const ADJ = [['a', '(א) שכר בעלים מעל המוסכם'], ['b', '(ב) הוצאות פרטיות'], ['c', '(ג) תשלומים לצדדים קשורים מעל מחיר שוק'], ['d', '(ד) החזרי הלוואות בעלים']];
+/* The yearly payment (db/migrations/005_annual_payments.sql) goes to the investor, so its last status reads differently. */
+const PAY_YEAR = { ...PAY, released: 'הועבר למשקיע' };
 const AUDIT = { open: 'מחכות לתוצאה', audited: 'הסתיימו' };
 const CHAT_POLL = 4000, MAX_MSG = 2000; /* ms between checks for new messages; same length limit as send_message() */
 const SWIPE_PX = 90; /* how far a card is dragged before it counts as a swipe */
@@ -541,8 +544,8 @@ const live = document.getElementById('live');
    upl: per document kind, 'busy' or an error message while a file uploads.
    feed: the investor's feed from investor_feed(), or null while it loads.
    reports: the open deal's annual reports { id, name, info (from deal_reports()), file (chosen, not sent yet) }, or null.
-   team: the review screen's account type (biz / inv / pay / audit), status tab, list and the item opened in it.
-   pay: the simulated provider's checkout { ref, info (from checkout()) }, or null. */
+   team: the review screen's account type (biz / inv / pay / year / audit), status tab, list and the item opened in it.
+   pay: the simulated provider's checkout { ref, info (from checkout() or annual_checkout()), reports (set for a yearly payment) }, or null. */
 /* world: the look, by account type ('biz' or 'inv'). Chosen on the first screen and remembered on this device; once there is a profile, its role decides. */
 const WORLD_KEY = 'minivest-world';
 const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); return ['biz', 'inv'].includes(w) ? w : ''; } catch (e) { return ''; } };
@@ -629,6 +632,10 @@ const DB_ERR = {
   AUDIT_INVESTOR_ONLY: 'רק המשקיע יכול לבקש בדיקת רו״ח.',
   AUDIT_ASKED: 'כבר ביקשת בדיקה לדוח הזה.',
   AUDIT_DONE: 'התוצאה של הבדיקה הזו כבר נרשמה. רעננו את הרשימה.',
+  /* The yearly payment (db/migrations/005_annual_payments.sql). */
+  NOT_PAYER: 'רק בעל העסק משלם את התשלום השנתי.',
+  NOTHING_DUE: 'אין יתרה לתשלום לשנה הזו. זה המצב העדכני.',
+  DUE_CHANGED: 'הסכום השתנה בעקבות בדיקת רו״ח. לא עבר כסף, ואפשר לשלם את הסכום המעודכן.',
   REPORT_NOT_FOUND: 'הדוח לא נמצא. רעננו את המסך.',
 };
 const MISSING = { kyc: 'פרטי זיהוי', id_card: 'צילום תעודת זהות', registration: 'מסמך רישום עסק', invoice: 'חשבונית אחרונה' };
@@ -754,7 +761,7 @@ function dealRow(x, inv) {
        <button class="small danger" type="button" data-answer="no" data-deal="${x.id}">דחייה<span class="sr-only"> של ${esc(x.name)}</span></button>`
     : x.id && HAS_CHAT.includes(x.status) ? `<button class="small pri" type="button" data-terms="${x.id}">${x.status === 'negotiating' ? 'תנאים' : 'חוזה'}<span class="sr-only"> עם ${esc(x.name)}</span></button>
        <button class="small" type="button" data-chat="${x.id}">צ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>
-       ${x.status === 'closed' ? `<button class="small" type="button" data-reports="${x.id}">דוחות שנתיים<span class="sr-only"> עם ${esc(x.name)}</span></button>` : ''}` : '';
+       ${x.status === 'closed' ? `<button class="small" type="button" data-reports="${x.id}">דוחות ותשלומים<span class="sr-only"> עם ${esc(x.name)}</span></button>` : ''}` : '';
   return `<div class="deal${!inv && x.status === 'interested' ? ' ask-me' : ''}">
     ${inv ? join(x.name, HAS_CHAT.includes(x.status)) : meet(CAN_CHAT.includes(x.status))}
     <div class="who"><div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
@@ -854,6 +861,19 @@ function reportCard(r, I) {
     ${r.audited_at ? auditResult(r) : r.audit_requested ? `<div class="box">המשקיע ביקש בדיקת רו״ח ב־${day(r.audit_requested_at)}. מחכים לתוצאה.</div>` : ''}
     <div class="btns">${r.file_name ? `<button class="small" type="button" data-report-file="${st.reports.id}/${r.year}">פתיחת הדוח המצורף<span class="sr-only"> של שנה ${r.year}</span></button>` : ''}
       ${I.side === 'inv' && !r.audit_requested ? `<button class="small" type="button" data-ask-audit="${r.year}">בקשת בדיקת רו״ח<span class="sr-only"> לשנה ${r.year}</span></button>` : ''}</div></div>`;
+}
+/* What was paid for each year of the contract (up to 10), from the database. */
+function payHistory(I) {
+  const state = r => !r ? 'ממתין לדוח' : Number(r.due) > 0 ? (Number(r.paid) ? 'נשארה יתרה' : 'לתשלום')
+    : !r.payments.length ? 'אין תשלום, לא היה רווח' : r.payments.some(p => p.status === 'held') ? PAY_YEAR.held : PAY_YEAR.released;
+  const extra = r => !r ? '' : r.payments.map(p => `<span class="hint">${money(p.amount)} · ${p.status === 'released' ? `הועבר ב־${day(p.released_at)}` : `שולם ב־${day(p.deposited_at)}`}</span>`).join('')
+    + (Number(r.overpaid) ? `<span class="hint">שולם ביתר: ${money(r.overpaid)}</span>` : '');
+  return `<h2>היסטוריית תשלומים</h2>
+    <p>${I.side === 'inv' ? 'סך הכול הועבר אליך' : 'סך הכול הועבר למשקיע'}: <b>${Number(I.total_released) ? money(I.total_released) : 'אין נתונים'}</b></p>
+    <table class="pays"><thead><tr><th scope="col">שנה</th><th scope="col">חלק המשקיע</th><th scope="col">מצב</th></tr></thead><tbody>
+    ${Array.from({ length: I.term_years }, (_, i) => { const r = I.reports.find(x => x.year === i + 1);
+      return `<tr><th scope="row">${i + 1}</th><td>${r ? money(r.investor_share) : '—'}</td><td>${state(r)}${extra(r)}</td></tr>`; }).join('')}</tbody></table>
+    <p class="note">סביבת בדיקות: ספק התשלומים הוא סימולציה (MockPay), ולא עובר כסף אמיתי.</p>`;
 }
 function reportForm(N) { const F = st.reports.file; return `<h2>הדוח של שנה ${N.year}</h2>
   <div class="box${N.late ? ' bad' : ''}">${N.late ? `המועד להגשה עבר ב־${day(N.due_at)}. כדאי להגיש בהקדם.` : `אפשר להגיש עד ${day(N.due_at)}.`} אחרי השליחה אי אפשר לשנות את הדוח.</div>
@@ -1108,7 +1128,7 @@ const VIEWS = {
       <div class="who">${avatar(D.name)}<div><h1 id="title" tabindex="-1">${I?.status === 'negotiating' ? 'תנאי ההשקעה' : 'החוזה'} עם ${esc(D.name)}</h1>${I ? `<span class="chip">${(I.side === 'inv' ? DEAL : DEAL_BIZ)[I.status] || esc(I.status)}</span>` : ''}</div></div>
       </div>${msgHtml()}`;
     const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-chat="${D.id}">צ׳אט עם ${esc(D.name)}</button>
-      ${I?.status === 'closed' ? `<button class="link" type="button" data-reports="${D.id}">דוחות שנתיים</button>` : ''}
+      ${I?.status === 'closed' ? `<button class="link" type="button" data-reports="${D.id}">דוחות ותשלומים</button>` : ''}
       <button class="link" id="deal-reload" type="button">רענון</button></div>${who()}`;
     if (!I) return `${head}<p role="status">טוענים…</p>${foot}`;
     const years = n => Number(n) === 1 ? 'שנה אחת' : Number(n) + ' שנים';
@@ -1165,7 +1185,7 @@ const VIEWS = {
   /* The deal's annual reports: the owner sends one for each contract year, the investor reads them and may ask for an
      audit. paintReport() shows the profit while typing; the database works it out again (db/migrations/004_annual_reports.sql). */
   reports: () => { const R = st.reports, I = R.info, inv = I?.side === 'inv', N = I?.next;
-    const head = `<div class="chat-head"><div class="who">${avatar(R.name)}<div><h1 id="title" tabindex="-1">דוחות שנתיים עם ${esc(R.name)}</h1></div></div>
+    const head = `<div class="chat-head"><div class="who">${avatar(R.name)}<div><h1 id="title" tabindex="-1">דוחות ותשלומים עם ${esc(R.name)}</h1></div></div>
       ${I ? terms([['אחוז מהרווח החוזי', Number(I.pct) + '%'], ['תקופה', I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים'], ['העסקה נסגרה', day(I.closed_at)]]) : ''}</div>${msgHtml()}`;
     const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-terms="${R.id}">החוזה</button>
       <button class="link" id="reports-reload" type="button">רענון</button></div>${who()}`;
@@ -1174,7 +1194,13 @@ const VIEWS = {
       : !N.open ? `<div class="box">הדוח של שנה ${N.year} ייפתח ב־${day(N.opens_at)}, בתום שנת החוזה, ויהיה אפשר להגיש אותו עד ${day(N.due_at)}.</div>`
       : inv ? `<div class="box${N.late ? ' bad' : ''}">${N.late ? `הדוח של שנה ${N.year} היה צריך להגיע עד ${day(N.due_at)}, ועוד לא הוגש.` : `מחכים לדוח של שנה ${N.year}. העסק צריך להגיש אותו עד ${day(N.due_at)}.`}</div>`
       : reportForm(N);
-    return `${head}${next}
+    const due = I.reports.filter(r => Number(r.due) > 0).sort((a, b) => a.year - b.year);
+    const dues = !due.length ? '' : `<h2>${inv ? 'תשלומים שמגיעים לך' : 'תשלומים למשקיע'}</h2><div class="list">${due.map(r => `<div class="deal">
+      <div><b>שנה ${r.year}: ${money(r.due)}</b>${Number(r.paid) ? `<span class="hint">יתרה אחרי ששולמו ${money(r.paid)}</span>` : ''}</div>
+      ${inv ? '<p>מחכים שהעסק ישלם. הכסף עובר דרך הנאמנות.</p>' : `<div class="btns"><button class="small pri" type="button" data-pay-year="${r.year}" ${st.busy ? 'disabled' : ''}>תשלום ${money(r.due)}<span class="sr-only"> על שנה ${r.year}</span></button></div>`}
+      </div>`).join('')}</div>`;
+    return `${head}${dues}${next}
+      ${payHistory(I)}
       <h2>דוחות שהוגשו</h2>
       ${I.reports.length ? `<div class="list">${I.reports.map(r => reportCard(r, I)).join('')}</div>` : '<p>אין נתונים. עוד לא הוגש דוח.</p>'}
       ${foot}`; },
@@ -1187,14 +1213,14 @@ const VIEWS = {
     <div class="box warn"><b>סימולציה.</b> זה לא ספק תשלומים אמיתי. אין כאן שדות לפרטי כרטיס או חשבון, ולא עובר כסף. אצל ספק אמיתי פרטי הכרטיס מוזנים רק בעמוד שלו.</div>
     ${msgHtml()}
     ${!I ? '<p role="status">טוענים…</p>' : `
-      ${dl([['לטובת', `${I.business_name}, דרך MiniVest (הכסף מוחזק בנאמנות)`], ['סכום לתשלום', money(I.amount)], ['אסמכתה', P.ref.slice(0, 8).toUpperCase()]])}
+      ${dl([['לטובת', `${P.reports ? I.investor_name : I.business_name}, דרך MiniVest (הכסף מוחזק בנאמנות)`], ...(P.reports ? [['עבור', `חלק המשקיע ברווח של שנה ${I.year}`]] : []), ['סכום לתשלום', money(I.amount)], ['אסמכתה', P.ref.slice(0, 8).toUpperCase()]])}
       ${I.status === 'pending' ? `<div class="btns">
         <button id="pay-approve" class="pri" type="button" ${st.busy ? 'disabled' : ''}>אישור התשלום (סימולציה)</button>
         <button id="pay-decline" class="danger" type="button" ${st.busy ? 'disabled' : ''}>דחיית התשלום (סימולציה)</button>
         <button id="pay-cancel" type="button" ${st.busy ? 'disabled' : ''}>ביטול וחזרה ל־MiniVest</button></div>
         <p class="hint">"דחייה" מדמה כרטיס שנדחה אצל הספק. בשני המקרים חוזרים לעסקה ורואים את התוצאה.</p>`
       : `<div class="box">התשלום הזה כבר טופל (${PAY[I.status] || esc(I.status)}).</div>
-        <div class="btns"><button type="button" data-terms="${I.deal_id}">חזרה לעסקה</button></div>`}`}
+        <div class="btns"><button type="button" ${P.reports ? 'data-reports' : 'data-terms'}="${I.deal_id}">חזרה לעסקה</button></div>`}`}
     ${who()}`; },
 
   /* The investor's feed: verified businesses inside the investor's ranges, one card at a time.
@@ -1233,7 +1259,7 @@ const VIEWS = {
 
   /* The team's review screen, for businesses and investors. The database checks the team role again on every call. */
   team: () => { const T = st.team, inv = T.who === 'inv';
-    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות'], ['audit', 'בדיקות רו״ח']].map(([w, l]) =>
+    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות'], ['year', 'תשלומים שנתיים'], ['audit', 'בדיקות רו״ח']].map(([w, l]) =>
       `<button type="button" class="small" data-who="${w}" aria-pressed="${T.who === w}">${l}</button>`).join('')}</div>`;
     /* The team as the trustee: deposits the provider holds, and releasing them to the business (release_funds). */
     if (T.who === 'pay') return `
@@ -1251,6 +1277,24 @@ const VIEWS = {
       : `<p>אין תשלומים בסטטוס "${PAY[T.tab]}".</p>`}
     <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
     <p class="note">סביבת בדיקות: ספק התשלומים הוא סימולציה, ו"העברה לעסק" לא מעבירה כסף אמיתי.</p>
+    ${who()}`;
+    /* Yearly payments from businesses that the provider holds, and passing them on to the investor (release_annual_payment). */
+    if (T.who === 'year') return `
+    <p class="brand">MiniVest · צוות</p>
+    <h1 id="title" tabindex="-1">תשלומים שנתיים</h1>
+    ${msgHtml()}${whoTabs}
+    <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${['held', 'released', 'pending', 'failed'].map(t =>
+      `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${PAY_YEAR[t]}</button>`).join('')}</div>
+    ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map(x => `<div class="deal">
+      <div><b>${esc(x.business_name)} ← ${esc(x.investor_name)}</b>
+        <span class="hint">${x.deposited_at ? `שולם ב־${when(x.deposited_at)}` : `נפתח ב־${when(x.created_at)}`}${x.released_at ? ` · הועבר ב־${when(x.released_at)}` : ''} · ${esc(x.provider)}</span></div>
+      ${terms([['שנת חוזה', x.year], ['סכום', money(x.amount)]])}
+      ${x.status === 'held' && x.audit_open ? '<div class="box warn">יש בדיקת רו״ח פתוחה לשנה הזו, והסכום עוד יכול להשתנות.</div>' : ''}
+      ${x.status === 'held' ? `<div class="btns"><button class="small pri" type="button" data-release-year="${x.id}">העברת ${money(x.amount)} למשקיע<span class="sr-only"> ${esc(x.investor_name)}, שנה ${x.year}</span></button></div>` : ''}
+      </div>`).join('')}</div>`
+      : `<p>אין תשלומים בסטטוס "${PAY_YEAR[T.tab]}".</p>`}
+    <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
+    <p class="note">סביבת בדיקות: ספק התשלומים הוא סימולציה, ו"העברה למשקיע" לא מעבירה כסף אמיתי.</p>
     ${who()}`;
     /* Audits that investors asked for. The team records the profit the accountant found, once per report (record_audit). */
     if (T.who === 'audit') return `
@@ -1802,6 +1846,19 @@ function onReport(v) {
   reportAct('reports', { year: N.year, pre_tax_profit: c.pre, adj_a: c.adj.a, adj_b: c.adj.b, adj_c: c.adj.c, adj_d: c.adj.d,
     explanation: c.drop ? v['r-expl'].trim() : null, attested: true, file: R.file }, `הדוח של שנה ${N.year} הוגש. המשקיע יכול לראות אותו.`);
 }
+/* The business pays what the database says is due for one year, on the simulated provider's page. */
+async function onPayYear(year) {
+  const R = st.reports; if (st.busy) return;
+  setBusy(true);
+  try {
+    const r = await api(`/api/deals/${R.id}/reports/${year}/pay`, 'POST', {}); if (!reportsOpen(R)) return;
+    st.busy = false; openCheckout(r.checkout_ref, R);
+  } catch (e) {
+    if (!reportsOpen(R) || lostSession(e)) return;
+    if (e.message === DB_ERR.NOTHING_DUE) { st.busy = false; return loadReports(e.message, 'bad'); }
+    fail(e.message, null);
+  }
+}
 function onAskAudit(year) {
   if (!confirm(`לבקש בדיקת רו״ח לדוח של שנה ${year}? אם הפער לא יעלה על ${AUDIT_GAP}%, עלות הבדיקה עליך. אי אפשר לבטל את הבקשה.`)) return;
   reportAct(`reports/${year}/audit`, {}, 'הבקשה נשלחה. העסק והצוות רואים אותה.');
@@ -1836,29 +1893,31 @@ async function onDeposit() {
   }
 }
 const payOpen = P => st.pay === P && st.step === 'pay';
-async function openCheckout(ref) {
-  const P = st.pay = { ref, info: null, deal: st.deal }; st.busy = true; go('pay');
-  try { const i = await api(`/api/checkout/${ref}`); if (!payOpen(P)) return; P.info = i; st.busy = false; render(true); }
+const payPath = P => `/api/${P.reports ? 'annual-checkout' : 'checkout'}/${P.ref}`;
+async function openCheckout(ref, reports = null) {
+  const P = st.pay = { ref, info: null, deal: st.deal, reports }; st.busy = true; go('pay');
+  try { const i = await api(payPath(P)); if (!payOpen(P)) return; P.info = i; st.busy = false; render(true); }
   catch (e) { if (payOpen(P) && !lostSession(e)) fail(e.message, null); }
 }
 /* The provider's answer, then back to the deal, which shows what the database recorded. */
 async function onMockPay(outcome) {
   const P = st.pay; if (st.busy) return;
-  if (outcome === 'approve' && !confirm(`לאשר תשלום של ${money(P.info.amount)} ל${P.info.business_name}? (סימולציה, לא עובר כסף אמיתי)`)) return;
+  if (outcome === 'approve' && !confirm(`לאשר תשלום של ${money(P.info.amount)} ל${P.reports ? P.info.investor_name : P.info.business_name}? (סימולציה, לא עובר כסף אמיתי)`)) return;
   setBusy(true);
   try {
-    const r = await api(`/api/checkout/${P.ref}`, 'POST', { outcome });
+    const r = await api(payPath(P), 'POST', { outcome });
     if (!payOpen(P)) return;
-    backToDeal(P, { held: 'התשלום התקבל. העסקה נסגרה, והכסף מוחזק בנאמנות עד שהצוות יעביר אותו לעסק.',
+    backToDeal(P, { held: P.reports ? 'התשלום התקבל. הכסף מוחזק בנאמנות עד שהצוות יעביר אותו למשקיע.' : 'התשלום התקבל. העסקה נסגרה, והכסף מוחזק בנאמנות עד שהצוות יעביר אותו לעסק.',
       failed: 'ספק התשלומים דחה את התשלום. לא עבר כסף, ואפשר לנסות שוב.', canceled: 'התשלום בוטל. לא עבר כסף.' }[r.status] || '', r.status === 'held' ? 'ok' : 'bad');
   } catch (e) {
     if (!payOpen(P) || lostSession(e)) return;
-    if (['PAYMENT_DONE', 'WRONG_STAGE', 'PAYMENT_NOT_FOUND'].some(k => DB_ERR[k] === e.message)) return backToDeal(P, e.message, 'bad');
+    if (['PAYMENT_DONE', 'WRONG_STAGE', 'PAYMENT_NOT_FOUND', 'DUE_CHANGED'].some(k => DB_ERR[k] === e.message)) return backToDeal(P, e.message, 'bad');
     fail(e.message, null);
   }
 }
 function backToDeal(P, msg, kind) {
   st.pay = null; st.busy = false;
+  if (P.reports) { st.reports = P.reports; go('reports', msg, kind); return loadReports(msg, kind); }
   if (!P.deal) return enter(msg, kind);
   st.deal = P.deal; st.step = 'deal'; loadDeal(msg, kind);
 }
@@ -1871,10 +1930,18 @@ async function onRelease(dealId) {
   catch (e) { if (lostSession(e)) return; if (DB_ERR.NOT_HELD === e.message) { st.busy = false; return openTeam('held', e.message, 'bad'); } fail(e.message, null); }
 }
 
+async function onReleaseYear(id) {
+  const x = st.team.list.find(p => p.id === id); if (!x) return;
+  if (!confirm(`להעביר ${money(x.amount)} ל${x.investor_name} על שנה ${x.year}?${x.audit_open ? ' יש בדיקת רו״ח פתוחה.' : ''} (סימולציה)`)) return;
+  setBusy(true);
+  try { await api('/api/team/annual-payments', 'POST', { id }); st.busy = false; openTeam('held', `הכסף הועבר ל${x.investor_name}.`, 'ok'); }
+  catch (e) { if (lostSession(e)) return; if (DB_ERR.NOT_HELD === e.message) { st.busy = false; return openTeam('held', e.message, 'bad'); } fail(e.message, null); }
+}
+
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
-  const path = st.team.who === 'pay' ? '/api/team/payments' : st.team.who === 'audit' ? '/api/team/audits' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
+  const path = st.team.who === 'pay' ? '/api/team/payments' : st.team.who === 'year' ? '/api/team/annual-payments' : st.team.who === 'audit' ? '/api/team/audits' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
   try { st.team.list = await api(`${path}?status=${tab}`); st.busy = false; repaint(); }
   catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
 }
@@ -1914,8 +1981,10 @@ app.addEventListener('click', e => {
   else if (t.dataset.go === 'home' && ['chat', 'deal', 'reports'].includes(st.step)) { st.chat = null; st.deal = null; st.reports = null; enter(); }
   else if (t.dataset.chat) { st.deal = null; openChat(+t.dataset.chat); }
   else if (t.dataset.terms) { st.pay = null; st.reports = null; openDeal(+t.dataset.terms); }
-  else if (t.dataset.reports) openReports(+t.dataset.reports);
+  else if (t.dataset.reports) { st.pay = null; openReports(+t.dataset.reports); }
   else if (t.id === 'reports-reload') loadReports();
+  else if (t.dataset.payYear) onPayYear(+t.dataset.payYear);
+  else if (t.dataset.releaseYear) onReleaseYear(+t.dataset.releaseYear);
   else if (t.dataset.askAudit) onAskAudit(+t.dataset.askAudit);
   else if (t.dataset.reportFile) { const [d, y] = t.dataset.reportFile.split('/'); openFile(`/api/deals/${+d}/reports/${+y}/file`); }
   else if (t.dataset.audited) onAudited(+t.dataset.audited);
@@ -1934,7 +2003,7 @@ app.addEventListener('click', e => {
   else if (t.dataset.world) { setWorld(t.dataset.world); go('signup'); }
   else if (t.dataset.role) { setWorld(t.dataset.role); st.editing = false; go(t.dataset.role); }
   else if (t.dataset.doc) openDoc(t.dataset.doc);
-  else if (t.dataset.who) { st.team.who = t.dataset.who; openTeam({ pay: 'held', audit: 'open' }[t.dataset.who] || 'pending'); }
+  else if (t.dataset.who) { st.team.who = t.dataset.who; openTeam({ pay: 'held', year: 'held', audit: 'open' }[t.dataset.who] || 'pending'); }
   else if (t.dataset.tab) openTeam(t.dataset.tab);
   else if (t.dataset.item) { st.team.open = st.team.list[+t.dataset.item]; go('teamItem'); }
   else if (t.id === 'edit' || t.id === 'ranges') { st.editing = true; go(st.profile.role); }

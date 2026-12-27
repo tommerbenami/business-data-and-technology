@@ -228,6 +228,12 @@ function report(b) { // the business owner's report of one contract year, with t
   };
 }
 
+function releaseAnnual(b) { // the team passes a held yearly payment on to the investor
+  obj(b);
+  if (!Number.isInteger(b.id) || b.id < 1 || b.id > 1e15) throw new Bad(400, 'INVALID', 'id');
+  return { id: b.id };
+}
+
 function auditStatus(v) {
   const s = v == null || v === '' ? 'open' : v;
   if (!['open', 'audited'].includes(s)) throw new Bad(400, 'INVALID', 'status');
@@ -241,4 +247,4 @@ function audit(b) { // the team records the contractual profit the accountant fo
 
 module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
   terms, contractFields, signBody, checkoutRef, outcome, payStatus, release,
-  report, reportYear, auditStatus, audit };
+  report, reportYear, releaseAnnual, auditStatus, audit };
