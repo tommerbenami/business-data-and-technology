@@ -93,7 +93,8 @@ async function route(method, url, body, token, uid) {
   const is = (m, path) => method === m && p === path;
   const team = p.match(/^\/api\/team\/(biz|inv)$/);
   const doc = p.match(/^\/api\/documents\/(\d{1,15})$/);
-  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end)$/);
+  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end|deposit)$/);
+  const pay = p.match(/^\/api\/checkout\/([^/]{1,64})$/);
 
   if (is('GET', '/api/me')) return me(token, uid);
   if (is('GET', '/api/is-team')) return rpc(token, 'is_team');
@@ -129,7 +130,19 @@ async function route(method, url, body, token, uid) {
     }
     if (at === 'POST sign') { const s = V.signBody(body); return rpc(token, 'sign_contract', { p_deal_id: id, p_version: s.version, p_risk_ack: s.risk_acknowledged }); }
     if (at === 'POST end') return rpc(token, 'end_negotiation', { p_deal_id: id });
+    // Deposit (db/migrations/003_payments.sql): only the investor starts it; the amount always comes from the deal.
+    if (at === 'POST deposit') return rpc(token, 'start_deposit', { p_deal_id: id });
   }
+  // The SIMULATED payment provider's checkout page. Only the deal's investor can open or answer it. A real provider
+  // sends a signed webhook here instead (checked with its secret), and the card is typed only on the provider's page.
+  if (pay && method === 'GET') return rpc(token, 'checkout', { p_ref: V.checkoutRef(pay[1]) });
+  if (pay && method === 'POST') {
+    const ref = V.checkoutRef(pay[1]), o = V.outcome(body); limit('pay:' + uid, 20);
+    return rpc(token, 'mock_pay', { p_ref: ref, p_outcome: o.outcome });
+  }
+  // The team, acting as the trustee: payments by status, and releasing held money to the business.
+  if (is('GET', '/api/team/payments')) return rpc(token, 'team_payments', { p_status: V.payStatus(url.searchParams.get('status')) });
+  if (is('POST', '/api/team/payments')) return rpc(token, 'release_funds', { p_deal_id: V.release(body).deal_id });
   if (team && method === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
     if (!['draft', 'pending', 'approved', 'rejected'].includes(status)) throw new Bad(400, 'INVALID', 'status');

@@ -174,5 +174,32 @@ function signBody(b) {
   return { version: version(b.version), risk_acknowledged: b.risk_acknowledged === true };
 }
 
+// ---------------------------------------------------------------- deposit and payout (db/migrations/003_payments.sql)
+const PAY_STATUSES = ['pending', 'held', 'released', 'failed', 'canceled'];
+const OUTCOMES = ['approve', 'decline', 'cancel'];
+
+function checkoutRef(v) { // the random checkout reference start_deposit() returned (a UUID)
+  if (typeof v !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) throw new Bad(400, 'INVALID', 'ref');
+  return v.toLowerCase();
+}
+
+function outcome(b) { // the simulated provider's answer; there are never card or bank details to check
+  obj(b);
+  if (!OUTCOMES.includes(b.outcome)) throw new Bad(400, 'BAD_OUTCOME');
+  return { outcome: b.outcome };
+}
+
+function payStatus(v) {
+  const s = v == null || v === '' ? 'held' : v;
+  if (!PAY_STATUSES.includes(s)) throw new Bad(400, 'INVALID', 'status');
+  return s;
+}
+
+function release(b) { // the team releases held money to the business
+  obj(b);
+  if (!Number.isInteger(b.deal_id) || b.deal_id < 1 || b.deal_id > 1e15) throw new Bad(400, 'INVALID', 'deal_id');
+  return { deal_id: b.deal_id };
+}
+
 module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
-  terms, contractFields, signBody };
+  terms, contractFields, signBody, checkoutRef, outcome, payStatus, release };
