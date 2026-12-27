@@ -108,6 +108,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .steps div.done{border-color:var(--accent);color:var(--accent);font-weight:700}
 .bubble{border-radius:12px;padding:8px 11px;font-size:13px;max-width:92%;background:var(--surface2)}
 .bubble.biz{background:var(--accent-soft);align-self:flex-start}.bubble.inv{align-self:flex-end}
+.chatlog{max-height:260px;overflow-y:auto}.chatlog .bubble{white-space:pre-wrap;overflow-wrap:anywhere}
 .bubble small{display:block;color:var(--muted);font-size:11px}
 .funnel{display:flex;flex-direction:column;gap:8px}
 .fbar{display:grid;grid-template-columns:90px 1fr 36px;gap:8px;align-items:center;font-size:13px}
@@ -453,7 +454,7 @@ function toast(msg){
 function openDeal(id){
   const d=deal(id);
   S.nf=d.prop?{amount:String(d.prop.amount),pct:String(d.prop.pct),term:String(d.prop.term)}:{amount:'',pct:'',term:''};
-  S.rf={pre:'',a:'',b:'',c:'',d:'',expl:'',file:'',ack:false};delete VA_FILES.rf;
+  S.rf={pre:'',a:'',b:'',c:'',d:'',expl:'',file:'',ack:false};delete VA_FILES.rf;S.cf='';
   go({screen:{deal:d.id}});
 }
 function approveMatch(d,by){
@@ -506,6 +507,8 @@ const ACT={
   d.prop={by:S.role,amount:a,pct:p,term:t};d.negot=true;
   d.log.push({by:S.role,text:`הצעה: ${fmt(a)}, ${p}% מהרווח החוזי, ${t} שנים`});go({});toast('ההצעה נשלחה');
  },
+ chatSend(){const t=(S.cf||'').trim();if(!t){toast('צריך לכתוב הודעה');return}S.cf='';chatAdd(deal(S.screen.deal),S.role,t.slice(0,2000));$('#chatMsg').focus({preventScroll:true});toast('ההודעה נשלחה')},
+ demoChat(){const d=deal(S.screen.deal),o=other(S.role),L=CHAT_DEMO[o],t=L[(d.chat||[]).filter(m=>m.by===o).length%L.length];chatAdd(d,o,t);toast(`הודעה חדשה מ${RL[o]}`)},
  accept(){const d=deal(S.screen.deal);acceptProp(d,S.role);go({});toast('התנאים אושרו. עוברים לחוזה')},
  demoAccept(){const d=deal(S.screen.deal);acceptProp(d,other(S.role));go({})},
  noagree(){const d=deal(S.screen.deal);d.status='ended';d.log.push({by:S.role,text:'לא הושגה הסכמה. הצדדים חוזרים להתאמה'});
@@ -530,6 +533,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{
   const t=e.target;if(t.dataset&&t.dataset.b){keepScroll=true;setPath(t.dataset.b,t.type==='checkbox'?t.checked:t.value);render()}
 });
+document.addEventListener('keydown',e=>{if(e.target.id==='chatMsg'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ACT.chatSend()}});
 document.addEventListener('change',e=>{
   const t=e.target;if(t.dataset&&t.dataset.file&&t.files[0]){const n=t.files[0].name;const p=t.dataset.file;
     if(p==='rf')S.rf.file=n;else S.biz[p]=n;VA_FILES[p]=t.files[0];keepScroll=true;render();vaOnUpload(p)}
@@ -691,8 +695,21 @@ function dealView(d){
   else if(d.status==='closed')body=closedBody(d,role);
   else body=`<div class="notice bad">${d.status==='rejected'?'בעל העסק דחה את ההתאמה.':'לא הושגה הסכמה בחלון המשא ומתן והצדדים חזרו להתאמה.'}</div>`;
   const log=d.log.length?`<details><summary class="small">יומן העסקה (${d.log.length})</summary><div class="stack" style="margin-top:8px">${d.log.map(l=>`<div class="bubble ${l.by}"><small>${RL[l.by]}</small>${esc(l.text)}</div>`).join('')}</div></details>`:'';
-  return{title:'עסקה',body:head+body+log};
+  return{title:'עסקה',body:head+body+chatCard(d,role)+log};
 }
+/* Chat between the two sides of a deal. It opens when the business owner approves the match. */
+function chatCard(d,role){
+  const open=['negotiating','contract','signed','closed'].includes(d.status),msgs=d.chat||[];
+  if(!open&&!msgs.length)return'';
+  return`<div class="card"><h3>צ׳אט עם ${esc(cpName(d,role))}</h3>
+    <div class="stack chatlog" id="chatLog" role="region" aria-label="הודעות הצ׳אט" tabindex="0">${msgs.length?msgs.map(m=>`<div class="bubble ${m.by}"><small>${m.by===role?'אני':RL[m.by]} · ${new Date(m.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</small>${esc(m.text)}</div>`).join(''):'<p class="small muted">עוד אין הודעות. כאן מדברים על פרטי ההשקעה.</p>'}</div>
+    ${open?`${field('הודעה','chatMsg','cf',S.cf||'',{hint:'בלי פרטי חשבון או כרטיס. כסף עובר רק דרך ספק התשלומים.'})}
+    <button class="btn pri" data-act="chatSend">שלח הודעה</button>
+    <button class="btn demo" data-act="demoChat">דמו: ${RL[other(role)]} עונה</button>`:'<p class="small muted">הצ׳אט נסגר.</p>'}</div>`;
+}
+const CHAT_DEMO={biz:['שלום! אשמח לספר על העסק. מה חשוב לך לדעת?','הכסף מיועד לציוד, ואפשר לקבוע ביקור בעסק.','אפשר לדבר על האחוז ועל התקופה. מה מתאים לך?'],
+ inv:['שלום! מה בדיוק התוכנית לכסף?','איך נראה הרווח בשנתיים האחרונות?','תקופה של 5 שנים מתאימה לי. מה דעתך?']};
+function chatAdd(d,by,text){(d.chat=d.chat||[]).push({by,text,at:Date.now()});keepScroll=true;render()}
 function interestedBody(d,role){
   const p=d.prop;
   return`<div class="card"><h3>הצעת פתיחה של המשקיע</h3><div class="ask"><div>סכום<b>${fmt(p.amount)}</b></div><div>אחוז מהרווח החוזי<b>${p.pct}%</b></div></div></div>
@@ -850,7 +867,7 @@ function render(){
   const{v,tabs}=currentView(),key=viewKey(),changed=lastView!==null&&key!==lastView;lastView=key;
   ph.innerHTML=`<div class="ph-head"><h2 id="phTitle" tabindex="-1">${v.title}</h2>${chip(S.role==='biz'?'בעל עסק':'משקיע','acc')}</div><div class="demo-banner">גרסת דמו · נתוני דוגמה · ללא כסף אמיתי</div>
     <main class="screen" aria-labelledby="phTitle">${v.body}</main>${tabs?tabsHtml():''}`;
-  const ns=ph.querySelector('.screen');if(ns)ns.scrollTop=top;
+  const ns=ph.querySelector('.screen');if(ns)ns.scrollTop=top;const cl=$('#chatLog');if(cl)cl.scrollTop=cl.scrollHeight;
   const card=ph.querySelector('.swc');
   if(changed&&ns)[...ns.children].forEach(c=>c.classList.add('enter'));
   else if(card&&oldCard&&card.ariaLabel!==oldCard)card.classList.add('enter');
