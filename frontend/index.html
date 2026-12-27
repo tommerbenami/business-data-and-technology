@@ -196,7 +196,7 @@ body[data-step=feed] .card{padding:0;overflow:hidden;border-radius:18px}
 
 /* Chat: who and what on top, the messages, then the message box beside its button. */
 .tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 20px}.tot div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tot dt{margin:0}.tot dd{margin:4px 0 0;font-size:20px;font-weight:700;white-space:nowrap}
-.deal h3{margin:0}.todo p{margin:0}.todo.late{border-color:var(--bad)}.got{margin:6px 0 0;padding-inline-start:20px}
+.deal h3{margin:0}.past .hint{display:block}.todo p{margin:0}.todo.late{border-color:var(--bad)}.got{margin:6px 0 0;padding-inline-start:20px}
 body:is([data-step=portfolio],[data-step=dash]) main{max-width:760px;padding:clamp(18px,3vw,30px)}
 body[data-step=chat] main{max-width:760px;padding:clamp(18px,3vw,30px)}
 .chat-head{display:grid;gap:14px;margin:0 0 16px}
@@ -928,6 +928,10 @@ function dashCard(x) {
       ${HAS_CHAT.includes(x.status) ? `<button class="small" type="button" data-terms="${x.id}">${x.status === 'negotiating' ? 'תנאים' : 'חוזה'}<span class="sr-only"> עם ${esc(x.name)}</span></button>` : ''}</div>
   </section>`;
 }
+/* Deals that did not go ahead: kept apart, so the rest of the dashboard stays on what is active. */
+const pastDeals = list => !list.length ? '' : `<h2>עסקאות שלא יצאו לפועל</h2><div class="list">${list.map(x => `<div class="deal past">
+    <div><b>${esc(x.name)}</b><span class="hint">${money(x.amount)} · ${Number(x.pct)}% מהרווח השנתי · מ־${day(x.created_at)}</span></div>
+    <div><span class="chip">${x.status === 'rejected' ? 'דחית את הבקשה' : 'הסתיימה בלי חוזה'}</span>${x.status === 'ended' ? ` <button class="link" type="button" data-chat="${x.id}">לקריאת הצ׳אט<span class="sr-only"> עם ${esc(x.name)}</span></button>` : ''}</div></div>`).join('')}</div>`;
 function reportForm(N) { const F = st.reports.file; return `<h2>הדוח של שנה ${N.year}</h2>
   <div class="box${N.late ? ' bad' : ''}">${N.late ? `המועד להגשה עבר ב־${day(N.due_at)}. כדאי להגיש בהקדם.` : `אפשר להגיש עד ${day(N.due_at)}.`} אחרי השליחה אי אפשר לשנות את הדוח.</div>
   <form id="f" novalidate>
@@ -1290,6 +1294,7 @@ const VIEWS = {
       <dl class="tot">${[['התקבל מהשקעות, אחרי עמלה', sum(I.received)], ['בנאמנות, בדרך אליך', now(I.held)], ['שולם למשקיעים', sum(I.paid)], ['לתשלום למשקיעים', now(I.due)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <h2>מחכה לך</h2>${todo ? `<div class="list">${todo}</div>` : '<div class="box ok">אין כרגע משהו שמחכה לך.</div>'}
       <h2>העסקאות שלי</h2>${I.items.length ? `<div class="list">${I.items.map(dashCard).join('')}</div>` : '<div class="box">אין נתונים. עסקאות יופיעו כאן אחרי שמשקיע יביע עניין בעסק.</div>'}
+      ${pastDeals(I.past)}
       <p class="note">סביבת בדיקות: התשלומים הם סימולציה (MockPay), ולא עובר כסף אמיתי.</p>
     ${foot}`; },
   /* The investor's investments: totals of money that really moved, then one card for each (my_portfolio). */

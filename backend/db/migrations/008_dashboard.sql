@@ -5,7 +5,8 @@
 begin;
 
 -- Business owner: open deals, the money that really moved, and what waits for the owner now.
--- Returns only the caller's own business. Declined and ended deals are left out; amounts are never a forecast.
+-- Returns only the caller's own business. Declined and ended deals come apart, in 'past', and never count in the
+-- totals; amounts are never a forecast.
 create function public.my_dashboard() returns json language sql stable security definer set search_path = public as $$
   with mine as (
     select d.id, d.status, d.amount, d.pct, d.term_years, d.created_at, d.closed_at, i.name,
@@ -29,7 +30,11 @@ create function public.my_dashboard() returns json language sql stable security 
     'received', coalesce(sum(net) filter (where deposit = 'released'), 0),
     'held', coalesce(sum(net) filter (where deposit = 'held'), 0),
     'paid', coalesce(sum(paid), 0), 'due', coalesce(sum(due), 0),
-    'items', coalesce(json_agg(l order by l.created_at desc, l.id desc), '[]'::json))
+    'items', coalesce(json_agg(l order by l.created_at desc, l.id desc), '[]'::json),
+    'past', coalesce((select json_agg(x order by x.created_at desc, x.id desc) from (
+        select d.id, d.status, d.amount, d.pct, d.created_at, i.name
+        from deals d join businesses b on b.id = d.business_id join investors i on i.id = d.investor_id
+        where b.owner_user_id = auth.uid() and d.status in ('rejected','ended')) x), '[]'::json))
   from list l $$;
 
 revoke execute on function public.my_dashboard() from public;
