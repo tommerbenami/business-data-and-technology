@@ -509,6 +509,35 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .score{margin:0 0 14px}.score p{margin:0 0 6px}.score .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 6px}.score .mtr span{display:block;height:100%;border-radius:8px;background:currentColor}
+/* The team's screens: the investors' city runs into the business owners' bridge (.duo), over a plum of their own. */
+body[data-team]{--bg:#F4ECF1;--surface:#fff;--surface2:#F6EEF3;--ink:#2B1A38;--muted:#6A5A75;--line:#E3D3DF;--field:#8B7896;--accent:#4B2A63;--accent-ink:#fff;--accent-soft:#EEE1F0;--good:#0F5560;--good-soft:#E2F1F2;--warn:#8A3A12;--warn-soft:#FFE6D3;
+ background:var(--bg);font-family:Rubik,Heebo,Arial,sans-serif;padding:0;display:block;color-scheme:light}
+[data-team] .bar{position:absolute;inset:0 0 auto;background:none;z-index:3}
+[data-team] .bar .logo,[data-team] .bar .logo span{color:#0B2036}
+[data-team] main{max-width:1080px;margin:-46px auto 40px;border:0;border-radius:30px;background:var(--surface);box-shadow:0 12px 40px rgba(75,42,99,.16);padding:24px clamp(18px,4vw,40px);position:relative;z-index:2}
+[data-team] main .brand{display:none}
+[data-team] h1{font-size:clamp(28px,4vw,38px);font-weight:800;margin:0 0 14px}
+[data-team] main button:not(.link){border-radius:999px;padding-inline:18px;min-height:42px}
+[data-team] .tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(clamp(18px,4vw,40px)*-1);padding-inline:clamp(18px,4vw,40px);scrollbar-width:none}
+[data-team] .tabs button{white-space:nowrap;flex:none}
+[data-team] .tabs:first-of-type button{border-color:transparent;background:var(--accent-soft);color:var(--ink);font-weight:600}
+[data-team] .tabs:first-of-type button[aria-pressed=true]{background:var(--accent);color:#fff}
+[data-team] .tabs+.tabs button{border:0;background:none;border-radius:0;padding:4px 2px;margin-inline-end:14px;color:var(--muted);border-bottom:3px solid transparent}
+[data-team] .tabs+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:#E4572E}
+[data-team] main button.item{border-radius:22px;padding:18px 20px;border:1.5px solid var(--line);background:linear-gradient(90deg,#EAF0F8,#fff 45%,#FFF1E4)}
+[data-team] .item b{font-size:20px}
+[data-team] .deal,[data-team] .doc{border-radius:22px;border:1.5px solid var(--line);background:linear-gradient(90deg,#EAF0F8,#fff 45%,#FFF1E4)}
+[data-team] textarea{border-radius:18px}
+.duo{display:none}
+[data-team] .duo{display:block;position:relative;width:100%;min-width:100%;justify-self:stretch;height:250px;overflow:hidden;background:#0B2036}
+.duo>span{position:absolute;inset-block:0;width:62%}.duo svg{width:100%;height:100%;display:block}
+[data-team] .duo .r{right:0;background:linear-gradient(180deg,#FFE6C7,#FFB585 78%);-webkit-mask:linear-gradient(270deg,#000 62%,transparent);mask:linear-gradient(270deg,#000 62%,transparent);z-index:1}
+.duo .l{left:0;background:#0B2036}
+@media (min-width:760px){[data-team] .duo{height:330px}}
+[data-team] .duo .scene{width:100%;height:100%;min-height:0}
+[data-team] main dl{overflow-wrap:anywhere}
+body[data-team]{padding:0;overflow-x:hidden}
+[data-team] .bar{max-width:none;padding-inline:clamp(18px,4vw,56px)}
 </style>
 </head>
 <body>
@@ -572,6 +601,7 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
   }
   </script>
 </header>
+<div class="duo" aria-hidden="true"></div>
 <main id="app" aria-live="off" aria-busy="true"><p class="brand">MiniVest</p><p role="status">טוענים…</p></main>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <datalist id="hoods"></datalist>
@@ -633,6 +663,7 @@ const live = document.getElementById('live');
 const WORLD_KEY = 'minivest-world';
 const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); return ['biz', 'inv'].includes(w) ? w : ''; } catch (e) { return ''; } };
 function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
+const teamStep = () => ['team', 'teamItem'].includes(st.step);
 const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
 const st = { built: {}, step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
   profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, pay: null, reports: null, folio: null, dash: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
@@ -1577,6 +1608,9 @@ function render(focusTitle) {
   document.body.dataset.step = st.step;
   document.documentElement.dataset.world = worldOf();
   document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
+  document.body.toggleAttribute('data-team', teamStep());
+  const duo = document.querySelector('.duo');
+  if (teamStep() && !duo.firstChild) duo.innerHTML = [['inv', 'l'], ['biz', 'r']].map(([w, side]) => `<span class="${side} w-${w}" data-p="3">${scene(w).replace('xMaxYMax meet', w === 'biz' ? 'xMidYMin slice' : 'xMidYMid slice')}</span>`).join('');
   document.body.toggleAttribute('data-scene', SCENE_STEPS.includes(st.step));
   app.innerHTML = VIEWS[st.step]();
   layStone();
