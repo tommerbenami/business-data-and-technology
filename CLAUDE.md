@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this folder is
 
-Coursework folder for a second-year university course, "Business Data and Technology". It is a git repository (remote `origin` on GitHub). There is no build system, package manager, tests or linters. The only code is one static HTML file (see below). `node` is installed and can be used to syntax-check the script.
+Coursework folder for a second-year university course, "Business Data and Technology". It is a git repository (remote `origin` on GitHub). There is no build system or linter. The site has no dependencies; tests are `npm test` in `backend/` (validators) and in `e2e/` (the whole site in a browser, see "End-to-end tests"). `node` is installed and can be used to syntax-check the script.
 
 ## Current project: small business ↔ investor matching platform
 
@@ -33,6 +33,13 @@ Coursework folder for a second-year university course, "Business Data and Techno
 - The team is any Neon Auth user with role `admin` (set with Neon's `update_auth_user_role`). They see a review screen (businesses and investors) instead of a profile and approve or send back with a note. After schema changes, refresh the Data API schema cache (Neon `update_data_api`): `notify pgrst` does not do it.
 - `backend/db/schema.sql` mirrors the live database on that branch (the Data API, owner columns, RLS and triggers exist only there, not on production). `backend/db/seed.sql` is the demo data already in it.
 - It cannot run as a claude.ai Artifact (artifacts block requests to other hosts). Serve it locally: ``node frontend/server.js` (or frontend/serve.ps1)`, then open http://localhost:5173 (Neon Auth allows localhost on this branch). `.claude/launch.json` has the same server as `auth`.
+
+## End-to-end tests (`e2e/`, Playwright)
+
+- `cd e2e`, once `npm install`, then `npm test` (about half a minute). `npm run watch` shows the full journey in slow, visible browser windows; `npm run report` opens the last results. It uses the installed Chrome; without it: `npx playwright install chromium`, then set `E2E_CHANNEL=chromium`.
+- Nothing reaches Neon, Railway or real accounts. `env/server.mjs` runs the real page, the real `backend/server.js` and the real `backend/db/schema.sql` on an in-memory Postgres (PGlite), with a small stand-in for Neon Auth and the Data API. So the tests do not check Neon's own settings, or that a migration was applied there. The `/test/*` routes (emailed code, team member, moving a deal back a year) exist only in that stand-in.
+- `tests/journey.spec.mjs`: one deal as the business, the investor and the team see it, from sign-up to the first yearly payment. `tests/guards.spec.mjs`: refusals, returned and declined requests, ended talks, permissions and phone width. `tests/people.mjs`: what each kind of user does.
+- A new screen or step in the deal gets a step in the journey or its own test. Tests run in parallel on one database, so each needs its own business name and range of amounts.
 
 ## Prototype architecture (`frontend/prototype/index.html`)
 

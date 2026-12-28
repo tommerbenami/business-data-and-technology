@@ -1,0 +1,93 @@
+// What the site must refuse, and the ways a deal stops. Each test uses its own range of amounts, so it sees only its own business.
+import { test, expect, file, PASSWORD } from './people.mjs';
+
+test('sign-up and sign-in: short password, wrong code, wrong password', async ({ people }) => {
+  const p = await people.business();
+  await p.page.goto('/');
+  await p.page.locator('[data-world="biz"]').click();
+  await p.page.locator('#name').fill(p.name); await p.page.locator('#email').fill(p.email); await p.page.locator('#pw').fill('short');
+  await p.button('הרשמה').click(); await p.refused('pw', 'לפחות 8 תווים');
+  await p.page.locator('#pw').fill(PASSWORD); await p.button('הרשמה').click(); await p.title('אימות האימייל');
+  const right = await p.code();
+  await p.page.locator('#otp').fill(right === '111111' ? '222222' : '111111');
+  await p.page.getByRole('button', { name: 'אימות', exact: true }).click(); await p.refused('otp', 'הקוד שגוי');
+  await p.page.locator('#otp').fill(right);
+  await p.page.getByRole('button', { name: 'אימות', exact: true }).click(); await p.title('פרופיל העסק');
+  await p.page.locator('#out').click(); await p.told('התנתקת');
+  await p.signIn('wrong-password'); await p.refused('pw', 'האימייל או הסיסמה שגויים');
+  await p.signIn(); await p.title('פרופיל העסק'); // this browser remembers the choice made at sign-up
+});
+
+test('details: a wrong ID number and a wrong file type are refused, and nothing is sent while something is missing', async ({ people }) => {
+  const p = await people.investor();
+  await p.signUp('inv');
+  await p.page.locator('#f button[type=submit], #f .pri').last().click(); await p.title('אימות זהות');
+  await p.page.locator('#file-id_card').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await expect(p.page.locator('.doc')).toContainText('אפשר להעלות רק קובץ PDF, JPG או PNG.');
+  await p.page.locator('#kid').fill('123456789'); await p.button('שמירה וחזרה לסיכום').click(); await p.refused('kid', 'מספר הזהות לא תקין');
+  await p.button('חזרה בלי לשמור').click();
+  await expect(p.page.locator('#submit-review')).toBeDisabled();
+});
+
+test('the team returns a business for correction, and it is sent again', async ({ people }) => {
+  const biz = await people.business('דנה התיקון'), team = await people.team(), SHOP = 'מאפיית התיקון';
+  await biz.join({ name: SHOP, amount: 30000, pct: 10 });
+  await team.open('עסקים', SHOP);
+  await team.page.locator('#reject').click(); await team.refused('note', 'צריך לכתוב לבעל העסק מה לתקן');
+  await team.page.locator('#note').fill('החשבונית לא קריאה'); await team.page.locator('#reject').click(); await team.told('הוחזרה לתיקון');
+  await biz.reload(); await expect(biz.page.getByText('החשבונית לא קריאה')).toBeVisible();
+  await biz.button('פרטי זיהוי ומסמכים').click();
+  await biz.page.locator('#file-invoice').setInputFiles(file('invoice-2.pdf')); await expect(biz.page.getByText('invoice-2.pdf')).toBeVisible();
+  await biz.button('שמירה וחזרה לסיכום').click();
+  await biz.button('שליחה מחדש לבדיקה').click(); await biz.told('נשלח לבדיקת הצוות');
+  await team.approve('עסקים', SHOP);
+});
+
+test('an investor who was not approved can look but not show interest; a declined investor gets no chat', async ({ people }) => {
+  const biz = await people.business('דנה הדחייה'), inv = await people.investor('יואב הדחייה'), team = await people.team(), SHOP = 'מאפיית הדחייה';
+  await biz.join({ name: SHOP, amount: 40000, pct: 10 }); await inv.join({ min: 39000, max: 41000 });
+  await team.approve('עסקים', SHOP);
+  await inv.button('לעסקים שמתאימים לי').click();
+  await expect(inv.page.locator('#card-name')).toHaveText(SHOP); await expect(inv.page.locator('#like')).toBeDisabled();
+  await team.approve('משקיעים', inv.name);
+  await inv.reload(); await inv.like(SHOP);
+  await biz.reload(); await biz.confirm(biz.button('דחייה של ' + inv.name), 'לדחות את'); await biz.told('דחית את ' + inv.name);
+  await inv.reload();
+  await expect(inv.page.getByText('העסק דחה')).toBeVisible(); await expect(inv.button('צ׳אט עם')).toHaveCount(0);
+});
+
+test('the talks end without an agreement', async ({ people }) => {
+  const biz = await people.business('דנה הסיום'), inv = await people.investor('יואב הסיום'), team = await people.team(), SHOP = 'מאפיית הסיום';
+  await biz.join({ name: SHOP, amount: 50000, pct: 10 }); await inv.join({ min: 49000, max: 51000 });
+  await team.approve('עסקים', SHOP); await team.approve('משקיעים', inv.name);
+  await inv.reload(); await inv.like(SHOP);
+  await biz.reload(); await biz.button('אישור ופתיחת צ׳אט').click(); await biz.button('התנאים וההצעות').click();
+  await biz.confirm(biz.page.locator('#end-deal'), 'לסיים את המשא ומתן'); await biz.told('המשא ומתן הסתיים');
+  await inv.reload(); await inv.button('צ׳אט עם ' + SHOP).click();
+  await expect(inv.page.getByText('הצ׳אט סגור')).toBeVisible(); await expect(inv.page.locator('#msg')).toHaveCount(0);
+});
+
+test('the server refuses team actions and other people\'s deals from a regular account', async ({ people }) => {
+  const p = await people.investor(); await p.signUp('inv');
+  const tried = await p.page.evaluate(async () => {
+    const { token } = await (await fetch('/auth/token')).json();
+    const api = 'http://127.0.0.1:' + (Number(location.port) + 1), call = async (path, body, t = token) => {
+      const r = await fetch(api + path, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) } });
+      return { status: r.status, message: (await r.json()).message };
+    };
+    return { list: await call('/api/team/biz?status=pending'), release: await call('/api/team/payments', { deal_id: 1 }), chat: await call('/api/deals/999999/messages'), none: await call('/api/me', null, '') };
+  });
+  expect(tried.list.message).toBe('NOT_TEAM'); expect(tried.release.message).toBe('NOT_TEAM');
+  expect(tried.chat.status).toBeGreaterThanOrEqual(400); expect(tried.none.status).toBe(401);
+});
+
+test('phone: the main screens fit the width in both worlds', async ({ people }) => {
+  const phone = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true };
+  // Not innerWidth: a phone browser zooms out and widens it when the page is too wide.
+  const fits = async p => expect(await p.page.evaluate(() => document.documentElement.scrollWidth), 'page width').toBeLessThanOrEqual(375);
+  const biz = await people.business('דנה הנייד', phone), inv = await people.investor('יואב הנייד', phone);
+  await biz.page.goto('/'); await fits(biz);
+  await biz.join({ name: 'מאפיית הנייד', amount: 60000, pct: 10 }); await fits(biz);
+  await inv.join({ min: 59000, max: 61000 }); await fits(inv);
+  await inv.button('לעסקים שמתאימים לי').click(); await inv.title('עסקים שמתאימים לך'); await fits(inv);
+});
