@@ -55,6 +55,7 @@ create table public.investors (
   -- signup-auth: investor account (null for seed rows), last edit
   user_id       uuid unique default auth.uid() references neon_auth."user"(id) on delete cascade,
   updated_at    timestamptz not null default now(),
+  profile_score smallint check (profile_score between 1 and 10),
   -- signup-auth: the team's KYC review, as for businesses. Seed rows are 'approved'. Only an approved
   -- investor can express interest; from 'pending' on, the investor can already browse the feed.
   review_status text not null default 'draft' check (review_status in ('draft','pending','approved','rejected')),
@@ -233,6 +234,35 @@ begin new.updated_at := now(); return new; end $$;
 create trigger businesses_touch before update on public.businesses for each row execute function public.touch_updated_at();
 create trigger investors_touch  before update on public.investors  for each row execute function public.touch_updated_at();
 create trigger owner_kyc_touch  before update on public.owner_kyc  for each row execute function public.touch_updated_at();
+
+-- Profile completeness score (migrations/006_profile_score.sql).
+-- 1 to 10: 1 + up to 7 by the share of filled fields + 2 once the team has verified. The prototype's formula.
+create function public.completeness(p_filled int, p_total int, p_verified boolean) returns smallint language sql immutable as $$
+  select least(10, 1 + round(p_filled * 7.0 / p_total) + case when p_verified then 2 else 0 end)::smallint $$;
+
+-- The score is worked out on every save and review, so nobody types it in. Rows without an account (the demo
+-- businesses and investors) keep the score they were given.
+create function public.business_profile_score() returns trigger language plpgsql set search_path = public as $$
+begin
+  new.profile_score := completeness(
+    num_nonnulls(new.requested_amount, new.offered_pct, new.annual_turnover)
+      + (select count(*)::int from unnest(array[new.name, new.sector, new.purpose, new.description, new.strengths]) t where t ~ '\S'),
+    8, new.verified);
+  return new;
+end $$;
+-- An empty list of sectors means "all of them", so it does not count as missing.
+create function public.investor_profile_score() returns trigger language plpgsql set search_path = public as $$
+begin
+  new.profile_score := completeness(
+    num_nonnulls(new.max_amount, new.max_pct)
+      + (select count(*)::int from unnest(array[new.name, new.neighborhood, new.strengths]) t where t ~ '\S'),
+    5, new.review_status = 'approved');
+  return new;
+end $$;
+create trigger businesses_score before insert or update on public.businesses
+  for each row when (new.owner_user_id is not null) execute function public.business_profile_score();
+create trigger investors_score before insert or update on public.investors
+  for each row when (new.user_id is not null) execute function public.investor_profile_score();
 
 -- An account is a business owner or an investor, not both.
 create function public.business_owner_not_investor() returns trigger language plpgsql security definer set search_path = public as $$
@@ -539,7 +569,7 @@ create function public.deal_side(p_deal_id bigint) returns text language sql sta
 create function public.business_interests() returns json language plpgsql stable security definer set search_path = public as $$
 begin
   return coalesce((select json_agg(x order by x.created_at desc) from (
-    select d.id, d.status, d.amount, d.pct, d.term_years, d.created_at, i.name, i.neighborhood, i.strengths,
+    select d.id, d.status, d.amount, d.pct, d.term_years, d.created_at, i.name, i.neighborhood, i.strengths, i.profile_score,
            (select count(*) from deal_messages m where m.deal_id = d.id and m.sender = 'inv' and m.id > d.biz_read_id) as unread
     from deals d join businesses b on b.id = d.business_id join investors i on i.id = d.investor_id
     where b.owner_user_id = auth.uid()) x), '[]'::json);
