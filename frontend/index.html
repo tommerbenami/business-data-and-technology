@@ -6,7 +6,7 @@
 <title>MiniVest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@400..700,8&family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@400..700,8&family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Bellefair&family=Playpen+Sans+Hebrew:wght@700&family=Secular+One&family=Suez+One&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -240,7 +240,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
   --bg:#0B2036;--surface:#132F4A;--surface2:#1C3D5C;--ink:#F2F7FB;--muted:#B4C6D6;--line:#33536F;--field:#7F9DB6;--accent:#FFD27A;--accent-ink:#0B2036;--accent-soft:#474331;
   --brand:#081A2D;--stat:#1D4568;--av:#FFD27A;--av-ink:#0B2036;--sky:#0B2036;--on-sky:#fff}
 /* A business signing up keeps the navy of the first screen, and gets its own line of text. */
-[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz],[data-step=docs],[data-step=home]){--accent:light-dark(#0B2036,#5CC7CF);--on-sky:light-dark(#0B2036,#FFE9D2)}
+[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz],[data-step=docs],[data-step=design],[data-step=home]){--accent:light-dark(#0B2036,#5CC7CF);--on-sky:light-dark(#0B2036,#FFE9D2)}
 [data-world=biz] body[data-step=signup] main h1{font-size:26px}
 .hero .sub-biz,[data-world=biz] body:is([data-step=signup],[data-step=verify]) .sub-any{display:none}
 [data-world=biz] body:is([data-step=signup],[data-step=verify]) .sub-biz{display:block}
@@ -270,7 +270,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 @media (max-width:759.98px){[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz],[data-step=docs]) main{background-color:light-dark(#FFEBD8,#183540)}}
 @media (min-width:760px){[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz],[data-step=docs]) main{border:1.5px solid light-dark(rgba(255,255,255,.9),#3A5D68);border-top:0;margin-top:32px}[data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz],[data-step=docs]) main::before{inset-inline:-12px}}
 /* The business profile and documents: the same card, wider, over the fixed scene; their groups are the stones. */
-[data-world=biz] body:is([data-step=biz],[data-step=docs],[data-step=home]) .bar{background:none;padding-bottom:0}[data-world=biz] body:is([data-step=biz],[data-step=docs],[data-step=home]) .bar .logo{color:var(--on-sky)}
+[data-world=biz] body:is([data-step=biz],[data-step=docs],[data-step=design],[data-step=home]) .bar{background:none;padding-bottom:0}[data-world=biz] body:is([data-step=biz],[data-step=docs],[data-step=design],[data-step=home]) .bar .logo{color:var(--on-sky)}
 [data-world=biz] body:is([data-step=biz],[data-step=docs]) main{position:relative;background-color:light-dark(rgba(255,235,216,.7),rgba(24,53,64,.7))}
 [data-world=biz] body:is([data-step=biz],[data-step=docs]) form{gap:30px;margin-top:24px}
 [data-world=biz] body:is([data-step=biz],[data-step=docs]) .grp{border:0;margin:0;padding-block:0}[data-world=biz] body:is([data-step=biz],[data-step=docs]) .grp h2{line-height:36px}
@@ -322,7 +322,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 [data-world=biz] body[data-step=home] .stat:not(.wait) button{background:#FFE9D2;border-color:#FFE9D2;color:#0B2036}
 @media (min-width:600px){[data-world=biz] body[data-step=home] .stat{--k:19}}
 @media (min-width:760px){[data-world=biz] body[data-step=home] .stat::before{inset-inline:-12px}}
-@media (min-width:720px){.pv.wide .c{display:grid;grid-template-columns:1fr 1fr}.pv.wide svg{height:100%;min-height:230px}.pv.wide .in{padding:22px 24px;align-content:center}}
+@media (min-width:720px){.pv.wide .c>.look{display:grid;grid-template-columns:1fr 1fr}.pv.wide svg{height:100%;min-height:230px}.pv.wide .in{padding:22px 24px;align-content:center}}
 .pv .btns{margin-top:14px}
 /* Two people on their bridge: the middle is missing until the owner approves, then they meet on it. */
 .meet{display:block;width:100%;max-width:340px;margin:0 auto}
@@ -510,6 +510,55 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .score{margin:0 0 14px}.score p{margin:0 0 6px}.score .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 6px}.score .mtr span{display:block;height:100%;border-radius:8px;background:currentColor}
+/* A business's own look (lookOf): fixed, light colors in both worlds, and a heading font. */
+.look{color-scheme:light;--bg:var(--l1);--surface:var(--l1);--surface2:var(--l4);--ink:var(--l2);--muted:var(--l3);--line:var(--l4);background:var(--l1)!important;color:var(--l2)!important}
+.look[data-look=stone]{--l1:#FFF3E2;--l2:#3B1A0E;--l3:#76503C;--l4:#F6DDBE}
+.look[data-look=rose]{--l1:#FFF5F5;--l2:#56132C;--l3:#8A3F5B;--l4:#FBDDE3}
+.look[data-look=sea]{--l1:#F3F7F9;--l2:#17384F;--l3:#47616F;--l4:#D6E6EE}
+.look[data-look=garden]{--l1:#F7FAEE;--l2:#143C2D;--l3:#42614F;--l4:#DDEBD0}
+.look[data-look=sun]{--l1:#FFF8E1;--l2:#472208;--l3:#735022;--l4:#FBE5AE}
+.look[data-look=plum]{--l1:#F8F3FA;--l2:#35194A;--l3:#66507A;--l4:#E9DCF0}
+.look[data-look=brick]{--l1:#FBF2EE;--l2:#3A1512;--l3:#7A4D47;--l4:#F3D8CE}
+.look[data-look=coal]{--l1:#F5F3EF;--l2:#232323;--l3:#5C5751;--l4:#E2DDD4}
+.look :is(h2,.n){font-weight:800;color:var(--l2)}
+.look[data-font=old] :is(h2,.n){font-family:'Suez One',Rubik,serif;font-weight:400}
+.look[data-font=fun] :is(h2,.n){font-family:'Playpen Sans Hebrew',Rubik,sans-serif;font-weight:700}
+.look[data-font=thin] :is(h2,.n){font-family:Bellefair,Rubik,serif;font-weight:400;font-size:1.9em!important}
+.look[data-font=bold] :is(h2,.n){font-family:'Secular One',Rubik,sans-serif;font-weight:400}
+.look .art-box{overflow:hidden;background:var(--l4)}
+.look .pic{display:block;width:100%;height:clamp(200px,52vw,280px);overflow:visible;transition:none}
+.look :is(.ask,.two-n)>div{background:var(--l4)!important;color:var(--l2)}
+.look :is(.ask span,.two-n span,.q,.hint){color:var(--l3)!important}
+.look i{color:var(--l3)!important;border-color:var(--l3)!important}
+.pv .look .pic{height:190px}
+@media (min-width:720px){.pv.wide .look .art-box{display:grid;align-items:end}.pv.wide .look .pic{height:100%;min-height:250px}}
+/* The owner's design screen: the page itself stays in sight while the choices under it (or beside it) change. */
+.f-plain{font-family:Rubik,sans-serif;font-weight:700}.f-old{font-family:'Suez One',Rubik,serif}.f-fun{font-family:'Playpen Sans Hebrew',Rubik,sans-serif;font-weight:700}.f-thin{font-family:Bellefair,Rubik,serif}
+.dz{display:grid;gap:18px;margin:14px 0}
+.dz .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dz .ctl{display:grid;gap:12px;align-content:start}.dz .ctl h2{margin:4px 0 0;font-size:18px}
+.dz .pv{position:sticky;top:0;z-index:2}.dz .pv .pic{height:clamp(180px,29vh,280px)}
+.seg2{display:flex;background:var(--surface2);border-radius:999px;padding:4px;gap:2px}
+[data-world] main .seg2 button{flex:1;margin:0;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;white-space:nowrap}
+[data-world] main .seg2 button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.wide3 button{padding:0 6px!important}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picks.four{grid-template-columns:repeat(4,1fr)}.picks.two2{grid-template-columns:1fr 1fr}
+[data-world] main .pick{position:relative;display:block;width:100%;margin:0;padding:0!important;overflow:hidden;border:1px solid var(--field);border-radius:16px!important;background:var(--surface);color:var(--ink);font-size:15px;font-weight:500;min-width:0}
+.pick>svg{display:block;width:100%;height:auto}.pick>span{display:block;line-height:30px}
+.pick[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-1px}
+.pick[aria-pressed=true]::after{content:'✓';content:'✓' / '';position:absolute;top:5px;inset-inline-start:5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 14px/22px Rubik,sans-serif;text-align:center}
+[data-world] main .pick.sign{height:52px;padding:0!important;padding-inline:28px 8px!important;background:#FFF8EA;color:#0B2036;font-size:clamp(17px,4.6vw,20px);line-height:1.1}.pick.sign bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick.sign:focus-visible,.pick:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ph{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ph li{display:flex;gap:12px;align-items:flex-start}.ph li>div{display:grid;gap:4px;justify-items:start;min-width:0;overflow-wrap:anywhere}
+.ph img{width:96px;height:96px;flex:none;object-fit:cover;border-radius:14px;background:var(--surface2)}
+.snaps{display:flex;gap:10px;overflow-x:auto;padding:8px 4px 12px;margin:0 -4px}
+.snaps figure{flex:0 0 104px;margin:0;padding:6px 6px 0;background:#fff;color:#232323;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.18);transform:rotate(1.5deg)}.snaps figure:nth-child(even){transform:rotate(-1.5deg)}
+.snaps img{display:block;width:100%;height:92px;object-fit:cover;background:#E6E6E6}.snaps figcaption{font:700 13px/1.25 'Playpen Sans Hebrew',Rubik,sans-serif;padding:6px 2px 8px;text-align:center;overflow-wrap:anywhere}
+.shot{display:grid;gap:18px}.shot h2{margin:0}.shot .full{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+.shot figure{margin:0}.shot .full img{display:block;width:100%;height:190px;object-fit:contain;border-radius:12px;background:#EFE8EE}.shot .full figcaption{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.dz .done{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.dz .done .btns{margin:0 0 8px}
+@media (max-width:739px){.dz:not(.sent) .pv .in{display:none}.dz .pv{margin:0 -6px}}
+@media (min-width:740px){[data-world=biz] body[data-step=design] main{max-width:1000px}.dz{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}.dz .pv .pic{height:280px}.dz .pv{top:16px;align-self:start}.shot{grid-template-columns:300px minmax(0,1fr)}.dz.sent{grid-template-columns:minmax(0,440px)}}
 /* The team's screens: the investors' city runs into the business owners' bridge (.duo), over a plum of their own. */
 body[data-team]{--bg:#F4ECF1;--surface:#fff;--surface2:#F6EEF3;--ink:#2B1A38;--muted:#6A5A75;--line:#E3D3DF;--field:#8B7896;--accent:#4B2A63;--accent-ink:#fff;--accent-soft:#EEE1F0;--good:#0F5560;--good-soft:#E2F1F2;--warn:#8A3A12;--warn-soft:#FFE6D3;
  background:var(--bg);font-family:Rubik,Heebo,Arial,sans-serif;padding:0;display:block;color-scheme:light}
@@ -704,6 +753,8 @@ const DB_ERR = {
   KYC_FIRST: 'קודם משלימים את אימות הזהות ושולחים אותו לבדיקה.',
   NOT_APPROVED: 'אפשר להביע עניין אחרי שהצוות יאשר את הזהות שלך.',
   BAD_TYPE: 'אפשר להעלות רק קובץ PDF, JPG או PNG.',
+  BAD_DESIGN: 'העיצוב לא נשמר. רעננו את הדף ונסו שוב.', BAD_CAPTION: 'צריך לכתוב מה רואים בתמונה, עד 40 תווים.', TOO_MANY: 'אפשר להעלות עד 6 תמונות.',
+  DESIGN_LOCKED: 'העמוד כבר נשלח לאישור. כדי לשנות אותו, מבטלים קודם את השליחה.', DESIGN_CHANGED: 'בעל העסק שינה את העמוד בינתיים. רעננו את הרשימה ובדקו שוב.',
   TOO_BIG: 'הקובץ גדול מ־4MB. אפשר לסרוק ברזולוציה נמוכה יותר או לשמור כ־PDF.',
   BAD_FILE: 'הקובץ ריק או פגום.',
   NOTE_REQUIRED: 'כשמחזירים לתיקון צריך לכתוב לבעל העסק מה לתקן.',
@@ -968,23 +1019,143 @@ const GOODS = {
   'סטודיו': ['#7B5AA6', '<path d="M30 84l22-72 22 72M52 12v72" fill="none" stroke="#8C5A2B" stroke-width="5"/><path d="M22 22h60v40H22z" fill="#fff"/><path d="M22 62l20-24 14 14 10-9 16 19z" fill="#1F7F69"/><circle cx="68" cy="33" r="6" fill="#E0A526"/><path d="M106 84V58h34v26z" fill="#2F6FA3"/><path d="M114 58V28M123 58V20M132 58V32" stroke="#8C5A2B" stroke-width="4"/><path d="M111 30h6V18h-6zM120 22h6V10h-6zM129 34h6V22h-6z" fill="#D8643A"/>'],
   'שירותים': ['#1F7F69', '<path d="M30 44h84v40H30z" fill="#D8643A"/><path d="M56 44V32h32v12" fill="none" stroke="#17473D" stroke-width="6"/><path d="M30 58h84v5H30z" fill="#8C2B22"/><path d="M66 54h12v14H66z" fill="#F3C969"/><path d="M160 84V44" stroke="#17473D" stroke-width="10" stroke-linecap="round"/><path d="M146 14v18a14 14 0 0 0 28 0V14l-8 6v12h-12V20z" fill="#17473D"/>'],
 };
-function shopArt(sector) {
-  const [c, goods] = GOODS[sector] || GOODS['חנות'];
-  return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h640v220H0z" fill="#0B2036"/><circle cx="556" cy="52" r="20" fill="#F2F7FB"/><path d="M40 40h3v3h-3zM92 78h3v3h-3zM600 96h3v3h-3zM520 24h3v3h-3zM70 118h3v3h-3z" fill="#F2F7FB"/>
-    <path d="M0 220v-84q130-50 300-12t340-24v120z" fill="#17395A"/><path d="M140 26h360v186H140z" fill="#4A6A8A"/><path d="M482 26h18v186h-18z" fill="#304E6C"/><path d="M130 14h380v14H130z" fill="#304E6C"/>
-    <path d="M34 220v-70h46v70zM92 220v-46h34v46zM520 220v-62h40v62zM574 220v-88h42v88z" fill="#23486B"/><path d="M44 160h7v9h-7zM60 178h7v9h-7zM102 184h7v9h-7zM530 168h7v9h-7zM584 144h7v9h-7zM598 162h7v9h-7zM584 180h7v9h-7z" fill="#FFD27A"/><path d="M152 90h232v110H152z" fill="#FFD27A" opacity=".25"/><path d="M164 96h208v92H164z" fill="#fff"/><path d="M168 100h200v84H168z" fill="#F8DD93"/><g transform="translate(168 100)">${goods}</g><path d="M158 186h220v8H158z" fill="#304E6C"/>
-    <path d="M400 212v-84a30 30 0 0 1 60 0v84z" fill="#0E2438"/><circle cx="450" cy="164" r="4" fill="#F8DD93"/>
-    ${Array.from({ length: 10 }, (_, i) => `<path d="M${150 + i * 33} 50h33v34a16.5 12 0 0 1-33 0z" fill="${i % 2 ? '#FFF6E3' : c}"/>`).join('')}<path d="M0 210h640v10H0z" fill="#071726"/></svg>`;
+/* ---------- A look of its own for every business ----------
+   Worked out on the page from the line of business and from what the owner wrote (name, description, strengths):
+   LOOKS picks the colors, FONTS the heading, SCENES a whole picture, and otherwise the shop front gets EXTRAS from
+   the text. Nothing is stored or sent anywhere. The colors come only from these sets, so the text is always readable;
+   the CSS for each is .look[data-look=...]. */
+const LOOKS = {
+  rose: /חתונ|פרח|פריח|קינוח|רומנט|כלות|ורוד|קוסמטי|מתנות/g, sea: /כחול|ים תיכונ|דגים|קרמיק|ניקיון|תכלת|קרח|גלידה/g,
+  garden: /גינה|גינת|ירוק|ירקות|טבע|אורגני|צמח|עציצ|בריא|חצר/g, stone: /אבן|טאבון|מחמצת|משפחתי|מסורת|סבתא|סבא|דורות|נגר|עבודת יד/g,
+  sun: /ילדים|צבעונ|שמח|קיץ|פירות|הדרים|צהוב|משחק/g, plum: /אמנות|ציור|מוזיקה|לילה|(?<![א-ת])ה?יין|סגול|תפירה|הופעות/g,
+  brick: /גריל|(?<!מ)בשר|על האש|חריף|אדום|שוק(?!ו)/g, coal: /מודרני|מינימליסט|עיצוב|טכנולוג|מחשב|טלפונ|שחור/g };
+const SECTOR_LOOK = { 'מכולת': 'garden', 'מאפייה': 'stone', 'בית קפה': 'sun', 'מספרה': 'coal', 'מסעדה': 'brick', 'חנות': 'sea', 'סטודיו': 'plum', 'שירותים': 'sea' };
+const FONTS = { old: /משפחתי|מסורת|סבתא|סבא|דורות|ותיק|אבן|שוק(?!ו)/, fun: /ילדים|חתונ|קינוח|שמח|פרח|משחק|גלידה/, thin: /קרמיק|אמנות|מינימליסט|בוטיק|יוקר|ציור/, bold: /גינה|קהילה|שכונ|צעיר|בריא/ };
+const lookText = b => [b.name, b.description, b.strengths].map(x => String(x ?? '')).join(' ');
+/* Colors set by the scene or shop itself: wall, roof or awning, and the sky behind it. */
+const HUES = { stone: ['#E9C79E', '#A53A22', '#F9DDB8'], rose: ['#FFF3EE', '#B8325C', '#FBD9DF'], sea: ['#F4EBDD', '#1F5F8B', '#CFE3EA'], garden: ['#FFF8E8', '#1E5B45', '#CFE6C8'],
+  sun: ['#FFF4D6', '#C2502E', '#FFE3A3'], plum: ['#F6ECF5', '#6B3B8F', '#DCCBE8'], brick: ['#F0D9C8', '#9C2F26', '#F3C9B4'], coal: ['#EFEBE4', '#2B2B2B', '#CFCBC4'] };
+const el = (d, f) => `<path d="${d}" fill="${f}"/>`, dot = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const ln = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const at = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`, each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const flower = (x, y, s, c) => at(x, y, s, [[7, 0], [2, 7], [-6, 4], [-6, -4], [2, -7]].map(([a, b]) => dot(a, b, 6, c)).join('') + dot(0, 0, 4, '#FFE08A'));
+const loaf = (x, y, s) => at(x, y, s, el('M-28 0v-10a28 19 0 0 1 56 0v10z', '#B8672A') + el('M-28-6v-4a28 19 0 0 1 56 0v4a28 15 0 0 0-56 0z', '#D58A3F') + ln('M-13-10l6-9M0-11l6-10M13-10l6-7', '#FBE2B0'));
+const planter = (x, y) => el(`M${x - 15} ${y}l4-28h22l4 28z`, '#8C2447') + ln(`M${x} ${y - 28}v-26M${x} ${y - 34}l-13-14M${x} ${y - 34}l13-14`, '#3E8E6A', 4) + flower(x, y - 60, 1.1, '#E2577F') + flower(x - 15, y - 50, .8, '#F7B23B') + flower(x + 15, y - 50, .8, '#fff');
+const bush = (x, y, r, c) => dot(x - r * .7, y, r * .8, c) + dot(x + r * .7, y, r * .8, c) + dot(x, y - r * .6, r, c);
+const lights = c => ln('M-170 30Q-80 86 0 44T195 48T390 40T560 30', c, 2.5) + [-120, -80, -40, 30, 70, 112, 154, 236, 278, 320, 360, 440, 490].map((x, i) => dot(x, [54, 66, 62, 38, 42, 50, 53, 45, 41, 38, 38, 39, 36][i] + 5, 6.5, '#FFD257')).join('');
+const books = (x, y) => el(`M${x} ${y - 9}h48v9h-48z`, '#C2502E') + el(`M${x + 4} ${y - 18}h42v9h-42z`, '#2F6FA3') + el(`M${x + 2} ${y - 27}h40v9h-40z`, '#E0A526');
+/* Drawings that a scene and the owner's own shop window share. */
+const tier = (y, w, h, c) => { const n = Math.round(w / 18), k = w / n; return el(`M${160 - w / 2} ${y - h}h${w}v${h}h-${w}z`, '#FFFDFB') + el(`M${160 - w / 2} ${y - h}h${w}v7` + each(n, () => `a${k / 2} 9 0 0 1-${k} 0`) + 'z', c); };
+const cakeArt = roof => el('M112 230h96v6h-96zM154 222h12v10h-12z', roof) + tier(222, 112, 34, '#F3A6B8') + tier(188, 80, 30, '#E2577F') + tier(158, 50, 26, '#F3A6B8') + flower(160, 124, 1.1, '#E2577F') + flower(119, 190, .8, '#E2577F') + flower(204, 216, .8, '#E2577F');
+const CLAY = { v: 'M-9-52h18l-3 12q17 12 13 28-3 10-10 12h-18q-7-2-10-12-4-16 13-28z', b: 'M-22-22h44q-2 20-15 22h-14q-13-2-15-22z', j: 'M-13-40h26l3 9v24q0 7-7 7h-18q-7 0-7-7v-24z', p: 'M-17-30q17-9 34 0 5 24-8 30h-18q-13-6-8-30z' };
+const GLAZE = { v: g => ln('M-14-20q14 8 28 0', g, 4), b: g => ln('M-17-15q6 5 11 0t11 0 11 0', g), j: g => el('M-16-22h32v7h-32z', g), p: g => dot(-10, -15, 3, g) + dot(0, -15, 3, g) + dot(10, -15, 3, g) };
+const clayPot = (x, y, k, c, g) => at(x, y, 1, el(CLAY[k], c) + GLAZE[k](g));
+/* The pictures are drawn for 390 by 300 and go on to both sides (x from -200 to 590), so a wide card shows more wall, not empty space. */
+const WIDE = 'M-200 ';
+const SCENES = {
+  oven: { on: ['מאפייה', 'מסעדה'], re: /תנור אבן|תנור עצים|טאבון|לחם|לחמי|מחמצת|פיצה/, draw: () => {
+    const shade = ['#D9875A', '#CF7A4E', '#DE9366', '#C97248'], fire = (x, s) => at(x, 236, s, el('M0 0c-24 0-26-22-14-36 1 8 6 9 7 9-3-16 6-30 15-38-1 14 18 24 16 44C23-8 14 0 0 0z', '#F0642B') + el('M1 0c-13 0-15-12-8-21 1 5 4 5 4 5-1-9 4-16 8-20 0 8 10 14 9 25C13-4 8 0 1 0z', '#FFC94A'));
+    const shelf = (x, y) => el(`M${x} ${y}h78v8h-78z`, '#6B3A1F');
+    return el(WIDE + '-300h790v600h-790z', '#A85A36') + each(12, r => each(16, c => el(`M${c * 50 - (r % 2 ? 225 : 200) + 1.5} ${r * 22 + 1.5}h47v19h-47z`, shade[(r * 7 + c * 5 + (r * c) % 3) % 4])))
+      + el('M128 238v-48a67 67 0 0 1 134 0v48z', '#2C130C') + el('M138 238v-46a57 57 0 0 1 114 0v46z', '#4B1D10') + fire(172, .8) + fire(200, 1.15) + fire(226, .75)
+      + each(10, i => `<path transform="translate(195 190) rotate(${8 + i * 18})" d="M-94-13h27v26h-27z" fill="${i % 2 ? '#E5CDAA' : '#F3E3CB'}" stroke="#A85A36" stroke-width="2"/>`)
+      + el('M101 190h27v50h-27zM262 190h27v50h-27z', '#E5CDAA') + el('M84 238h222v14H84z', '#F3E3CB') + [[10, 150], [302, 150], [10, 92], [302, 92], [-110, 120], [422, 120]].map(([x, y]) => shelf(x, y)).join('')
+      + loaf(48, 150, 1.05) + loaf(341, 150, 1.05) + loaf(48, 92, .9) + loaf(-72, 120, 1) + loaf(461, 120, 1) + el('M322 92V64h12v28zM340 92V56h14v36z', '#F3E3CB') + el(WIDE + '252h790v48h-790z', '#7A4524') + el(WIDE + '252h790v7h-790z', '#96592F')
+      + loaf(70, 284, 1.2) + loaf(140, 290, 1) + loaf(-60, 288, 1.1) + loaf(450, 288, 1.1) + el('M250 292q4-34 34-34t34 34z', '#EBD6B4'); } },
+  cake: { on: ['מאפייה', 'בית קפה', 'חנות', 'סטודיו', 'שירותים'], re: /עוגות|עוגה|קינוח|קונדיט|קאפקייק/, draw: ([, roof, sky]) => {
+    return el(WIDE + '-300h790v600h-790z', sky) + dot(400, 46, 60, '#ffffff66') + dot(-20, 96, 44, '#ffffff66') + el('M45 30h300v240H45z', '#FFF3EE') + el('M38 22h314v24H38z', roof) + el('M70 92h180v150H70z', roof) + el('M76 98h168v138H76z', '#FFEFD9')
+      + cakeArt(roof)
+      + el('M272 104h54v138h-54z', roof) + el('M280 112h38v66h-38z', '#FFEFD9') + dot(284, 196, 4, '#FFE08A') + each(10, i => el(`M${45 + i * 30} 44h30v36a15 13 0 0 1-30 0z`, i % 2 ? '#FFF6F4' : roof)) + el(WIDE + '266h790v34h-790z', '#E9A9B6') + planter(20, 270) + planter(370, 270) + planter(-90, 270) + planter(480, 270); } },
+  clay: { on: ['סטודיו', 'חנות', 'שירותים'], re: /קרמיק|אובניים|חרס|חימר/, draw: () => {
+    const row = ['v', 'b', 'j', 'v', 'p', 'j'], col = ['#1F5F8B', '#C9663D', '#F6E7CF', '#3F8F86', '#E0A93B'], glaze = ['#F6E7CF', '#F6E7CF', '#1F5F8B', '#F6E7CF', '#7C3B1F'];
+    return el(WIDE + '-300h790v600h-790z', '#DCE9E6') + el(WIDE + '236h790v64h-790z', '#C9A27C') + el(WIDE + '236h790v6h-790z', '#A98260') + el(WIDE + '74h790v9h-790zM-200 152h790v9h-790z', '#A66A3C')
+      + each(14, i => clayPot(i * 55 - 164, 74, row[i % 6], col[i % 5], glaze[i % 5])) + each(14, i => i > 4 && i < 8 ? '' : clayPot(i * 55 - 160, 152, row[(i + 2) % 6], col[(i + 3) % 5], glaze[(i + 3) % 5]))
+      + el('M128 266h134l-12 26H140z', '#5C3A24') + el('M182 230h26v38h-26z', '#7C4A26') + '<ellipse cx="195" cy="230" rx="76" ry="13" fill="#8A5A36"/><ellipse cx="195" cy="226" rx="76" ry="13" fill="#B98455"/>'
+      + el('M168 224q-20-30 2-58h50q22 28 2 58z', '#D9805A') + '<ellipse cx="195" cy="166" rx="25" ry="7" fill="#8E4527"/>' + ln('M160 200q35 11 70 0M165 184q30 9 60 0', '#B9623E')
+      + ln('M64 252l-7-42M74 252v-50M84 252l8-40', '#C9A27C', 5) + el('M52 292l5-44h34l5 44z', '#5C3A24') + el('M51 206h12v-14H51zM68 200h12v-16H68zM86 210h12v-14H86z', '#1F5F8B') + el('M300 292v-26a24 18 0 0 1 48 0v26z', '#C98F6C'); } },
+  garden: { on: ['בית קפה', 'מסעדה'], re: /גינה|גינת|חצר|ספרים/, draw: ([wall, roof, sky], T) => el(WIDE + '-300h790v600h-790z', sky) + bush(20, 120, 60, '#5E9F62') + bush(372, 106, 64, '#5E9F62') + bush(-120, 130, 62, '#5E9F62') + bush(510, 126, 60, '#5E9F62')
+      + el('M96 66h198v176H96z', wall) + el('M84 70l111-52 111 52z', roof) + el('M112 104h84v76h-84z', roof) + el('M118 110h72v64h-72z', '#FFE3A3') + ln('M154 110v64M118 142h72', roof, 4)
+      + (/ספרים/.test(T) ? [24, 20, 26, 22, 25, 19, 23].map((h, i) => el(`M${122 + i * 9} ${172 - h}h7v${h}h-7z`, ['#C2502E', '#1E5B45', '#E0A526', '#2F6FA3', '#C2502E', '#1E5B45', '#7B4A2A'][i])).join('') : '')
+      + el('M218 116h54v126h-54z', '#C2502E') + el('M226 124h38v52h-38z', '#FFE3A3') + dot(228, 196, 4, '#FFE3A3') + el(WIDE + '238h790v62h-790z', '#7DB06A') + el(WIDE + '238h790v6h-790z', '#5E9F62')
+      + [[46, 232, 30], [340, 228, 32], [-70, 234, 30], [450, 232, 32]].map(([x, y, r]) => bush(x, y, r, '#2F7A52') + flower(x - 20, y - 6, .6, '#fff') + flower(x + 12, y - 16, .6, '#F7B23B')).join('') + lights(roof)
+      + el('M128 262h134v9H128zM190 271h10v24h-10zM170 292h50v6h-50z', '#7B4A2A') + el('M206 238h32v12a11 11 0 0 1-11 11h-10a11 11 0 0 1-11-11z', '#fff') + ln('M238 243h3a5 5 0 0 1 0 11h-4', '#fff', 4) + (/ספרים/.test(T) ? books(144, 261) : '') },
+};
+/* Without a scene of its own: the shop front in the business's colors, its goods in the window, and what the text mentions around it. */
+const EXTRAS = [[/גינה|צמח|ירוק|אורגני|טבע|חצר/, () => [-120, -20, 410, 520].map(x => bush(x, 236, 34, '#2F7A52')).join('')], [/פרח|עציצ|חתונ|רומנט/, () => [-90, 24, 366, 480].map(x => planter(x, 262)).join('')],
+  [/ספרים/, () => books(6, 262) + books(338, 262)], [/ערב|לילה|מוזיקה|הופעות|שירה|קהילה/, c => lights(c)],
+  [/ילדים|משחק|יום הולדת|שמח/, () => [[-60, 90, '#E4572E'], [-30, 60, '#2F6FA3'], [18, 96, '#E0A526'], [372, 88, '#2F6FA3'], [410, 56, '#E4572E'], [440, 92, '#5DB08F']].map(([x, y, c]) => ln(`M${x} ${y}q6 60 0 170`, '#7A6A5A', 1.5) + `<ellipse cx="${x}" cy="${y}" rx="17" ry="21" fill="${c}"/>`).join('')]];
+function shopFront(sector, [wall, roof, sky], T, flip) {
+  const goods = (GOODS[sector] || GOODS['חנות'])[1], win = flip ? 146 : 62, door = flip ? 66 : 268;
+  return el(WIDE + '-300h790v600h-790z', sky) + dot(flip ? 30 : 372, 46, 22, '#ffffffb3') + el(WIDE + '262v-70q160-50 380-14t410-22v106z', '#ffffff59') + el('M46 26h298v236H46z', wall) + el('M38 18h314v22H38z', roof)
+    + el(`M${win} 104h188v120h-188z`, roof) + el(`M${win + 7} 111h174v106h-174z`, '#FFF0CC') + `<g transform="translate(${win + 7} 133)">${`<svg width="174" height="84" viewBox="0 0 200 84" preserveAspectRatio="xMidYMax meet">${goods}</svg>`}</g>`
+    + el(`M${door} 112h58v150h-58z`, roof) + el(`M${door + 8} 120h42v70h-42z`, '#FFF0CC') + dot(flip ? door + 50 : door + 8, 206, 4, '#FFE08A') + each(10, i => el(`M${45 + i * 30} 40h30v38a15 13 0 0 1-30 0z`, i % 2 ? '#FFF9F0' : roof))
+    + el(WIDE + '262h790v38h-790z', '#00000026') + EXTRAS.filter(([re]) => re.test(T)).slice(0, 2).map(([, f]) => f(roof)).join('');
+}
+/* { look, font, svg } for a business; the same text always gives the same look. */
+function lookOf(b) {
+  if (b.design && Object.hasOwn(HUES, b.design.color)) return { look: b.design.color, font: b.design.sign, svg: ownFront(b, b.design) };
+  const T = lookText(b), hits = Object.entries(LOOKS).map(([k, re]) => [k, (T.match(re) || []).length]).sort((x, y) => y[1] - x[1])[0];
+  const look = hits[1] ? hits[0] : SECTOR_LOOK[b.sector] || 'sea', font = Object.keys(FONTS).find(k => FONTS[k].test(T)) || 'plain';
+  const scene = Object.values(SCENES).find(s => s.on.includes(b.sector) && s.re.test(T)), flip = [...String(b.name ?? '')].reduce((n, c) => n + c.charCodeAt(0), 0) % 2 === 1;
+  return { look, font, svg: `<svg class="pic" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${scene ? scene.draw(HUES[look], T) : shopFront(b.sector, HUES[look], T, flip)}</svg>` };
+}
+/* ---------- The owner's own design ----------
+   Instead of the automatic look, the owner picks colors, a sign, day or evening and what stands by the shop
+   (businesses.design). Only names from these lists are stored, and the database checks them again. */
+const COLOR_NAMES = { sea: 'ים', rose: 'ורד', garden: 'גן', plum: 'חציל', sun: 'שמש', stone: 'אבן', brick: 'לבנים', coal: 'פחם' };
+const SIGN_NAMES = { plain: 'נקי', old: 'ותיק', fun: 'שמח', thin: 'עדין' };
+const DECO_NAMES = { lights: 'אורות', pots: 'עציצים', cat: 'חתול', board: 'לוח גיר', table: 'שולחן בחוץ', flags: 'דגלונים' };
+const fish = (x, y, s, c, b) => at(x, y, s, el('M-30 0q14-17 38-13 12 3 20 13-8 10-20 13Q-16 17-30 0zM-24 0l-18-12q5 12 0 24z', c) + el('M-14 5q16 9 34 2-10 9-22 6z', b) + dot(17, -3, 2.6, '#12303A') + ln('M7-8q-5 8 0 16', '#ffffff99', 2));
+const DECO = {
+  pots: (x, y, s) => at(x, y, s, el('M-15 0l-4-26h38l-4 26z', '#C2603A') + el('M-21-32h42v8h-42z', '#D97B50') + dot(-10, -42, 13, '#2F7A52') + dot(10, -42, 13, '#2F7A52') + dot(0, -54, 15, '#3E9466') + dot(-8, -48, 3.5, '#FFE08A') + dot(9, -52, 3.5, '#fff')),
+  cat: (x, y, s) => at(x, y, s, ln('M14-6q20 0 15-21', '#E08A3C', 6) + el('M-15 0q-3-30 13-34 19 3 17 34zM-14-42l1-15 11 7zM10-42l-1-15-11 7z', '#E08A3C') + dot(-2, -38, 13, '#E08A3C') + el('M-8 0q-1-17 7-19 8 3 7 19z', '#FBE3C2') + dot(-7, -39, 2, '#3A1D10') + dot(3, -39, 2, '#3A1D10') + ln('M-4-33l2 2 2-2', '#3A1D10', 1.6)),
+  board: (x, y, s) => at(x, y, s, el('M-20 0l3-50h34l3 50h-6l-1-8h-26l-1 8z', '#7B4A2A') + el('M-13-45h26l1 33h-28z', '#25403A') + ln('M-8-38h16M-8-31h11M-8-24h14M-8-18h8', '#F3EBD8', 2)),
+  table: (x, y, s) => at(x, y, s, el('M-28-30h56v6h-56zM-3-24h6v24h-6zM-14-4h28v4h-28z', '#7B4A2A') + el('M-14-42h14v12h-14z', '#fff') + ln('M0-39q6 0 0 6', '#fff', 2.5) + el('M8-44h10l-2 14h-6z', '#9CD3DC')) };
+const bulb = (x, y, k = 1) => dot(x, y, 11 * k, '#FFD25744') + dot(x, y, 5.5 * k, '#FFD257');
+const pennant = (x, y, i) => el(`M${x - 12} ${y}h24l-12 22z`, ['#E4572E', '#E0A526', '#2F6FA3', '#5DB08F'][i % 4]);
+/* What is in the window: from the owner's words, or the goods of the line of business. */
+const WINDOWS = [[/(?<![א-ת])[הו]?דגי?(?![א-ת])|דגים/, () => ln('M92 137v14M150 137v10M208 137v14', '#7A8F95', 2.5) + [[92, 169, '#7FA9B8', '#DCEAEC'], [150, 165, '#E98A6B', '#FBD9C9'], [208, 169, '#7FA9B8', '#DCEAEC']].map(([x, y, c, b]) => at(x, y, .62, `<g transform="rotate(90)">${fish(0, 0, 1, c, b)}</g>`)).join('')
+    + el('M67 232q14-12 28-3 14-11 30-1 16-10 30 0 14-10 28 1 14-10 28-1 14-8 28 6v10H67z', '#fff') + fish(108, 228, .72, '#4F8CA3', '#DCEAEC') + fish(156, 227, .72, '#E98A6B', '#FBD9C9') + fish(203, 228, .72, '#4F8CA3', '#DCEAEC')],
+  [SCENES.cake.re, roof => at(25, 47, .82, cakeArt(roof))], [SCENES.clay.re, () => [96, 153, 210].map((x, i) => clayPot(x, 243, ['v', 'j', 'p'][i], ['#1F5F8B', '#C9663D', '#3F8F86'][i], '#F6E7CF')).join('')]];
+function ownFront(b, d) {
+  const [wall, roof, day] = HUES[d.color], T = lookText(b), name = String(b.name ?? '').trim() || 'שם העסק', sign = name.length > 34 ? name.slice(0, 33) + '…' : name;
+  const size = Math.min(34, 420 / sign.length), sky = d.night ? '#1C2F52' : day, glass = d.night ? '#FFE7A8' : '#EDF5F3', has = k => d.deco.includes(k);
+  const goods = WINDOWS.find(([re]) => re.test(T))?.[1](roof) || `<g transform="translate(67 159)"><svg width="172" height="84" viewBox="0 0 200 84" preserveAspectRatio="xMidYMax meet">${(GOODS[b.sector] || GOODS['חנות'])[1]}</svg></g>`;
+  return `<svg class="pic" viewBox="0 0 390 320" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` + el(WIDE + '-300h790v620h-790z', sky)
+    + (d.night ? dot(352, 32, 16, '#FFF0C4') + dot(344, 27, 14, sky) + [[24, 30], [40, 96], [-60, 60], [-130, 24], [440, 50], [520, 90], [376, 84], [14, 74]].map(([x, y]) => dot(x, y, 1.7, '#fff')).join('') : dot(364, 36, 20, '#ffffffb0'))
+    + el(WIDE + '286v-80q160-50 380-14t410-22v116z', d.night ? '#ffffff14' : '#ffffff66') + el('M44 66h302v220H44z', wall) + el('M66 16h258v52H66z', roof) + el('M72 22h246v40H72z', d.night ? '#FFE9B8' : '#FFF8EA')
+    + `<text class="f-${d.sign}" x="195" y="${(42 + size * .34).toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}" fill="${roof}">${esc(sign)}</text>`
+    + el('M36 66h318v12H36z', roof) + each(10, i => el(`M${45 + i * 30} 78h30v26a15 13 0 0 1-30 0z`, i % 2 ? '#FFF9F0' : roof)) + el('M60 130h186v120h-186z', roof) + el('M67 137h172v106h-172z', glass) + goods + el('M54 243h198v14H54z', roof)
+    + el('M266 126h62v160h-62z', roof) + el('M274 134h46v78h-46z', glass) + dot(276, 236, 4, '#FFE08A') + el(WIDE + '286h790v34h-790z', d.night ? '#3B4766' : '#CDB79C')
+    + (has('flags') ? ln('M-200 6Q195 76 590 6', '#7A5A3A', 2) + each(14, i => { const x = -130 + i * 50; return pennant(x, 6 + 35 * (1 - ((x - 195) / 395) ** 2), i); }) : '')
+    + (has('lights') ? ln('M-200 90Q-70 130 45 116' + each(10, () => 'q15 9 30 0') + 'Q460 130 590 90', '#3A2A20', 2.2) + [-140, -100, -60, -20, 20, 370, 410, 450, 490, 530].map(x => bulb(x, 119 - Math.abs(Math.abs(x - 195) - 230) * .1)).join('') + each(10, i => bulb(60 + i * 30, 122)) : '')
+    + (has('pots') ? DECO.pots(22, 298, 1.05) + DECO.pots(368, 298, 1.05) : '') + (has('cat') ? DECO.cat(250, 304, .95) : '') + (has('board') ? DECO.board(72, 308, 1.05) : '') + (has('table') ? DECO.table(155, 308, 1) : '') + '</svg>';
+}
+/* The small pictures on the design screen's buttons. */
+const miniShop = c => { const [wall, roof, sky] = HUES[c]; return `<svg viewBox="0 8 100 50" aria-hidden="true">` + el('M-60 0h220v70H-60z', sky) + el('M16 16h68v54H16z', wall) + el('M12 10h76v8H12z', roof) + each(7, i => el(`M${15 + i * 10} 18h10v9a5 5 0 0 1-10 0z`, i % 2 ? '#FFF9F0' : roof)) + el('M24 38h30v20H24zM62 38h15v32H62z', roof) + el('M27 41h24v14H27z', '#FFF0CC') + '</svg>'; };
+const miniDeco = k => `<svg viewBox="0 0 106 84" aria-hidden="true">` + el('M-60 0h230v84H-60z', '#E6F0EE') + (k === 'lights' ? ln('M-60 6Q53 80 170 6', '#3A2A20', 2.4) + [[16, 33], [40, 41], [66, 41], [90, 33]].map(([x, y]) => bulb(x, y, 1.2)).join('') : k === 'flags' ? ln('M-60 0Q53 56 170 0', '#7A5A3A', 2) + pennant(20, 25, 0) + pennant(53, 28, 1) + pennant(86, 25, 2) : DECO[k](51, 76, k === 'table' ? 1.3 : 1.1)) + '</svg>';
+
+/* Photos of the business. They come one by one from the API, which gives investors only those on the approved page, and are kept while signed in. */
+const PHOTOS = new Map(), DESIGN_ST = { pending: 'ממתין לאישור', rejected: 'הוחזר לתיקון', approved: 'אושר' }, MAX_PHOTOS = 6, PHOTO_BYTES = 700 * 1024;
+const photoImg = (id, alt = '') => `<img data-photo="${Number(id)}" alt="${esc(alt)}" draggable="false">`;
+const snaps = list => list?.length ? `<div class="snaps">${list.map(p => `<figure>${photoImg(p.id)}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>` : '';
+function loadPhotos() {
+  for (const img of app.querySelectorAll('img[data-photo]:not([src])')) {
+    const id = img.dataset.photo;
+    if (!PHOTOS.has(id)) PHOTOS.set(id, api('/api/photos/' + id).then(d => 'data:image/jpeg;base64,' + d.data));
+    PHOTOS.get(id).then(src => { img.src = src; }, () => { PHOTOS.delete(id); img.closest('figure')?.remove(); });
+  }
 }
 /* A business as investors see it. What is still missing is marked, and the shop is dark until its line of business is chosen. */
 function bizCard(b) {
   const t = (k, empty, show = esc) => { const x = String(b[k] ?? '').trim(); return x ? show(x) : empty && `<i>${empty}</i>`; };
-  return `${shopArt(b.sector)}<div class="in"><p class="n">${t('name', 'שם העסק')}</p>
+  const L = lookOf(b);
+  return `<div class="look" data-look="${L.look}" data-font="${L.font}"><div class="art-box">${L.svg}</div><div class="in"><p class="n">${t('name', 'שם העסק')}</p>
     <p class="q">${t('sector', 'תחום')} · ${t('neighborhood', 'שכונה')}</p>
     <div class="two-n"><div><span>מבקש</span><b>${t('requested_amount', 'סכום', money)}</b></div><div><span>מציע מהרווח</span><b>${t('offered_pct', 'אחוז', x => Number(x) + '%')}</b></div></div>
     <p><b>ייעוד הכסף:</b> ${t('purpose', 'למה צריך את הכסף')}</p>
     ${t('description', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
-    ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}</div>`;
+    ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}${snaps(b.photos)}</div></div>`;
 }
 /* A shop for a business and a person for an investor, like the pins on the map. */
 const FACE = { biz: '<path d="M4 9l2-5h12l2 5M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M5.5 12v8h13v-8M10 20v-5h4v5"/>', inv: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z"/>' };
@@ -1327,9 +1498,40 @@ const VIEWS = {
     const left = todo + interests, edit = '<div class="btns"><button id="edit" type="button">עריכת הפרופיל</button></div>';
     const details = inv ? `<section class="panel" aria-labelledby="mine-t"><h2 id="mine-t">הפרופיל שלי</h2>${scoreBox(r, true)}${dl(invRows(r))}
       ${edit}</section>`
-      : `<section class="panel pv${left ? '' : ' wide'}" aria-labelledby="mine-t"><h2 id="mine-t">כך המשקיעים ${s === 'approved' ? 'רואים' : 'יראו'} את העסק</h2>${scoreBox(r, false)}<div class="c">${bizCard(r)}</div>${editable() ? edit : ''}</section>`;
+      : `<section class="panel pv${left ? '' : ' wide'}" aria-labelledby="mine-t"><h2 id="mine-t">כך המשקיעים ${s === 'approved' ? 'רואים' : 'יראו'} את העסק</h2>${scoreBox(r, false)}<div class="c">${bizCard({ ...r, photos: p.look?.photos.filter(x => x.live) })}</div>
+        ${p.look?.status === 'pending' ? '<p class="note">העיצוב החדש מחכה לאישור הצוות. עד אז המשקיעים רואים את העמוד שכאן.</p>' : p.look?.status === 'rejected' ? `<div class="box warn"><b>הצוות החזיר את העיצוב לתיקון:</b> ${esc(p.look.note)}</div>` : ''}
+        ${p.look ? `<div class="btns">${editable() ? '<button id="edit" type="button">עריכת הפרופיל</button>' : ''}<button id="design" type="button">עיצוב העמוד</button></div>` : editable() ? edit : ''}</section>`;
     return `${head}${step ? `<div class="panel">${steps(step)}</div>` : ''}${status}${left ? `<div class="cols"><div>${left}</div>${details}</div>` : details}${who()}`;
   },
+
+  /* The owner's own design: the page as investors see it on top, and three tabs that change it.
+     The owner sends the finished page once, and the team approves all of it together. */
+  design: () => { const Z = st.design, p = st.profile, K = p.look, d = Z.d, photos = K.photos.filter(x => !x.removed), page = `<div class="pv"><div class="c">${bizCard({ ...p.row, design: d, photos })}</div></div>`;
+    const head = `<h1 id="title" tabindex="-1">העיצוב של העמוד שלי</h1>${msgHtml()}`, foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button></div>${who()}`;
+    if (K.status === 'pending') return `${head}<div class="box"><b>העמוד נשלח לאישור הצוות</b> ב־${when(K.submitted_at)}. עד האישור, המשקיעים ממשיכים לראות את העמוד הקודם.</div>
+      <div class="dz sent">${page}</div><div class="btns"><button id="design-back" type="button" ${st.busy ? 'disabled' : ''}>ביטול השליחה וחזרה לעריכה</button></div>${foot}`;
+    const pick = (k, v, label, body, on, cls = '') => `<button type="button" class="pick ${cls}" data-dz="${k}:${v}" aria-pressed="${on}"${label ? ` aria-label="${label}"` : ''}>${body}</button>`;
+    const group = (label, cls, body) => `<div class="${cls}" role="group" aria-label="${label}">${body}</div>`;
+    const tab = Z.tab === 'look' ? `<div class="hd"><h2>הצבעים של החנות</h2>${group('שעת היום', 'seg2', [[false, 'יום'], [true, 'ערב']].map(([v, l]) => `<button type="button" data-dz="night:${v}" aria-pressed="${!!d && d.night === v}">${l}</button>`).join(''))}</div>
+        ${group('צבעים', 'picks four', Object.entries(COLOR_NAMES).map(([c, l]) => pick('color', c, '', `${miniShop(c)}<span>${l}</span>`, d?.color === c)).join(''))}
+        <h2>השלט</h2>${group('סגנון השלט', 'picks two2', Object.entries(SIGN_NAMES).map(([f, l]) => pick('sign', f, `שלט ${l}`, `<bdi class="f-${f}">${esc(p.row.name)}</bdi>`, d?.sign === f, 'sign')).join(''))}`
+      : Z.tab === 'deco' ? `<h2>מה יש ליד החנות?</h2>${group('קישוטים', 'picks', Object.entries(DECO_NAMES).map(([k, l]) => pick('deco', k, '', `${miniDeco(k)}<span>${l}</span>`, !!d?.deco.includes(k))).join(''))}`
+      : `<div class="hd"><h2>תמונות מהעסק</h2><span class="hint">${photos.length} מתוך ${MAX_PHOTOS}</span></div>
+        ${photos.length ? `<ul class="ph">${photos.map(x => `<li>${photoImg(x.id, x.caption)}<div><b>${esc(x.caption)}</b>
+          <button type="button" class="link" data-photo-del="${x.id}">הסרה<span class="sr-only"> של ${esc(x.caption)}</span></button></div></li>`).join('')}</ul>` : ''}
+        ${photos.length < MAX_PHOTOS ? `<form id="f" novalidate>
+          <label for="ph">${Z.file ? 'תמונה אחרת' : 'בחירת תמונה'}<input id="ph" type="file" accept="image/*"></label>${Z.file ? `<p class="hint">נבחרה: <bdi>${esc(Z.file.name)}</bdi></p>` : ''}
+          ${field('cap', 'מה רואים בתמונה?', 'text', { req: 1, hint: 'עד 40 תווים. מופיע מתחת לתמונה.', attrs: 'maxlength="40"' })}
+          ${busyBtn('הוספת התמונה', 'מעלים…')}</form>` : '<p class="hint">כדי להוסיף תמונה, מסירים אחת קודם.</p>'}
+        <p class="note">הצוות רואה את התמונות כשהעמוד נשלח לאישור. בלי מסמכים, פרטים אישיים או אנשים שלא הסכימו להצטלם.</p>`;
+    return `${head}${K.status === 'rejected' ? `<div class="box warn"><b>הצוות החזיר את העיצוב לתיקון:</b> ${esc(K.note)}</div>` : ''}
+      <div class="dz">${page}
+      <div class="ctl">${group('מה משנים', 'seg2 wide3', [['look', 'צבע ושלט'], ['deco', 'קישוטים'], ['photos', 'תמונות']].map(([k, l]) => `<button type="button" data-dz="tab:${k}" aria-pressed="${Z.tab === k}">${l}</button>`).join(''))}
+        ${tab}
+        ${Z.tab === 'look' ? `<p class="hint">${d ? '<button id="design-auto" class="link" type="button">חזרה לעיצוב האוטומטי</button>' : 'עכשיו מוצג העיצוב האוטומטי, לפי הפרופיל. בחירה כאן מחליפה אותו.'}</p>` : ''}
+        <div class="done"><div class="btns"><button id="design-send" class="pri" type="button" ${st.busy ? 'disabled' : ''}>סיימתי, לשלוח לאישור</button><button id="design-save" type="button" ${st.busy ? 'disabled' : ''}>שמירת טיוטה</button></div>
+        <p class="hint">הצוות מאשר את כל העמוד בפעם אחת. עד אז המשקיעים רואים את העמוד הקודם.</p></div>
+      </div></div>${foot}`; },
 
   /* Chat with the other side of one deal. It opens once the business owner approves the investor.
      New messages are added to #chat-log directly (drawLog), so typing is not interrupted. */
@@ -1487,11 +1689,11 @@ const VIEWS = {
     if (!F.items.length) return `${head}${lock}
       <div class="box">${F.outside ? `אין כרגע עוד עסקים בטווחים שלך. עוד ${F.outside} עסקים מאומתים נמצאים מחוץ לטווח, ואפשר להרחיב אותו.` : 'אין כרגע עוד עסקים מאומתים להצגה. כדאי לחזור בהמשך.'}</div>
       ${F.passed ? `<div class="btns"><button id="unpass" type="button" ${st.busy ? 'disabled' : ''}>להציג שוב ${F.passed} עסקים שדילגתי עליהם</button></div>` : ''}${foot}`;
-    const b = F.items[0];
+    const b = F.items[0], L = lookOf(b);
     return `${head}${lock}
       <p class="hint">עסק 1 מתוך ${F.items.length}${F.outside ? ` · עוד ${F.outside} מחוץ לטווח שלך` : ''} · פרופילים מלאים יותר מופיעים קודם</p>
-      <article class="card${F.items.length > 1 ? ' more' : ''}" id="card" aria-labelledby="card-name">
-        ${shopArt(b.sector)}
+      <article class="card look${F.items.length > 1 ? ' more' : ''}" data-look="${L.look}" data-font="${L.font}" id="card" aria-labelledby="card-name">
+        <div class="art-box">${L.svg}</div>
         <span class="tag like" aria-hidden="true">מעוניין</span><span class="tag pass" aria-hidden="true">דלג</span>
         <div class="in"><h2 id="card-name">${esc(b.name)}</h2>
         <p class="hint">${esc(b.sector)} · ${esc(b.neighborhood)}</p>
@@ -1499,7 +1701,7 @@ const VIEWS = {
         <p><b>ייעוד הכסף:</b> ${esc(b.purpose)}</p>
         ${b.description ? `<p>${esc(b.description)}</p>` : ''}
         ${b.strengths ? `<p><b>חוזקות:</b> ${esc(b.strengths)}</p>` : ''}
-        <p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל: ${b.profile_score} מתוך 10` : ''}</p>
+        ${snaps(b.photos)}<p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל: ${b.profile_score} מתוך 10` : ''}</p>
         <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. ציון השלמות אומר רק כמה הפרופיל מלא. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p></div>
       </article>
       <div class="deck">${/* same sides as the drag: interested on the right, skip on the left */''}
@@ -1511,8 +1713,25 @@ const VIEWS = {
 
   /* The team's review screen, for businesses and investors. The database checks the team role again on every call. */
   team: () => { const T = st.team, inv = T.who === 'inv';
-    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות'], ['year', 'תשלומים שנתיים'], ['audit', 'בדיקות רו״ח']].map(([w, l]) =>
+    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות'], ['year', 'תשלומים שנתיים'], ['audit', 'בדיקות רו״ח'], ['design', 'עיצובים']].map(([w, l]) =>
       `<button type="button" class="small" data-who="${w}" aria-pressed="${T.who === w}">${l}</button>`).join('')}</div>`;
+    /* Designed pages: the team sees each one whole, as investors will, with its photos in full, and decides once (review_design). */
+    if (T.who === 'design') return `
+    <p class="brand">MiniVest · צוות</p>
+    <h1 id="title" tabindex="-1">עיצובים של עסקים</h1>
+    ${msgHtml()}${whoTabs}
+    <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${Object.entries(DESIGN_ST).map(([t, l]) =>
+      `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${l}</button>`).join('')}</div>
+    ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map((x, n) => `<section class="deal shot" aria-labelledby="dn-${n}"><div class="pv"><div class="c">${bizCard(x)}</div></div>
+      <div><h2 id="dn-${n}">${esc(x.name)}</h2><p class="hint">נשלח ב־${when(x.submitted_at)}</p>
+      ${x.photos ? `<div class="full">${x.photos.map(f => `<figure>${photoImg(f.id)}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : '<p>אין תמונות בעמוד.</p>'}
+      ${x.note ? `<div class="box">הערת הצוות: ${esc(x.note)}</div>` : ''}
+      ${T.tab === 'pending' ? `${area('dr-' + n, 'הערה לבעל העסק', { hint: 'חובה רק כשמחזירים לתיקון.', attrs: 'maxlength="500"' })}
+        <div class="btns"><button class="pri" type="button" data-design-ok="${n}">אישור העמוד<span class="sr-only"> של ${esc(x.name)}</span></button>
+        <button class="danger" type="button" data-design-no="${n}">החזרה לתיקון<span class="sr-only"> של ${esc(x.name)}</span></button></div>` : ''}</div></section>`).join('')}</div>`
+      : `<p>אין עיצובים בסטטוס "${DESIGN_ST[T.tab]}".</p>`}
+    <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
+    ${who()}`;
     /* The team as the trustee: deposits the provider holds, and releasing them to the business (release_funds). */
     if (T.who === 'pay') return `
     <p class="brand">MiniVest · צוות</p>
@@ -1610,7 +1829,7 @@ const VIEWS = {
 function paintPreview() {
   const box = document.getElementById('pv'), v = keep(); if (!box) return;
   box.classList.toggle('dark', !v.sector);
-  box.innerHTML = bizCard({ name: v.bname, sector: v.sector, neighborhood: v.hood, requested_amount: v.amount, offered_pct: v.pct, purpose: v.purpose, description: v.desc, strengths: v.strengths, annual_turnover: v.turnover });
+  box.innerHTML = bizCard({ name: v.bname, sector: v.sector, neighborhood: v.hood, requested_amount: v.amount, offered_pct: v.pct, purpose: v.purpose, description: v.desc, strengths: v.strengths, annual_turnover: v.turnover, design: st.profile?.row?.design });
 }
 
 /* How much of the sign-up scene is built: one step per field that is filled in correctly. The code screen shows all of it. */
@@ -1646,6 +1865,7 @@ function render(focusTitle) {
   app.innerHTML = VIEWS[st.step]();
   layStone();
   paintScene();
+  loadPhotos();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
   /* On the code screens the first thing to do is type the code, so go straight to its field. */
@@ -2240,10 +2460,78 @@ async function onReleaseYear(id) {
   catch (e) { if (lostSession(e)) return; if (DB_ERR.NOT_HELD === e.message) { st.busy = false; return openTeam('held', e.message, 'bad'); } fail(e.message, null); }
 }
 
+/* ---------- The owner's own design ---------- */
+const ownStart = r => { const L = lookOf({ ...r, design: null }); return { color: L.look, sign: SIGN_NAMES[L.font] ? L.font : 'plain', night: false, deco: [] }; };
+function openDesign(msg = '', kind = 'ok') {
+  const K = st.profile.look;
+  st.design = { tab: 'look', dirty: false, file: null, d: structuredClone((K.status === 'none' ? st.profile.row.design : K.design) ?? null) };
+  go('design', msg, kind);
+}
+function onDesign(what) {
+  const [k, v] = what.split(':'), Z = st.design; st.msg = '';
+  if (k === 'tab') Z.tab = v;
+  else {
+    const d = Z.d ||= ownStart(st.profile.row); Z.dirty = true;
+    if (k === 'deco') d.deco = d.deco.includes(v) ? d.deco.filter(x => x !== v) : [...d.deco, v]; else d[k] = k === 'night' ? v === 'true' : v;
+  }
+  repaint(); app.querySelector(`[data-dz="${what}"]`)?.focus({ preventScroll: true });
+}
+async function onDesignSave(send) {
+  const Z = st.design;
+  if (Z.file) { Z.tab = 'photos'; return fail('התמונה שנבחרה עוד לא נוספה לעמוד. כותבים מה רואים בה ולוחצים על "הוספת התמונה".', null); }
+  setBusy(true);
+  try {
+    st.profile.look = await api('/api/design', 'PUT', { design: Z.d, send }); st.busy = false; Z.dirty = false;
+    if (send) go('home', 'העמוד נשלח לאישור הצוות.', 'ok');
+    else { st.msg = 'הטיוטה נשמרה. כשהעמוד מוכן, שולחים אותו לאישור.'; st.kind = 'ok'; repaint(); announce(st.msg); }
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+async function onDesignBack() {
+  setBusy(true);
+  try { st.profile.look = await api('/api/design/withdraw', 'POST', {}); st.busy = false; openDesign('אפשר להמשיך לערוך. כשמסיימים, שולחים שוב.'); }
+  catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+/* Draws the photo again as a JPEG of up to 1200 pixels. That keeps it small and drops what the camera hid in it, such as the location. */
+async function shrink(file) {
+  let img; try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { throw { message: 'לא הצלחנו לקרוא את התמונה. אפשר להעלות JPG או PNG.' }; }
+  const c = document.createElement('canvas'), k = Math.min(1, 1200 / Math.max(img.width, img.height));
+  c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); img.close();
+  for (const q of [.85, .7, .5, .3]) { const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q)); if (b && b.size <= PHOTO_BYTES) return fileB64(b); }
+  throw { message: 'התמונה גדולה מדי. אפשר לנסות תמונה אחרת.' };
+}
+async function onPhotoAdd(v) {
+  const Z = st.design, caption = (v.cap || '').trim();
+  if (!Z.file) return fail('צריך לבחור תמונה.', 'ph');
+  if (!caption) return fail('צריך לכתוב מה רואים בתמונה.', 'cap');
+  setBusy(true);
+  try {
+    st.profile.look = await api('/api/photos', 'POST', { caption, data: await shrink(Z.file) }); Z.file = null; st.busy = false;
+    document.getElementById('cap').value = ''; st.msg = 'התמונה נוספה לעמוד.'; st.kind = 'ok'; repaint(); announce(st.msg);
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+async function onPhotoDel(id) {
+  if (!confirm('להסיר את התמונה מהעמוד?')) return;
+  setBusy(true);
+  try {
+    st.profile.look = await api(`/api/photos/${id}/remove`, 'POST', {});
+    st.busy = false; st.msg = 'התמונה הוסרה.'; st.kind = 'ok'; repaint(); announce(st.msg); document.getElementById('title')?.focus();
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+async function onDesignReview(n, approve) {
+  const x = st.team.list[n], note = (document.getElementById('dr-' + n)?.value || '').trim(); if (!x) return;
+  if (!approve && !note) return fail(DB_ERR.NOTE_REQUIRED, 'dr-' + n);
+  setBusy(true);
+  try {
+    await api('/api/team/designs', 'POST', { id: x.id, version: x.version, approve, note: note || null }); st.busy = false;
+    openTeam('pending', approve ? `העמוד של "${x.name}" אושר ומוצג למשקיעים.` : `העמוד של "${x.name}" הוחזר לתיקון.`);
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
-  const path = st.team.who === 'pay' ? '/api/team/payments' : st.team.who === 'year' ? '/api/team/annual-payments' : st.team.who === 'audit' ? '/api/team/audits' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
+  const path = st.team.who === 'pay' ? '/api/team/payments' : st.team.who === 'year' ? '/api/team/annual-payments' : st.team.who === 'audit' ? '/api/team/audits' : st.team.who === 'design' ? '/api/team/designs' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
   try { st.team.list = await api(`${path}?status=${tab}`); st.busy = false; repaint(); }
   catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
 }
@@ -2264,13 +2552,13 @@ async function onReview(approve) {
 
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.reports = null; st.folio = null; st.dash = null; st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.reports = null; st.folio = null; st.dash = null; st.design = null; PHOTOS.clear(); st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {
   e.preventDefault(); if (st.busy) return;
   const v = keep();
-  ({ signup: onSignup, signin: onSignin, verify: onVerify, forgot: onForgot, reset: onReset, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend, deal: onPropose, reports: onReport })[st.step]?.(v);
+  ({ signup: onSignup, signin: onSignin, verify: onVerify, forgot: onForgot, reset: onReset, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend, deal: onPropose, reports: onReport, design: onPhotoAdd })[st.step]?.(v);
 });
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
@@ -2278,6 +2566,16 @@ app.addEventListener('click', e => {
     const i = document.getElementById(t.dataset.show), show = i.type === 'password';
     i.type = show ? 'text' : 'password'; t.firstElementChild.textContent = show ? 'הסתרה' : 'הצגה';
   }
+  else if (t.dataset.dz) onDesign(t.dataset.dz);
+  else if (t.id === 'design') openDesign();
+  else if (t.id === 'design-send') onDesignSave(true);
+  else if (t.id === 'design-save') onDesignSave(false);
+  else if (t.id === 'design-back') onDesignBack();
+  else if (t.id === 'design-auto') { st.design.d = null; st.design.dirty = true; st.msg = ''; repaint(); app.querySelector('[data-dz="tab:look"]').focus({ preventScroll: true }); }
+  else if (t.dataset.photoDel) onPhotoDel(+t.dataset.photoDel);
+  else if (t.dataset.designOk) onDesignReview(+t.dataset.designOk, true);
+  else if (t.dataset.designNo) onDesignReview(+t.dataset.designNo, false);
+  else if (t.dataset.go === 'home' && st.step === 'design' && st.design.dirty && !confirm('לצאת בלי לשמור את העיצוב?')) return;
   else if (t.dataset.go === 'team') openTeam(st.team.tab);
   else if (t.dataset.go === 'feed') openFeed();
   else if (t.dataset.go === 'portfolio') { st.reports = null; st.deal = null; openPortfolio(); }
@@ -2331,7 +2629,8 @@ app.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.step === 'chat' && st.chat) pollChat(st.chat); });
 app.addEventListener('change', e => {
-  if (e.target.id === 'r-file') onReportFile(e.target);
+  if (e.target.id === 'ph') { st.design.file = e.target.files?.[0] || null; repaint(); document.getElementById('cap')?.focus(); }
+  else if (e.target.id === 'r-file') onReportFile(e.target);
   else if (e.target.type === 'file') onFile(e.target);
   /* The closure arrangement's text is needed only for "another arrangement". */
   if (e.target.id === 'c-clo') document.getElementById('clo-text').hidden = e.target.value !== 'agreed';

@@ -136,3 +136,22 @@ test('yearly payment release', () => {
   assert.strictEqual(code(() => V.releaseAnnual({ id: 0 })), 'INVALID');
   assert.strictEqual(code(() => V.releaseAnnual(null)), 'INVALID');
 });
+
+test('the owner\'s design and photos', () => {
+  const d = { color: 'sea', sign: 'old', night: true, deco: ['cat', 'lights'] };
+  assert.deepStrictEqual(V.design({ design: { ...d, extra: '<b>' }, send: true }), { design: d, send: true });
+  assert.deepStrictEqual(V.design({ design: null, send: 'yes' }), { design: null, send: false });
+  for (const bad of [undefined, 'sea', [], { ...d, color: 'red' }, { ...d, color: 'constructor' }, { ...d, sign: 1 }, { ...d, night: 'yes' }, { ...d, deco: ['cat', 'cat'] }, { ...d, deco: ['dog'] }, { ...d, deco: 'cat' }])
+    assert.strictEqual(code(() => V.design({ design: bad })), 'BAD_DESIGN');
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(30)]).toString('base64');
+  assert.deepStrictEqual(V.photo({ caption: ' המנה שלנו ', data: jpg }), { caption: 'המנה שלנו', data: jpg });
+  assert.strictEqual(code(() => V.photo({ caption: '', data: jpg })), 'INVALID');
+  assert.strictEqual(code(() => V.photo({ caption: 'א'.repeat(41), data: jpg })), 'INVALID');
+  assert.strictEqual(code(() => V.photo({ caption: 'א', data: '"><svg onload=1>' })), 'BAD_FILE');
+  assert.strictEqual(code(() => V.photo({ caption: 'א', data: Buffer.from('<svg></svg>').toString('base64') })), 'BAD_TYPE');
+  assert.strictEqual(code(() => V.photo({ caption: 'א', data: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(700 * 1024)]).toString('base64') })), 'TOO_BIG');
+  assert.deepStrictEqual(V.designReview({ id: 'b1', version: 2, approve: false, note: ' לא ברור ' }), { id: 'b1', version: 2, approve: false, note: 'לא ברור' });
+  assert.strictEqual(code(() => V.designReview({ id: 'b1', approve: true })), 'INVALID');
+  assert.strictEqual(V.designStatus(null), 'pending');
+  assert.strictEqual(code(() => V.designStatus('x')), 'INVALID');
+});
