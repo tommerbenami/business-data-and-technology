@@ -91,3 +91,22 @@ test('phone: the main screens fit the width in both worlds', async ({ people }) 
   await inv.join({ min: 59000, max: 61000 }); await fits(inv);
   await inv.button('לעסקים שמתאימים לי').click(); await inv.title('עסקים שמתאימים לך'); await fits(inv);
 });
+
+test('the card gets a look from what the owner writes, and investors see the same one', async ({ people }) => {
+  const biz = await people.business('דנה המעצבת'), inv = await people.investor('יואב הצופה'), team = await people.team(), p = biz.page;
+  await biz.signUp('biz');
+  const look = p.locator('#pv .look'), fill = (id, v) => p.locator('#' + id).fill(v);
+  await fill('bname', 'מתוק ללב'); await p.locator('#sector').selectOption('מאפייה');
+  await fill('desc', 'שוקולד בעבודת יד'); await expect(look).toHaveAttribute('data-look', 'stone');
+  await fill('desc', 'עוגות חתונה וקינוחים <u>מעוצבים</u>'); await expect(look).toHaveAttribute('data-look', 'rose');
+  await expect(look.locator('u')).toHaveCount(0); // what the owner wrote stays text
+  await fill('hood', 'נחלאות'); await fill('amount', '70000'); await fill('pct', '10'); await fill('purpose', 'תנור חדש');
+  await biz.button('שמירה והמשך למסמכים').click(); await biz.title('פרטי זיהוי ומסמכים');
+  await biz.sendDocs(['id_card', 'registration', 'invoice']);
+  await team.approve('עסקים', 'מתוק ללב');
+  await inv.join({ min: 69000, max: 71000 });
+  await inv.button('לעסקים שמתאימים לי').click();
+  await expect(inv.page.locator('#card')).toHaveAttribute('data-look', 'rose');
+  await expect(inv.page.locator('#card u')).toHaveCount(0);
+  await inv.page.locator('#card').screenshot({ path: 'test-results/look.png' });
+});

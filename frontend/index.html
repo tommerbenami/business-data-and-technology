@@ -6,7 +6,7 @@
 <title>MiniVest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@400..700,8&family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@400..700,8&family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=Bellefair&family=Playpen+Sans+Hebrew:wght@700&family=Secular+One&family=Suez+One&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -322,7 +322,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
 [data-world=biz] body[data-step=home] .stat:not(.wait) button{background:#FFE9D2;border-color:#FFE9D2;color:#0B2036}
 @media (min-width:600px){[data-world=biz] body[data-step=home] .stat{--k:19}}
 @media (min-width:760px){[data-world=biz] body[data-step=home] .stat::before{inset-inline:-12px}}
-@media (min-width:720px){.pv.wide .c{display:grid;grid-template-columns:1fr 1fr}.pv.wide svg{height:100%;min-height:230px}.pv.wide .in{padding:22px 24px;align-content:center}}
+@media (min-width:720px){.pv.wide .c>.look{display:grid;grid-template-columns:1fr 1fr}.pv.wide svg{height:100%;min-height:230px}.pv.wide .in{padding:22px 24px;align-content:center}}
 .pv .btns{margin-top:14px}
 /* Two people on their bridge: the middle is missing until the owner approves, then they meet on it. */
 .meet{display:block;width:100%;max-width:340px;margin:0 auto}
@@ -510,6 +510,28 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .score{margin:0 0 14px}.score p{margin:0 0 6px}.score .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 6px}.score .mtr span{display:block;height:100%;border-radius:8px;background:currentColor}
+/* A business's own look (lookOf): fixed, light colors in both worlds, and a heading font. */
+.look{color-scheme:light;--bg:var(--l1);--surface:var(--l1);--surface2:var(--l4);--ink:var(--l2);--muted:var(--l3);--line:var(--l4);background:var(--l1)!important;color:var(--l2)!important}
+.look[data-look=stone]{--l1:#FFF3E2;--l2:#3B1A0E;--l3:#76503C;--l4:#F6DDBE}
+.look[data-look=rose]{--l1:#FFF5F5;--l2:#56132C;--l3:#8A3F5B;--l4:#FBDDE3}
+.look[data-look=sea]{--l1:#F3F7F9;--l2:#17384F;--l3:#47616F;--l4:#D6E6EE}
+.look[data-look=garden]{--l1:#F7FAEE;--l2:#143C2D;--l3:#42614F;--l4:#DDEBD0}
+.look[data-look=sun]{--l1:#FFF8E1;--l2:#472208;--l3:#735022;--l4:#FBE5AE}
+.look[data-look=plum]{--l1:#F8F3FA;--l2:#35194A;--l3:#66507A;--l4:#E9DCF0}
+.look[data-look=brick]{--l1:#FBF2EE;--l2:#3A1512;--l3:#7A4D47;--l4:#F3D8CE}
+.look[data-look=coal]{--l1:#F5F3EF;--l2:#232323;--l3:#5C5751;--l4:#E2DDD4}
+.look :is(h2,.n){font-weight:800;color:var(--l2)}
+.look[data-font=old] :is(h2,.n){font-family:'Suez One',Rubik,serif;font-weight:400}
+.look[data-font=fun] :is(h2,.n){font-family:'Playpen Sans Hebrew',Rubik,sans-serif;font-weight:700}
+.look[data-font=thin] :is(h2,.n){font-family:Bellefair,Rubik,serif;font-weight:400;font-size:1.9em!important}
+.look[data-font=bold] :is(h2,.n){font-family:'Secular One',Rubik,sans-serif;font-weight:400}
+.look .art-box{overflow:hidden;background:var(--l4)}
+.look .pic{display:block;width:100%;height:clamp(200px,52vw,280px);overflow:visible;transition:none}
+.look :is(.ask,.two-n)>div{background:var(--l4)!important;color:var(--l2)}
+.look :is(.ask span,.two-n span,.q,.hint){color:var(--l3)!important}
+.look i{color:var(--l3)!important;border-color:var(--l3)!important}
+.pv .look .pic{height:190px}
+@media (min-width:720px){.pv.wide .look .art-box{display:grid;align-items:end}.pv.wide .look .pic{height:100%;min-height:250px}}
 /* The team's screens: the investors' city runs into the business owners' bridge (.duo), over a plum of their own. */
 body[data-team]{--bg:#F4ECF1;--surface:#fff;--surface2:#F6EEF3;--ink:#2B1A38;--muted:#6A5A75;--line:#E3D3DF;--field:#8B7896;--accent:#4B2A63;--accent-ink:#fff;--accent-soft:#EEE1F0;--good:#0F5560;--good-soft:#E2F1F2;--warn:#8A3A12;--warn-soft:#FFE6D3;
  background:var(--bg);font-family:Rubik,Heebo,Arial,sans-serif;padding:0;display:block;color-scheme:light}
@@ -968,23 +990,92 @@ const GOODS = {
   'סטודיו': ['#7B5AA6', '<path d="M30 84l22-72 22 72M52 12v72" fill="none" stroke="#8C5A2B" stroke-width="5"/><path d="M22 22h60v40H22z" fill="#fff"/><path d="M22 62l20-24 14 14 10-9 16 19z" fill="#1F7F69"/><circle cx="68" cy="33" r="6" fill="#E0A526"/><path d="M106 84V58h34v26z" fill="#2F6FA3"/><path d="M114 58V28M123 58V20M132 58V32" stroke="#8C5A2B" stroke-width="4"/><path d="M111 30h6V18h-6zM120 22h6V10h-6zM129 34h6V22h-6z" fill="#D8643A"/>'],
   'שירותים': ['#1F7F69', '<path d="M30 44h84v40H30z" fill="#D8643A"/><path d="M56 44V32h32v12" fill="none" stroke="#17473D" stroke-width="6"/><path d="M30 58h84v5H30z" fill="#8C2B22"/><path d="M66 54h12v14H66z" fill="#F3C969"/><path d="M160 84V44" stroke="#17473D" stroke-width="10" stroke-linecap="round"/><path d="M146 14v18a14 14 0 0 0 28 0V14l-8 6v12h-12V20z" fill="#17473D"/>'],
 };
-function shopArt(sector) {
-  const [c, goods] = GOODS[sector] || GOODS['חנות'];
-  return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h640v220H0z" fill="#0B2036"/><circle cx="556" cy="52" r="20" fill="#F2F7FB"/><path d="M40 40h3v3h-3zM92 78h3v3h-3zM600 96h3v3h-3zM520 24h3v3h-3zM70 118h3v3h-3z" fill="#F2F7FB"/>
-    <path d="M0 220v-84q130-50 300-12t340-24v120z" fill="#17395A"/><path d="M140 26h360v186H140z" fill="#4A6A8A"/><path d="M482 26h18v186h-18z" fill="#304E6C"/><path d="M130 14h380v14H130z" fill="#304E6C"/>
-    <path d="M34 220v-70h46v70zM92 220v-46h34v46zM520 220v-62h40v62zM574 220v-88h42v88z" fill="#23486B"/><path d="M44 160h7v9h-7zM60 178h7v9h-7zM102 184h7v9h-7zM530 168h7v9h-7zM584 144h7v9h-7zM598 162h7v9h-7zM584 180h7v9h-7z" fill="#FFD27A"/><path d="M152 90h232v110H152z" fill="#FFD27A" opacity=".25"/><path d="M164 96h208v92H164z" fill="#fff"/><path d="M168 100h200v84H168z" fill="#F8DD93"/><g transform="translate(168 100)">${goods}</g><path d="M158 186h220v8H158z" fill="#304E6C"/>
-    <path d="M400 212v-84a30 30 0 0 1 60 0v84z" fill="#0E2438"/><circle cx="450" cy="164" r="4" fill="#F8DD93"/>
-    ${Array.from({ length: 10 }, (_, i) => `<path d="M${150 + i * 33} 50h33v34a16.5 12 0 0 1-33 0z" fill="${i % 2 ? '#FFF6E3' : c}"/>`).join('')}<path d="M0 210h640v10H0z" fill="#071726"/></svg>`;
+/* ---------- A look of its own for every business ----------
+   Worked out on the page from the line of business and from what the owner wrote (name, description, strengths):
+   LOOKS picks the colors, FONTS the heading, SCENES a whole picture, and otherwise the shop front gets EXTRAS from
+   the text. Nothing is stored or sent anywhere. The colors come only from these sets, so the text is always readable;
+   the CSS for each is .look[data-look=...]. */
+const LOOKS = {
+  rose: /חתונ|פרח|פריח|קינוח|רומנט|כלות|ורוד|קוסמטי|מתנות/g, sea: /כחול|ים תיכונ|דגים|קרמיק|ניקיון|תכלת|קרח|גלידה/g,
+  garden: /גינה|גינת|ירוק|ירקות|טבע|אורגני|צמח|עציצ|בריא|חצר/g, stone: /אבן|טאבון|מחמצת|משפחתי|מסורת|סבתא|סבא|דורות|נגר|עבודת יד/g,
+  sun: /ילדים|צבעונ|שמח|קיץ|פירות|הדרים|צהוב|משחק/g, plum: /אמנות|ציור|מוזיקה|לילה|(?<![א-ת])ה?יין|סגול|תפירה|הופעות/g,
+  brick: /גריל|(?<!מ)בשר|על האש|חריף|אדום|שוק(?!ו)/g, coal: /מודרני|מינימליסט|עיצוב|טכנולוג|מחשב|טלפונ|שחור/g };
+const SECTOR_LOOK = { 'מכולת': 'garden', 'מאפייה': 'stone', 'בית קפה': 'sun', 'מספרה': 'coal', 'מסעדה': 'brick', 'חנות': 'sea', 'סטודיו': 'plum', 'שירותים': 'sea' };
+const FONTS = { old: /משפחתי|מסורת|סבתא|סבא|דורות|ותיק|אבן|שוק(?!ו)/, fun: /ילדים|חתונ|קינוח|שמח|פרח|משחק|גלידה/, thin: /קרמיק|אמנות|מינימליסט|בוטיק|יוקר|ציור/, bold: /גינה|קהילה|שכונ|צעיר|בריא/ };
+const lookText = b => [b.name, b.description, b.strengths].map(x => String(x ?? '')).join(' ');
+/* Colors set by the scene or shop itself: wall, roof or awning, and the sky behind it. */
+const HUES = { stone: ['#E9C79E', '#A53A22', '#F9DDB8'], rose: ['#FFF3EE', '#B8325C', '#FBD9DF'], sea: ['#F4EBDD', '#1F5F8B', '#CFE3EA'], garden: ['#FFF8E8', '#1E5B45', '#CFE6C8'],
+  sun: ['#FFF4D6', '#C2502E', '#FFE3A3'], plum: ['#F6ECF5', '#6B3B8F', '#DCCBE8'], brick: ['#F0D9C8', '#9C2F26', '#F3C9B4'], coal: ['#EFEBE4', '#2B2B2B', '#CFCBC4'] };
+const el = (d, f) => `<path d="${d}" fill="${f}"/>`, dot = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const ln = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const at = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`, each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const flower = (x, y, s, c) => at(x, y, s, [[7, 0], [2, 7], [-6, 4], [-6, -4], [2, -7]].map(([a, b]) => dot(a, b, 6, c)).join('') + dot(0, 0, 4, '#FFE08A'));
+const loaf = (x, y, s) => at(x, y, s, el('M-28 0v-10a28 19 0 0 1 56 0v10z', '#B8672A') + el('M-28-6v-4a28 19 0 0 1 56 0v4a28 15 0 0 0-56 0z', '#D58A3F') + ln('M-13-10l6-9M0-11l6-10M13-10l6-7', '#FBE2B0'));
+const planter = (x, y) => el(`M${x - 15} ${y}l4-28h22l4 28z`, '#8C2447') + ln(`M${x} ${y - 28}v-26M${x} ${y - 34}l-13-14M${x} ${y - 34}l13-14`, '#3E8E6A', 4) + flower(x, y - 60, 1.1, '#E2577F') + flower(x - 15, y - 50, .8, '#F7B23B') + flower(x + 15, y - 50, .8, '#fff');
+const bush = (x, y, r, c) => dot(x - r * .7, y, r * .8, c) + dot(x + r * .7, y, r * .8, c) + dot(x, y - r * .6, r, c);
+const lights = c => ln('M-170 30Q-80 86 0 44T195 48T390 40T560 30', c, 2.5) + [-120, -80, -40, 30, 70, 112, 154, 236, 278, 320, 360, 440, 490].map((x, i) => dot(x, [54, 66, 62, 38, 42, 50, 53, 45, 41, 38, 38, 39, 36][i] + 5, 6.5, '#FFD257')).join('');
+const books = (x, y) => el(`M${x} ${y - 9}h48v9h-48z`, '#C2502E') + el(`M${x + 4} ${y - 18}h42v9h-42z`, '#2F6FA3') + el(`M${x + 2} ${y - 27}h40v9h-40z`, '#E0A526');
+/* The pictures are drawn for 390 by 300 and go on to both sides (x from -200 to 590), so a wide card shows more wall, not empty space. */
+const WIDE = 'M-200 ';
+const SCENES = {
+  oven: { on: ['מאפייה', 'מסעדה'], re: /תנור אבן|תנור עצים|טאבון|לחם|לחמי|מחמצת|פיצה/, draw: () => {
+    const shade = ['#D9875A', '#CF7A4E', '#DE9366', '#C97248'], fire = (x, s) => at(x, 236, s, el('M0 0c-24 0-26-22-14-36 1 8 6 9 7 9-3-16 6-30 15-38-1 14 18 24 16 44C23-8 14 0 0 0z', '#F0642B') + el('M1 0c-13 0-15-12-8-21 1 5 4 5 4 5-1-9 4-16 8-20 0 8 10 14 9 25C13-4 8 0 1 0z', '#FFC94A'));
+    const shelf = (x, y) => el(`M${x} ${y}h78v8h-78z`, '#6B3A1F');
+    return el(WIDE + '-300h790v600h-790z', '#A85A36') + each(12, r => each(16, c => el(`M${c * 50 - (r % 2 ? 225 : 200) + 1.5} ${r * 22 + 1.5}h47v19h-47z`, shade[(r * 7 + c * 5 + (r * c) % 3) % 4])))
+      + el('M128 238v-48a67 67 0 0 1 134 0v48z', '#2C130C') + el('M138 238v-46a57 57 0 0 1 114 0v46z', '#4B1D10') + fire(172, .8) + fire(200, 1.15) + fire(226, .75)
+      + each(10, i => `<path transform="translate(195 190) rotate(${8 + i * 18})" d="M-94-13h27v26h-27z" fill="${i % 2 ? '#E5CDAA' : '#F3E3CB'}" stroke="#A85A36" stroke-width="2"/>`)
+      + el('M101 190h27v50h-27zM262 190h27v50h-27z', '#E5CDAA') + el('M84 238h222v14H84z', '#F3E3CB') + [[10, 150], [302, 150], [10, 92], [302, 92], [-110, 120], [422, 120]].map(([x, y]) => shelf(x, y)).join('')
+      + loaf(48, 150, 1.05) + loaf(341, 150, 1.05) + loaf(48, 92, .9) + loaf(-72, 120, 1) + loaf(461, 120, 1) + el('M322 92V64h12v28zM340 92V56h14v36z', '#F3E3CB') + el(WIDE + '252h790v48h-790z', '#7A4524') + el(WIDE + '252h790v7h-790z', '#96592F')
+      + loaf(70, 284, 1.2) + loaf(140, 290, 1) + loaf(-60, 288, 1.1) + loaf(450, 288, 1.1) + el('M250 292q4-34 34-34t34 34z', '#EBD6B4'); } },
+  cake: { on: ['מאפייה', 'בית קפה', 'חנות', 'סטודיו', 'שירותים'], re: /עוגות|עוגה|קינוח|קונדיט|קאפקייק/, draw: ([, roof, sky]) => {
+    const tier = (y, w, h, c) => { const n = Math.round(w / 18), k = w / n; return el(`M${160 - w / 2} ${y - h}h${w}v${h}h-${w}z`, '#FFFDFB') + el(`M${160 - w / 2} ${y - h}h${w}v7` + each(n, () => `a${k / 2} 9 0 0 1-${k} 0`) + 'z', c); };
+    return el(WIDE + '-300h790v600h-790z', sky) + dot(400, 46, 60, '#ffffff66') + dot(-20, 96, 44, '#ffffff66') + el('M45 30h300v240H45z', '#FFF3EE') + el('M38 22h314v24H38z', roof) + el('M70 92h180v150H70z', roof) + el('M76 98h168v138H76z', '#FFEFD9')
+      + el('M112 230h96v6h-96zM154 222h12v10h-12z', roof) + tier(222, 112, 34, '#F3A6B8') + tier(188, 80, 30, '#E2577F') + tier(158, 50, 26, '#F3A6B8') + flower(160, 124, 1.1, '#E2577F') + flower(119, 190, .8, '#E2577F') + flower(204, 216, .8, '#E2577F')
+      + el('M272 104h54v138h-54z', roof) + el('M280 112h38v66h-38z', '#FFEFD9') + dot(284, 196, 4, '#FFE08A') + each(10, i => el(`M${45 + i * 30} 44h30v36a15 13 0 0 1-30 0z`, i % 2 ? '#FFF6F4' : roof)) + el(WIDE + '266h790v34h-790z', '#E9A9B6') + planter(20, 270) + planter(370, 270) + planter(-90, 270) + planter(480, 270); } },
+  clay: { on: ['סטודיו', 'חנות', 'שירותים'], re: /קרמיק|אובניים|חרס|חימר/, draw: () => {
+    const D = { v: 'M-9-52h18l-3 12q17 12 13 28-3 10-10 12h-18q-7-2-10-12-4-16 13-28z', b: 'M-22-22h44q-2 20-15 22h-14q-13-2-15-22z', j: 'M-13-40h26l3 9v24q0 7-7 7h-18q-7 0-7-7v-24z', p: 'M-17-30q17-9 34 0 5 24-8 30h-18q-13-6-8-30z' };
+    const G = { v: g => ln('M-14-20q14 8 28 0', g, 4), b: g => ln('M-17-15q6 5 11 0t11 0 11 0', g), j: g => el('M-16-22h32v7h-32z', g), p: g => dot(-10, -15, 3, g) + dot(0, -15, 3, g) + dot(10, -15, 3, g) };
+    const pot = (x, y, k, c, g) => at(x, y, 1, el(D[k], c) + G[k](g)), row = ['v', 'b', 'j', 'v', 'p', 'j'], col = ['#1F5F8B', '#C9663D', '#F6E7CF', '#3F8F86', '#E0A93B'], glaze = ['#F6E7CF', '#F6E7CF', '#1F5F8B', '#F6E7CF', '#7C3B1F'];
+    return el(WIDE + '-300h790v600h-790z', '#DCE9E6') + el(WIDE + '236h790v64h-790z', '#C9A27C') + el(WIDE + '236h790v6h-790z', '#A98260') + el(WIDE + '74h790v9h-790zM-200 152h790v9h-790z', '#A66A3C')
+      + each(14, i => pot(i * 55 - 164, 74, row[i % 6], col[i % 5], glaze[i % 5])) + each(14, i => i > 4 && i < 8 ? '' : pot(i * 55 - 160, 152, row[(i + 2) % 6], col[(i + 3) % 5], glaze[(i + 3) % 5]))
+      + el('M128 266h134l-12 26H140z', '#5C3A24') + el('M182 230h26v38h-26z', '#7C4A26') + '<ellipse cx="195" cy="230" rx="76" ry="13" fill="#8A5A36"/><ellipse cx="195" cy="226" rx="76" ry="13" fill="#B98455"/>'
+      + el('M168 224q-20-30 2-58h50q22 28 2 58z', '#D9805A') + '<ellipse cx="195" cy="166" rx="25" ry="7" fill="#8E4527"/>' + ln('M160 200q35 11 70 0M165 184q30 9 60 0', '#B9623E')
+      + ln('M64 252l-7-42M74 252v-50M84 252l8-40', '#C9A27C', 5) + el('M52 292l5-44h34l5 44z', '#5C3A24') + el('M51 206h12v-14H51zM68 200h12v-16H68zM86 210h12v-14H86z', '#1F5F8B') + el('M300 292v-26a24 18 0 0 1 48 0v26z', '#C98F6C'); } },
+  garden: { on: ['בית קפה', 'מסעדה'], re: /גינה|גינת|חצר|ספרים/, draw: ([wall, roof, sky], T) => el(WIDE + '-300h790v600h-790z', sky) + bush(20, 120, 60, '#5E9F62') + bush(372, 106, 64, '#5E9F62') + bush(-120, 130, 62, '#5E9F62') + bush(510, 126, 60, '#5E9F62')
+      + el('M96 66h198v176H96z', wall) + el('M84 70l111-52 111 52z', roof) + el('M112 104h84v76h-84z', roof) + el('M118 110h72v64h-72z', '#FFE3A3') + ln('M154 110v64M118 142h72', roof, 4)
+      + (/ספרים/.test(T) ? [24, 20, 26, 22, 25, 19, 23].map((h, i) => el(`M${122 + i * 9} ${172 - h}h7v${h}h-7z`, ['#C2502E', '#1E5B45', '#E0A526', '#2F6FA3', '#C2502E', '#1E5B45', '#7B4A2A'][i])).join('') : '')
+      + el('M218 116h54v126h-54z', '#C2502E') + el('M226 124h38v52h-38z', '#FFE3A3') + dot(228, 196, 4, '#FFE3A3') + el(WIDE + '238h790v62h-790z', '#7DB06A') + el(WIDE + '238h790v6h-790z', '#5E9F62')
+      + [[46, 232, 30], [340, 228, 32], [-70, 234, 30], [450, 232, 32]].map(([x, y, r]) => bush(x, y, r, '#2F7A52') + flower(x - 20, y - 6, .6, '#fff') + flower(x + 12, y - 16, .6, '#F7B23B')).join('') + lights(roof)
+      + el('M128 262h134v9H128zM190 271h10v24h-10zM170 292h50v6h-50z', '#7B4A2A') + el('M206 238h32v12a11 11 0 0 1-11 11h-10a11 11 0 0 1-11-11z', '#fff') + ln('M238 243h3a5 5 0 0 1 0 11h-4', '#fff', 4) + (/ספרים/.test(T) ? books(144, 261) : '') },
+};
+/* Without a scene of its own: the shop front in the business's colors, its goods in the window, and what the text mentions around it. */
+const EXTRAS = [[/גינה|צמח|ירוק|אורגני|טבע|חצר/, () => [-120, -20, 410, 520].map(x => bush(x, 236, 34, '#2F7A52')).join('')], [/פרח|עציצ|חתונ|רומנט/, () => [-90, 24, 366, 480].map(x => planter(x, 262)).join('')],
+  [/ספרים/, () => books(6, 262) + books(338, 262)], [/ערב|לילה|מוזיקה|הופעות|שירה|קהילה/, c => lights(c)],
+  [/ילדים|משחק|יום הולדת|שמח/, () => [[-60, 90, '#E4572E'], [-30, 60, '#2F6FA3'], [18, 96, '#E0A526'], [372, 88, '#2F6FA3'], [410, 56, '#E4572E'], [440, 92, '#5DB08F']].map(([x, y, c]) => ln(`M${x} ${y}q6 60 0 170`, '#7A6A5A', 1.5) + `<ellipse cx="${x}" cy="${y}" rx="17" ry="21" fill="${c}"/>`).join('')]];
+function shopFront(sector, [wall, roof, sky], T, flip) {
+  const goods = (GOODS[sector] || GOODS['חנות'])[1], win = flip ? 146 : 62, door = flip ? 66 : 268;
+  return el(WIDE + '-300h790v600h-790z', sky) + dot(flip ? 30 : 372, 46, 22, '#ffffffb3') + el(WIDE + '262v-70q160-50 380-14t410-22v106z', '#ffffff59') + el('M46 26h298v236H46z', wall) + el('M38 18h314v22H38z', roof)
+    + el(`M${win} 104h188v120h-188z`, roof) + el(`M${win + 7} 111h174v106h-174z`, '#FFF0CC') + `<g transform="translate(${win + 7} 133)">${`<svg width="174" height="84" viewBox="0 0 200 84" preserveAspectRatio="xMidYMax meet">${goods}</svg>`}</g>`
+    + el(`M${door} 112h58v150h-58z`, roof) + el(`M${door + 8} 120h42v70h-42z`, '#FFF0CC') + dot(flip ? door + 50 : door + 8, 206, 4, '#FFE08A') + each(10, i => el(`M${45 + i * 30} 40h30v38a15 13 0 0 1-30 0z`, i % 2 ? '#FFF9F0' : roof))
+    + el(WIDE + '262h790v38h-790z', '#00000026') + EXTRAS.filter(([re]) => re.test(T)).slice(0, 2).map(([, f]) => f(roof)).join('');
+}
+/* { look, font, svg } for a business; the same text always gives the same look. */
+function lookOf(b) {
+  const T = lookText(b), hits = Object.entries(LOOKS).map(([k, re]) => [k, (T.match(re) || []).length]).sort((x, y) => y[1] - x[1])[0];
+  const look = hits[1] ? hits[0] : SECTOR_LOOK[b.sector] || 'sea', font = Object.keys(FONTS).find(k => FONTS[k].test(T)) || 'plain';
+  const scene = Object.values(SCENES).find(s => s.on.includes(b.sector) && s.re.test(T)), flip = [...String(b.name ?? '')].reduce((n, c) => n + c.charCodeAt(0), 0) % 2 === 1;
+  return { look, font, svg: `<svg class="pic" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${scene ? scene.draw(HUES[look], T) : shopFront(b.sector, HUES[look], T, flip)}</svg>` };
 }
 /* A business as investors see it. What is still missing is marked, and the shop is dark until its line of business is chosen. */
 function bizCard(b) {
   const t = (k, empty, show = esc) => { const x = String(b[k] ?? '').trim(); return x ? show(x) : empty && `<i>${empty}</i>`; };
-  return `${shopArt(b.sector)}<div class="in"><p class="n">${t('name', 'שם העסק')}</p>
+  const L = lookOf(b);
+  return `<div class="look" data-look="${L.look}" data-font="${L.font}"><div class="art-box">${L.svg}</div><div class="in"><p class="n">${t('name', 'שם העסק')}</p>
     <p class="q">${t('sector', 'תחום')} · ${t('neighborhood', 'שכונה')}</p>
     <div class="two-n"><div><span>מבקש</span><b>${t('requested_amount', 'סכום', money)}</b></div><div><span>מציע מהרווח</span><b>${t('offered_pct', 'אחוז', x => Number(x) + '%')}</b></div></div>
     <p><b>ייעוד הכסף:</b> ${t('purpose', 'למה צריך את הכסף')}</p>
     ${t('description', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
-    ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}</div>`;
+    ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}</div></div>`;
 }
 /* A shop for a business and a person for an investor, like the pins on the map. */
 const FACE = { biz: '<path d="M4 9l2-5h12l2 5M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M5.5 12v8h13v-8M10 20v-5h4v5"/>', inv: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z"/>' };
@@ -1457,11 +1548,11 @@ const VIEWS = {
     if (!F.items.length) return `${head}${lock}
       <div class="box">${F.outside ? `אין כרגע עוד עסקים בטווחים שלך. עוד ${F.outside} עסקים מאומתים נמצאים מחוץ לטווח, ואפשר להרחיב אותו.` : 'אין כרגע עוד עסקים מאומתים להצגה. כדאי לחזור בהמשך.'}</div>
       ${F.passed ? `<div class="btns"><button id="unpass" type="button" ${st.busy ? 'disabled' : ''}>להציג שוב ${F.passed} עסקים שדילגתי עליהם</button></div>` : ''}${foot}`;
-    const b = F.items[0];
+    const b = F.items[0], L = lookOf(b);
     return `${head}${lock}
       <p class="hint">עסק 1 מתוך ${F.items.length}${F.outside ? ` · עוד ${F.outside} מחוץ לטווח שלך` : ''} · פרופילים מלאים יותר מופיעים קודם</p>
-      <article class="card${F.items.length > 1 ? ' more' : ''}" id="card" aria-labelledby="card-name">
-        ${shopArt(b.sector)}
+      <article class="card look${F.items.length > 1 ? ' more' : ''}" data-look="${L.look}" data-font="${L.font}" id="card" aria-labelledby="card-name">
+        <div class="art-box">${L.svg}</div>
         <span class="tag like" aria-hidden="true">מעוניין</span><span class="tag pass" aria-hidden="true">דלג</span>
         <div class="in"><h2 id="card-name">${esc(b.name)}</h2>
         <p class="hint">${esc(b.sector)} · ${esc(b.neighborhood)}</p>
