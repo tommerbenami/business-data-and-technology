@@ -1,0 +1,16 @@
+{
+  "name": "minivest-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "watch": "SLOWMO=700 playwright test journey --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@playwright/test": "1.66.1"
+  },
+  "engines": { "node": ">=18" }
+}
