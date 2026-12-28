@@ -109,6 +109,7 @@ async function route(method, url, body, token, uid) {
   }
   if (doc && method === 'GET') return rpc(token, 'get_document', { p_id: Number(doc[1]) });
   if (is('POST', '/api/submit')) return rpc(token, 'submit_for_review');
+  if (is('GET', '/api/portfolio')) return rpc(token, 'my_portfolio'); // db/migrations/007_portfolio.sql
   if (is('GET', '/api/feed')) return rpc(token, 'investor_feed');
   if (is('POST', '/api/swipe')) { const s = V.swipe(body); return rpc(token, 'swipe', { p_business_id: s.business_id, p_direction: s.direction }); }
   if (is('POST', '/api/reset-passes')) return rpc(token, 'reset_passes');

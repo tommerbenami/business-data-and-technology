@@ -195,6 +195,9 @@ body[data-step=feed] .card{padding:0;overflow:hidden;border-radius:18px}
 .deck #like:disabled{opacity:1;background:var(--surface2);border-color:var(--line);color:var(--muted)}
 
 /* Chat: who and what on top, the messages, then the message box beside its button. */
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 20px}.tot div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tot dt{margin:0}.tot dd{margin:4px 0 0;font-size:20px;font-weight:700;white-space:nowrap}
+.deal h3{margin:0}.got{margin:6px 0 0;padding-inline-start:20px}
+body[data-step=portfolio] main{max-width:760px;padding:clamp(18px,3vw,30px)}
 body[data-step=chat] main{max-width:760px;padding:clamp(18px,3vw,30px)}
 .chat-head{display:grid;gap:14px;margin:0 0 16px}
 .chat-head h1{margin:0}
@@ -552,7 +555,7 @@ const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); retu
 function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
 const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
 const st = { step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
-  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, pay: null, reports: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
+  profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, pay: null, reports: null, folio: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -875,6 +878,32 @@ function payHistory(I) {
       return `<tr><th scope="row">${i + 1}</th><td>${r ? money(r.investor_share) : '—'}</td><td>${state(r)}${extra(r)}</td></tr>`; }).join('')}</tbody></table>
     <p class="note">סביבת בדיקות: ספק התשלומים הוא סימולציה (MockPay), ולא עובר כסף אמיתי.</p>`;
 }
+/* What the investor is waiting for in one investment. An amount is shown only once a report set it: never a forecast. */
+function nextPay(x) {
+  const N = x.next_report, held = x.payments.filter(p => p.status === 'held');
+  if (x.status === 'signed') return 'החוזה נחתם. ההשקעה מתחילה אחרי שההפקדה שלך תאושר.';
+  const now = [...held.map(p => `<b>${money(p.amount)}</b> על שנה ${p.year}: העסק שילם, והכסף בנאמנות עד שהצוות יעביר אותו אליך.`),
+    ...x.dues.map(d => `<b>${money(d.amount)}</b> על שנה ${d.year}: מחכים שהעסק ישלם.`)];
+  if (now.length) return now.join('<br>');
+  if (!N) return 'כל שנות החוזה דווחו, ואין תשלומים פתוחים.';
+  return (!N.open ? `על שנה ${N.year}, אחרי הדוח של העסק. הדוח ייפתח ב־${day(N.opens_at)}, ויש להגיש אותו עד ${day(N.due_at)}.`
+    : N.late ? `על שנה ${N.year}. העסק מאחר בדוח, שהיה צריך להגיע עד ${day(N.due_at)}.`
+    : `על שנה ${N.year}, אחרי הדוח של העסק. עליו להגיש אותו עד ${day(N.due_at)}.`) + ' הסכום ייקבע לפי הרווח, ובשנת הפסד אין תשלום.';
+}
+function folioCard(x) {
+  const got = x.payments.filter(p => p.status === 'released'), n = Number(x.term_years);
+  const state = x.status === 'signed' ? 'נחתם, מחכה להפקדה' : x.next_report ? 'השקעה פעילה' : 'תקופת החוזה דווחה במלואה';
+  return `<section class="deal" aria-labelledby="fo-${x.id}">
+    <div><h3 id="fo-${x.id}">${esc(x.name)}</h3><span class="hint">${esc(x.sector)} · ${esc(x.neighborhood)}</span></div>
+    <div><span class="chip">${state}</span></div>
+    ${sums([[x.status === 'signed' ? 'סכום בחוזה' : 'השקעתי', money(x.amount)], ['החלק שלי ברווח השנתי', Number(x.pct) + '%'], ['תקופה', n === 1 ? 'שנה' : n + ' שנים'],
+      ...(x.closed_at ? [['תאריך התחלה', day(x.closed_at)], ['דוחות שהוגשו', `${x.reported} מתוך ${n}`], ['התקבל עד היום', Number(x.received) ? money(x.received) : 'אין נתונים']] : [])])}
+    <div class="box"><b>התשלום הבא</b><br>${nextPay(x)}</div>
+    ${got.length ? `<div><b>תשלומים שהתקבלו</b><ul class="got">${got.map(p => `<li>שנה ${p.year}: ${money(p.amount)} <span class="hint">ב־${day(p.released_at)}</span></li>`).join('')}</ul></div>` : ''}
+    <div class="btns">${x.status === 'closed' ? `<button class="small pri" type="button" data-reports="${x.id}">דוחות ותשלומים<span class="sr-only"> עם ${esc(x.name)}</span></button>` : ''}
+      <button class="small${x.status === 'signed' ? ' pri' : ''}" type="button" data-terms="${x.id}">${x.status === 'signed' ? 'להפקדה' : 'חוזה'}<span class="sr-only"> עם ${esc(x.name)}</span></button></div>
+  </section>`;
+}
 function reportForm(N) { const F = st.reports.file; return `<h2>הדוח של שנה ${N.year}</h2>
   <div class="box${N.late ? ' bad' : ''}">${N.late ? `המועד להגשה עבר ב־${day(N.due_at)}. כדאי להגיש בהקדם.` : `אפשר להגיש עד ${day(N.due_at)}.`} אחרי השליחה אי אפשר לשנות את הדוח.</div>
   <form id="f" novalidate>
@@ -1072,7 +1101,8 @@ const VIEWS = {
     const head = `<h1 id="title" tabindex="-1">שלום${st.user?.name ? ', ' + esc(st.user.name) : ''}${step ? stepSr(step) : ''}</h1>${msgHtml()}`;
     if (st.loadErr) return `<div class="panel">${head}<div class="btns"><button id="retry" class="pri" type="button">נסו שוב</button></div>${who()}</div>`;
     /* Investors can browse the feed once they have sent their details; the profile ranges stay editable. */
-    const feed = inv && s !== 'draft' ? '<div class="btns"><button type="button" data-go="feed">לעסקים שמתאימים לי</button></div>' : '';
+    const feed = inv && s !== 'draft' ? '<div class="btns"><button type="button" data-go="feed">לעסקים שמתאימים לי</button>'
+      + ((p.interests || []).some(x => ['signed', 'closed'].includes(x.status)) ? '<button type="button" data-go="portfolio">תיק ההשקעות שלי</button>' : '') + '</div>' : '';
     const banner = (cls, title, text, more = '') => `<section class="stat ${cls}" aria-labelledby="stat-t"><div><h2 id="stat-t">${title}</h2><p>${text}</p>${feed}${more}</div>${art(p.role, s === 'approved' ? 3 : s === 'pending' || complete() ? 2 : 1)}</section>`;
     const list = p.interests || [], waiting = inv ? 0 : list.filter(x => x.status === 'interested').length;
     const status = s === 'pending'
@@ -1187,7 +1217,7 @@ const VIEWS = {
   reports: () => { const R = st.reports, I = R.info, inv = I?.side === 'inv', N = I?.next;
     const head = `<div class="chat-head"><div class="who">${avatar(R.name)}<div><h1 id="title" tabindex="-1">דוחות ותשלומים עם ${esc(R.name)}</h1></div></div>
       ${I ? terms([['אחוז מהרווח החוזי', Number(I.pct) + '%'], ['תקופה', I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים'], ['העסקה נסגרה', day(I.closed_at)]]) : ''}</div>${msgHtml()}`;
-    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-terms="${R.id}">החוזה</button>
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button>${st.profile?.role === 'inv' ? '<button class="link" data-go="portfolio">תיק ההשקעות</button>' : ''}<button class="link" type="button" data-terms="${R.id}">החוזה</button>
       <button class="link" id="reports-reload" type="button">רענון</button></div>${who()}`;
     if (!I) return `${head}<p role="status">טוענים…</p>${foot}`;
     const next = !N ? '<div class="box ok">כל הדוחות של תקופת החוזה הוגשו.</div>'
@@ -1225,6 +1255,19 @@ const VIEWS = {
 
   /* The investor's feed: verified businesses inside the investor's ranges, one card at a time.
      Drag the card or use the buttons. "Interested" opens once the team has approved the investor. */
+  /* The investor's investments: totals of money that really moved, then one card for each (my_portfolio). */
+  portfolio: () => { const I = st.folio?.info, sum = v => Number(v) ? money(v) : 'אין נתונים';
+    const head = `<h1 id="title" tabindex="-1">תיק ההשקעות שלי</h1>${msgHtml()}`;
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" id="folio-reload" type="button">רענון</button></div>${who()}`;
+    if (!I) return `${head}${st.busy ? '<p role="status">טוענים…</p>' : ''}${foot}`;
+    if (!I.items.length) return `${head}<div class="box">עוד אין השקעות. הן יופיעו כאן אחרי ששני הצדדים יחתמו על החוזה.</div>
+      <div class="btns"><button type="button" data-go="feed">לעסקים שמתאימים לי</button></div>${foot}`;
+    return `${head}
+      <dl class="tot">${[['הושקע', sum(I.invested)], ['התקבל', sum(I.received)], ['בנאמנות, בדרך אליך', Number(I.held) ? money(I.held) : 'אין כרגע'], ['מחכה לתשלום מהעסק', Number(I.due) ? money(I.due) : 'אין כרגע']].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <h2>לפי עסק</h2>
+      <div class="list">${I.items.map(folioCard).join('')}</div>
+      <p class="note">סביבת בדיקות: התשלומים הם סימולציה (MockPay). השקעה בעסק קטן עלולה לאבד את כולה, ותשלומי עבר לא מבטיחים תשלומים בעתיד.</p>
+    ${foot}`; },
   feed: () => { const F = st.feed, r = st.profile.row;
     const head = `<p class="brand">MiniVest</p><h1 id="title" tabindex="-1">עסקים שמתאימים לך</h1>
       <p class="hint">הטווחים שלך: ${amountRange(r)} · ${pctRange(r)} · ${r.sectors?.length ? esc(r.sectors.join(', ')) : 'כל התחומים'}</p>
@@ -1794,6 +1837,14 @@ function onEndDeal() {
   dealAct('end', 'POST', {}, 'המשא ומתן הסתיים.');
 }
 
+/* ---------- The investor's portfolio (db/migrations/007_portfolio.sql) ---------- */
+async function openPortfolio() {
+  const F = st.folio = { info: null }; st.busy = true; go('portfolio');
+  const open = () => st.folio === F && st.step === 'portfolio';
+  try { const i = await api('/api/portfolio'); if (!open()) return; F.info = i; st.busy = false; repaint(); }
+  catch (e) { if (open() && !lostSession(e)) fail(e.message, null); }
+}
+
 /* ---------- Annual reports (db/migrations/004_annual_reports.sql) ---------- */
 function openReports(id) {
   const x = st.profile.interests.find(d => d.id === id); if (!x) return;
@@ -1962,7 +2013,7 @@ async function onReview(approve) {
 
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.reports = null; st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.reports = null; st.folio = null; st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {
@@ -1978,7 +2029,9 @@ app.addEventListener('click', e => {
   }
   else if (t.dataset.go === 'team') openTeam(st.team.tab);
   else if (t.dataset.go === 'feed') openFeed();
-  else if (t.dataset.go === 'home' && ['chat', 'deal', 'reports'].includes(st.step)) { st.chat = null; st.deal = null; st.reports = null; enter(); }
+  else if (t.dataset.go === 'portfolio') { st.reports = null; st.deal = null; openPortfolio(); }
+  else if (t.id === 'folio-reload') openPortfolio();
+  else if (t.dataset.go === 'home' && ['chat', 'deal', 'reports', 'portfolio'].includes(st.step)) { st.chat = null; st.deal = null; st.reports = null; enter(); }
   else if (t.dataset.chat) { st.deal = null; openChat(+t.dataset.chat); }
   else if (t.dataset.terms) { st.pay = null; st.reports = null; openDeal(+t.dataset.terms); }
   else if (t.dataset.reports) { st.pay = null; openReports(+t.dataset.reports); }
