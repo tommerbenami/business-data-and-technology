@@ -245,6 +245,38 @@ function audit(b) { // the team records the contractual profit the accountant fo
     note: text(b.note, 'note', { required: false, max: 1000 }) };
 }
 
+// The owner's design: only names from fixed lists, so nothing from it can be a color, an address or code. null = automatic.
+const DESIGN = { color: ['sea', 'rose', 'garden', 'plum', 'sun', 'stone', 'brick', 'coal'], sign: ['plain', 'old', 'fun', 'thin'], deco: ['lights', 'pots', 'cat', 'board', 'table', 'flags'] };
+function design(b) {
+  const d = obj(b).design, send = b.send === true;
+  if (d === null) return { design: null, send };
+  if (!d || typeof d !== 'object' || !DESIGN.color.includes(d.color) || !DESIGN.sign.includes(d.sign) || typeof d.night !== 'boolean'
+    || !Array.isArray(d.deco) || d.deco.some(x => !DESIGN.deco.includes(x)) || new Set(d.deco).size !== d.deco.length) throw new Bad(400, 'BAD_DESIGN');
+  return { design: { color: d.color, sign: d.sign, night: d.night, deco: d.deco }, send };
+}
+
+const MAX_PHOTO = 700 * 1024; // same limit as business_photos.size_bytes
+function photo(b) {
+  const caption = text(obj(b).caption, 'caption', { max: 40 });
+  if (typeof b.data !== 'string' || !b.data || b.data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.data)) throw new Bad(400, 'BAD_FILE');
+  const bytes = Buffer.from(b.data, 'base64');
+  if (bytes.length > MAX_PHOTO) throw new Bad(413, 'TOO_BIG');
+  if (!bytes.subarray(0, 3).equals(MAGIC['image/jpeg'][0])) throw new Bad(400, 'BAD_TYPE');
+  return { caption, data: b.data };
+}
+
+function designReview(b) {
+  const r = review(b); // { id, approve, note }
+  if (!Number.isSafeInteger(b.version) || b.version < 1) throw new Bad(400, 'INVALID', 'version');
+  return { ...r, version: b.version };
+}
+function designStatus(s) {
+  if (s == null) return 'pending';
+  if (!['pending', 'approved', 'rejected'].includes(s)) throw new Bad(400, 'INVALID', 'status');
+  return s;
+}
+
 module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
   terms, contractFields, signBody, checkoutRef, outcome, payStatus, release,
-  report, reportYear, releaseAnnual, auditStatus, audit };
+  report, reportYear, releaseAnnual, auditStatus, audit,
+  design, photo, designReview, designStatus };
