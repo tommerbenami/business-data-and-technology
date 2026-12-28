@@ -93,7 +93,8 @@ async function route(method, url, body, token, uid) {
   const is = (m, path) => method === m && p === path;
   const team = p.match(/^\/api\/team\/(biz|inv)$/);
   const doc = p.match(/^\/api\/documents\/(\d{1,15})$/);
-  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end|deposit)$/);
+  const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end|deposit|reports)$/);
+  const rep = p.match(/^\/api\/deals\/(\d{1,15})\/reports\/(\d{1,2})\/(file|audit)$/);
   const pay = p.match(/^\/api\/checkout\/([^/]{1,64})$/);
 
   if (is('GET', '/api/me')) return me(token, uid);
@@ -132,6 +133,19 @@ async function route(method, url, body, token, uid) {
     if (at === 'POST end') return rpc(token, 'end_negotiation', { p_deal_id: id });
     // Deposit (db/migrations/003_payments.sql): only the investor starts it; the amount always comes from the deal.
     if (at === 'POST deposit') return rpc(token, 'start_deposit', { p_deal_id: id });
+    // Annual reports (db/migrations/004_annual_reports.sql). The database works out the profit, the share and the rules.
+    if (at === 'GET reports') return rpc(token, 'deal_reports', { p_deal_id: id });
+    if (at === 'POST reports') {
+      const r = V.report(body); limit('up:' + uid, UPLOADS);
+      return rpc(token, 'submit_report', { p_deal_id: id, p_year: r.year, p_pre_tax: r.pre_tax_profit, p_adj_a: r.adj_a, p_adj_b: r.adj_b,
+        p_adj_c: r.adj_c, p_adj_d: r.adj_d, p_explanation: r.explanation, p_attested: r.attested,
+        p_file_name: r.file_name, p_mime_type: r.mime_type, p_data: r.data });
+    }
+  }
+  if (rep) {
+    const args = { p_deal_id: Number(rep[1]), p_year: V.reportYear(Number(rep[2])) };
+    if (method === 'GET' && rep[3] === 'file') return rpc(token, 'report_file', args);
+    if (method === 'POST' && rep[3] === 'audit') return rpc(token, 'request_audit', args);
   }
   // The SIMULATED payment provider's checkout page. Only the deal's investor can open or answer it. A real provider
   // sends a signed webhook here instead (checked with its secret), and the card is typed only on the provider's page.
@@ -143,6 +157,9 @@ async function route(method, url, body, token, uid) {
   // The team, acting as the trustee: payments by status, and releasing held money to the business.
   if (is('GET', '/api/team/payments')) return rpc(token, 'team_payments', { p_status: V.payStatus(url.searchParams.get('status')) });
   if (is('POST', '/api/team/payments')) return rpc(token, 'release_funds', { p_deal_id: V.release(body).deal_id });
+  // The team: accountant's audits that investors asked for, and recording their result.
+  if (is('GET', '/api/team/audits')) return rpc(token, 'team_audits', { p_status: V.auditStatus(url.searchParams.get('status')) });
+  if (is('POST', '/api/team/audits')) { const a = V.audit(body); return rpc(token, 'record_audit', { p_deal_id: a.deal_id, p_year: a.year, p_profit: a.profit, p_note: a.note }); }
   if (team && method === 'GET') {
     const status = url.searchParams.get('status') || 'pending';
     if (!['draft', 'pending', 'approved', 'rejected'].includes(status)) throw new Bad(400, 'INVALID', 'status');

@@ -107,3 +107,25 @@ test('payments: checkout reference, outcome, status and release', () => {
   assert.strictEqual(code(() => V.release({ deal_id: '7' })), 'INVALID');
   assert.strictEqual(code(() => V.release({ deal_id: 0 })), 'INVALID');
 });
+
+test('annual report', () => {
+  const pdf = b64('%PDF-1.4 x'), file = { file_name: 'דוח.pdf', mime_type: 'application/pdf', data: pdf };
+  const ok = { year: 1, pre_tax_profit: -1200.5, adj_a: 0, adj_b: 10, adj_c: 0, adj_d: 0, explanation: ' ', attested: true, file };
+  assert.deepStrictEqual(V.report(ok), { year: 1, pre_tax_profit: -1200.5, adj_a: 0, adj_b: 10, adj_c: 0, adj_d: 0, explanation: null,
+    attested: true, file_name: 'דוח.pdf', mime_type: 'application/pdf', data: pdf });
+  assert.strictEqual(code(() => V.report({ ...ok, attested: 'yes' })), 'ATTEST_REQUIRED');
+  assert.strictEqual(code(() => V.report({ ...ok, adj_a: -1 })), 'INVALID');
+  assert.strictEqual(code(() => V.report({ ...ok, adj_d: undefined })), 'INVALID');
+  assert.strictEqual(code(() => V.report({ ...ok, pre_tax_profit: 1.234 })), 'BAD_PROFIT');
+  assert.strictEqual(code(() => V.report({ ...ok, year: 11 })), 'INVALID');
+  assert.strictEqual(code(() => V.report({ ...ok, file: null })), 'INVALID');
+  assert.strictEqual(code(() => V.report({ ...ok, file: { ...file, mime_type: 'image/png' } })), 'BAD_FILE');
+});
+
+test('audit', () => {
+  assert.deepStrictEqual(V.audit({ deal_id: 3, year: 2, profit: -5, note: '' }), { deal_id: 3, year: 2, profit: -5, note: null });
+  assert.strictEqual(code(() => V.audit({ deal_id: 3, year: 0, profit: 5 })), 'INVALID');
+  assert.strictEqual(code(() => V.audit({ deal_id: 3, year: 1 })), 'INVALID');
+  assert.strictEqual(V.auditStatus(null), 'open');
+  assert.strictEqual(code(() => V.auditStatus('x')), 'INVALID');
+});
