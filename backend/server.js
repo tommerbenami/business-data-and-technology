@@ -94,7 +94,8 @@ async function route(method, url, body, token, uid) {
   const team = p.match(/^\/api\/team\/(biz|inv)$/);
   const doc = p.match(/^\/api\/documents\/(\d{1,15})$/);
   const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end|deposit|reports)$/);
-  const rep = p.match(/^\/api\/deals\/(\d{1,15})\/reports\/(\d{1,2})\/(file|audit)$/);
+  const rep = p.match(/^\/api\/deals\/(\d{1,15})\/reports\/(\d{1,2})\/(file|audit|pay)$/);
+  const annual = p.match(/^\/api\/annual-checkout\/([^/]{1,64})$/);
   const pay = p.match(/^\/api\/checkout\/([^/]{1,64})$/);
 
   if (is('GET', '/api/me')) return me(token, uid);
@@ -146,6 +147,8 @@ async function route(method, url, body, token, uid) {
     const args = { p_deal_id: Number(rep[1]), p_year: V.reportYear(Number(rep[2])) };
     if (method === 'GET' && rep[3] === 'file') return rpc(token, 'report_file', args);
     if (method === 'POST' && rep[3] === 'audit') return rpc(token, 'request_audit', args);
+    // The yearly payment (db/migrations/005_annual_payments.sql): only the business starts it, for what the database says is due.
+    if (method === 'POST' && rep[3] === 'pay') return rpc(token, 'start_annual_payment', args);
   }
   // The SIMULATED payment provider's checkout page. Only the deal's investor can open or answer it. A real provider
   // sends a signed webhook here instead (checked with its secret), and the card is typed only on the provider's page.
@@ -154,6 +157,14 @@ async function route(method, url, body, token, uid) {
     const ref = V.checkoutRef(pay[1]), o = V.outcome(body); limit('pay:' + uid, 20);
     return rpc(token, 'mock_pay', { p_ref: ref, p_outcome: o.outcome });
   }
+  // The same SIMULATED provider for the yearly payment. Only the deal's business owner can open or answer it.
+  if (annual && method === 'GET') return rpc(token, 'annual_checkout', { p_ref: V.checkoutRef(annual[1]) });
+  if (annual && method === 'POST') {
+    const ref = V.checkoutRef(annual[1]), o = V.outcome(body); limit('pay:' + uid, 20);
+    return rpc(token, 'mock_pay_annual', { p_ref: ref, p_outcome: o.outcome });
+  }
+  if (is('GET', '/api/team/annual-payments')) return rpc(token, 'team_annual_payments', { p_status: V.payStatus(url.searchParams.get('status')) });
+  if (is('POST', '/api/team/annual-payments')) return rpc(token, 'release_annual_payment', { p_id: V.releaseAnnual(body).id });
   // The team, acting as the trustee: payments by status, and releasing held money to the business.
   if (is('GET', '/api/team/payments')) return rpc(token, 'team_payments', { p_status: V.payStatus(url.searchParams.get('status')) });
   if (is('POST', '/api/team/payments')) return rpc(token, 'release_funds', { p_deal_id: V.release(body).deal_id });

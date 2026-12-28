@@ -129,3 +129,10 @@ test('audit', () => {
   assert.strictEqual(V.auditStatus(null), 'open');
   assert.strictEqual(code(() => V.auditStatus('x')), 'INVALID');
 });
+
+test('yearly payment release', () => {
+  assert.deepStrictEqual(V.releaseAnnual({ id: 4 }), { id: 4 });
+  assert.strictEqual(code(() => V.releaseAnnual({ id: '4' })), 'INVALID');
+  assert.strictEqual(code(() => V.releaseAnnual({ id: 0 })), 'INVALID');
+  assert.strictEqual(code(() => V.releaseAnnual(null)), 'INVALID');
+});
