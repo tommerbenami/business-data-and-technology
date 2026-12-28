@@ -6,7 +6,7 @@
 <title>MiniVest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@400..700,8&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@400..700,8&family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -428,6 +428,67 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 .bub.system{align-self:center;text-align:center;background:none;border:0;color:var(--muted);font-size:14px}
 .bub small{display:block;color:var(--muted);font-size:12px}
 .chip.new{background:var(--accent);color:var(--accent-ink)}
+/* After sign-in the investors' buttons are the yellow of the lit windows; the coral stays for the neon. */
+[data-world=inv] body:not([data-auth],[data-step=start]){--accent:#FFD27A;--accent-ink:#0B2036;--accent-soft:#474331}
+/* The inner screens (data-scene, set by render): the world's scene on top (topArt), and the content on a sheet or on cards that overlap it. */
+:root:is([data-world=biz],[data-world=inv]) body[data-scene]:not([data-auth],[data-step=start]){background:var(--bg);font-family:Rubik,Heebo,Arial,sans-serif;position:relative;
+  --sheet:light-dark(#FFF8F0,#183540);--them:light-dark(#fff,#21434F);--mine:#B5482E;--mine-ink:#fff;--mine-soft:#FFEDE3}
+:root[data-world=biz] body[data-scene]:not([data-auth],[data-step=start]){--accent:light-dark(#0B2036,#5CC7CF)}
+:root[data-world=inv] body[data-scene]:not([data-auth],[data-step=start]){--sheet:#132F4A;--them:#1C3D5C;--mine:#FFD27A;--mine-ink:#0B2036;--mine-soft:#3F3823}
+:root:is([data-world=biz],[data-world=inv]) body[data-scene]:not([data-auth],[data-step=start]) .hero{display:none}
+[data-scene] .bar .logo{justify-content:flex-end}
+[data-scene] .bar{position:absolute;inset:0 0 auto;z-index:2;background:none;pointer-events:none}
+[data-world=biz] [data-scene] .bar .logo{color:var(--on-sky)}
+body[data-scene][data-step] main{width:100%;max-width:760px;margin:0 0 40px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;position:relative}
+.top-art{height:236px;position:relative}
+.top-art .scene{overflow:visible}
+.top-art.w-biz .scene{transform:scaleX(-1)} /* the first span is on the right, where Hebrew starts */
+body[data-scene] main .back{border-radius:50%;position:absolute;top:10px;inset-inline-start:16px;z-index:3;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;background:light-dark(#FFF6EA,#F2F7FB);color:#0B2036;box-shadow:0 2px 8px rgba(11,32,54,.25)}
+.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:relative;margin-top:-26px;border-radius:28px;background:var(--sheet);padding:18px clamp(16px,4vw,32px) 24px}
+.flow{position:relative;margin-top:-34px;padding:0 16px}
+.way{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px;padding:0;text-align:center;font-size:15px;color:var(--muted)}
+.way .done{color:var(--ink);font-weight:600}.way [aria-current]{color:light-dark(#8A2F1B,#FFD27A);font-weight:700}
+[data-scene] main :is(button,.file label):not(.link,.back){border-radius:999px;padding-inline:20px}
+[data-scene] main textarea{border-radius:18px;padding-inline:16px}
+[data-scene] main h2{font-size:21px;font-weight:800;margin:20px 0 10px}
+[data-scene] .chat-head h1{font-size:26px;line-height:1.2}
+[data-scene] .chat-head .terms{background:none;padding:0}
+[data-scene] .deal{border:0;border-radius:22px;padding:18px 20px;background:var(--them)}
+[data-scene] .flow .deal{background:var(--surface)}
+[data-scene] .deal.todo{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+[data-scene] .deal.todo.late{border:2px solid var(--bad)}
+@media (max-width:480px){[data-scene] .deal.todo{grid-template-columns:minmax(0,1fr)}}
+[data-scene] .deal h3{font-size:21px;font-weight:800}
+[data-scene] :is(.box,.msg){border-radius:16px;padding:12px 16px}
+@media (max-width:600px){.sheet>dl:not(.sum){grid-template-columns:1fr;gap:0}.sheet>dl:not(.sum) dt{font-size:14px}.sheet>dl:not(.sum) dd{font-weight:600;margin:0 0 12px}}
+[data-scene] .flow .note{background:none;padding:0}
+[data-scene] dl.sum{gap:0}[data-scene] dl.sum>*{padding:8px 0;border-bottom:1px solid var(--line)}[data-scene] dl.sum dd{font-weight:700}
+/* The chat, without a frame: the messages lie on the sheet. */
+body[data-scene][data-step=chat] .top-art{height:204px}
+body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;height:clamp(200px,36vh,520px)}
+[data-scene] .bub{background:var(--them);border:0;border-radius:20px;padding:10px 15px}
+[data-scene] .bub.mine{background:var(--mine);color:var(--mine-ink)}[data-scene] .bub.mine small{color:var(--mine-soft)}
+[data-scene] .bub.system{background:var(--surface2);color:var(--ink);padding:6px 14px}
+/* The money card on top of the dashboard (under the shop's awning) and of the portfolio (a neon frame). */
+.sumtop{position:relative;border-radius:24px;padding:20px 22px;margin:0 0 18px;color:#fff;background:#0B2036}
+.sumtop h1{font-size:20px;font-weight:700;margin:0 0 10px}.sumtop p{color:inherit;margin:0}
+.sumtop .tot{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin:0}
+.sumtop .tot div{border:0;padding:0}.sumtop .tot div:first-child{grid-column:1/-1}
+.sumtop .tot dt{font-size:14px;line-height:1.3;color:#FFE1C2}.sumtop .tot dd{font-size:clamp(16px,4.6vw,20px)}
+.sumtop .tot div:first-child dd{font-size:clamp(38px,12vw,56px);font-weight:800;line-height:1.1;margin:0}
+.sumtop .tot div{display:flex;flex-direction:column;justify-content:space-between}
+[data-world=inv] .sumtop{background:#132F4A;border:1.5px solid #FF8A73;box-shadow:0 0 26px rgba(255,138,115,.35)}
+[data-world=inv] .sumtop .tot dt{color:#C9D8E6}[data-world=inv] .sumtop .tot div:first-child dd{color:#FFD27A}
+[data-world=biz] .sumtop{padding-top:58px;border-radius:0 0 24px 24px}
+[data-world=biz] .sumtop::before{content:"";position:absolute;inset:-6px -6px auto;height:54px;filter:drop-shadow(0 4px 4px rgba(60,20,0,.28));
+  background:repeating-linear-gradient(90deg,#C8402F 0 calc(100%/11),#FFF6EA 0 calc(200%/11));
+  --m:linear-gradient(#000 0 0) top/100% 39px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 38px/calc(100%/11) 16px repeat-x;-webkit-mask:var(--m);mask:var(--m)}
+@media (min-width:800px){
+  [data-scene] .bar{position:static;padding-block:14px}[data-scene] .bar .logo{justify-content:flex-start}
+  .top-art,body[data-scene][data-step=chat] .top-art{height:320px;border-radius:28px}
+  .sheet{margin-top:-40px}.flow{margin-top:-56px;padding:0 32px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .score{margin:0 0 14px}.score p{margin:0 0 6px}.score .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 6px}.score .mtr span{display:block;height:100%;border-radius:8px;background:currentColor}
 </style>
@@ -555,7 +616,7 @@ const WORLD_KEY = 'minivest-world';
 const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); return ['biz', 'inv'].includes(w) ? w : ''; } catch (e) { return ''; } };
 function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
 const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
-const st = { step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
+const st = { built: {}, step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
   profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, pay: null, reports: null, folio: null, dash: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
@@ -826,6 +887,19 @@ const seg = on => `<svg class="seg b" viewBox="0 0 100 44" preserveAspectRatio="
 const ME = `<svg class="me b" viewBox="473 80 30 88" aria-hidden="true">${document.querySelector('.hero .w2').innerHTML}</svg><svg class="me i" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38c-10-12-14-16-14-23a14 14 0 0 1 28 0c0 7-4 11-14 23z" fill="#FFD27A"/><circle cx="15" cy="11" r="4.5" fill="#0B2036"/><path d="M7 23a8 7 0 0 1 16 0z" fill="#0B2036"/></svg>`;
 /* Two sides of a deal: the middle is open until the business approves. */
 const join = (name, on) => `<div class="join" aria-hidden="true">${avatar(st.profile.row.name)}<span class="segs">${[1, on, 1].map(x => `<span>${seg(x)}</span>`).join('')}</span>${avatar(name)}</div>`;
+
+/* The top of the inner screens: the world's scene, built as far as the deal has come (p, 0 to 3), and the way back to the account.
+   render() lays the newest part while the user watches. The viewBoxes keep people and pins clear of the logo. */
+const SCENE_STEPS = ['chat', 'deal', 'reports', 'dash', 'portfolio'], SCENE_BOX = { biz: '60 0 480 334', inv: '40 -50 520 390' };
+const topArt = (p, id = '') => { const w = st.profile.role;
+  return `<div class="top-art art w-${w}" data-p="${p}" data-deal-art="${id}">${scene(w).replace(/viewBox="[^"]*" preserveAspectRatio="[^"]*"/, `viewBox="${SCENE_BOX[w]}" preserveAspectRatio="xMidYMid meet"`)}</div>
+    <button class="back" type="button" data-go="home" aria-label="לחשבון שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; };
+/* A deal's three spans: terms, contract, deposit. How many are done, by its status. */
+const WAY = ['תנאים', 'חוזה', 'הפקדה'], BUILT = { negotiating: 0, contract: 1, signed: 2, closed: 3 };
+const dealArt = id => topArt(BUILT[dealStatus(id)] ?? 0, id);
+const dealStatus = id => [st.chat, st.deal].find(x => x?.id === id && x.info && x === st[st.step])?.info.status || st.profile.interests?.find(x => x.id === id)?.status;
+const way = id => { const n = BUILT[dealStatus(id)]; return n === undefined ? '' : `<ol class="way" aria-label="שלבי העסקה">${WAY.map((t, i) =>
+  `<li${i < n ? ' class="done"' : i === n ? ' aria-current="step"' : ''}>${t}${i < n ? ' <span aria-hidden="true">✓</span><span class="sr-only">, הושלם</span>' : i === n ? ', עכשיו' : ''}</li>`).join('')}</ol>`; };
 
 /* The owner's view of a deal: the scene's two people (drawn at x 92 and 488, y 167) on a bridge of three spans. */
 const meet = on => { const who = (w, at, x) => `<g transform="translate(${x - at} -79)">${document.querySelector('.hero .' + w).innerHTML}</g>`;
@@ -1177,9 +1251,8 @@ const VIEWS = {
 
   /* Chat with the other side of one deal. It opens once the business owner approves the investor.
      New messages are added to #chat-log directly (drawLog), so typing is not interrupted. */
-  chat: () => { const C = st.chat, I = C.info; return `
+  chat: () => { const C = st.chat, I = C.info; return `${dealArt(C.id)}<div class="sheet">${way(C.id)}
     <div class="chat-head">
-      ${join(C.name, true)}
       <div class="who"><div><h1 id="title" tabindex="-1">צ׳אט עם ${esc(C.name)}</h1>${I ? `<span class="chip">${DEAL[I.status] || esc(I.status)}</span>` : ''}</div></div>
       ${I ? terms([['סכום', money(I.amount)], ['מהרווח השנתי', Number(I.pct) + '%'], ['לתקופה של', I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים']]) : ''}
     </div>
@@ -1191,18 +1264,18 @@ const VIEWS = {
       <p class="note">מה שנכתב בצ׳אט הוא לא חוזה. כסף עובר רק אחרי חתימה של שני הצדדים ודרך ספק התשלומים, אז לא שולחים כאן פרטי חשבון או כרטיס.</p>`
       : '<div class="box">הצ׳אט סגור. אפשר לקרוא את ההודעות הקודמות.</div>'}
     <div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-terms="${C.id}">${I?.status === 'negotiating' ? 'התנאים וההצעות' : 'החוזה'}</button></div>
-    ${who()}`; },
+    ${who()}</div>`; },
 
   /* The deal's terms and the single contract template (spec). While negotiating, either side proposes amount, %
      and term, and the other side accepts. Then both fill the template's required fields and sign; the investor
      ticks the risk warning first. The database checks every rule again (db/migrations/002_contract.sql). */
   deal: () => { const D = st.deal, I = D.info;
-    const head = `<div class="chat-head">
+    const head = `${dealArt(D.id)}<div class="sheet">${way(D.id)}<div class="chat-head">
       <div class="who">${avatar(D.name)}<div><h1 id="title" tabindex="-1">${I?.status === 'negotiating' ? 'תנאי ההשקעה' : 'החוזה'} עם ${esc(D.name)}</h1>${I ? `<span class="chip">${(I.side === 'inv' ? DEAL : DEAL_BIZ)[I.status] || esc(I.status)}</span>` : ''}</div></div>
       </div>${msgHtml()}`;
     const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" type="button" data-chat="${D.id}">צ׳אט עם ${esc(D.name)}</button>
       ${I?.status === 'closed' ? `<button class="link" type="button" data-reports="${D.id}">דוחות ותשלומים</button>` : ''}
-      <button class="link" id="deal-reload" type="button">רענון</button></div>${who()}`;
+      <button class="link" id="deal-reload" type="button">רענון</button></div>${who()}</div>`;
     if (!I) return `${head}<p role="status">טוענים…</p>${foot}`;
     const years = n => Number(n) === 1 ? 'שנה אחת' : Number(n) + ' שנים';
     const end = I.can_end ? `<div class="btns" style="margin-top:12px"><button id="end-deal" class="danger" type="button" ${st.busy ? 'disabled' : ''}>אין הסכמה, סיום המשא ומתן</button></div>` : '';
@@ -1258,10 +1331,10 @@ const VIEWS = {
   /* The deal's annual reports: the owner sends one for each contract year, the investor reads them and may ask for an
      audit. paintReport() shows the profit while typing; the database works it out again (db/migrations/004_annual_reports.sql). */
   reports: () => { const R = st.reports, I = R.info, inv = I?.side === 'inv', N = I?.next;
-    const head = `<div class="chat-head"><div class="who">${avatar(R.name)}<div><h1 id="title" tabindex="-1">דוחות ותשלומים עם ${esc(R.name)}</h1></div></div>
+    const head = `${topArt(3)}<div class="sheet"><div class="chat-head"><div class="who">${avatar(R.name)}<div><h1 id="title" tabindex="-1">דוחות ותשלומים עם ${esc(R.name)}</h1></div></div>
       ${I ? terms([['אחוז מהרווח החוזי', Number(I.pct) + '%'], ['תקופה', I.term_years === 1 ? 'שנה אחת' : I.term_years + ' שנים'], ['העסקה נסגרה', day(I.closed_at)]]) : ''}</div>${msgHtml()}`;
     const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button>${st.profile?.role === 'inv' ? '<button class="link" data-go="portfolio">תיק ההשקעות</button>' : '<button class="link" data-go="dash">לוח הבקרה</button>'}<button class="link" type="button" data-terms="${R.id}">החוזה</button>
-      <button class="link" id="reports-reload" type="button">רענון</button></div>${who()}`;
+      <button class="link" id="reports-reload" type="button">רענון</button></div>${who()}</div>`;
     if (!I) return `${head}<p role="status">טוענים…</p>${foot}`;
     const next = !N ? '<div class="box ok">כל הדוחות של תקופת החוזה הוגשו.</div>'
       : !N.open ? `<div class="box">הדוח של שנה ${N.year} ייפתח ב־${day(N.opens_at)}, בתום שנת החוזה, ויהיה אפשר להגיש אותו עד ${day(N.due_at)}.</div>`
@@ -1300,12 +1373,11 @@ const VIEWS = {
      Drag the card or use the buttons. "Interested" opens once the team has approved the investor. */
   /* The owner's dashboard: money that really moved, what waits for the owner, then one card for each open deal (my_dashboard). */
   dash: () => { const I = st.dash?.info, sum = v => Number(v) ? money(v) : 'אין נתונים', now = v => Number(v) ? money(v) : 'אין כרגע';
-    const head = `<h1 id="title" tabindex="-1">לוח הבקרה</h1>${msgHtml()}`;
-    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" id="dash-reload" type="button">רענון</button></div>${who()}`;
-    if (!I) return `${head}${st.busy ? '<p role="status">טוענים…</p>' : ''}${foot}`;
+    const head = `${topArt(3)}<div class="flow"><section class="sumtop"><h1 id="title" tabindex="-1">לוח הבקרה</h1>${I ? `<dl class="tot">${[['התקבל מהשקעות, אחרי עמלה', sum(I.received)], ['בנאמנות, בדרך אליך', now(I.held)], ['שולם למשקיעים', sum(I.paid)], ['לתשלום למשקיעים', now(I.due)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : `<p role="status">${st.busy ? 'טוענים…' : 'אין נתונים'}</p>`}</section>${msgHtml()}`;
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" id="dash-reload" type="button">רענון</button></div>${who()}</div>`;
+    if (!I) return `${head}${foot}`;
     const todo = todos(I.items);
     return `${head}
-      <dl class="tot">${[['התקבל מהשקעות, אחרי עמלה', sum(I.received)], ['בנאמנות, בדרך אליך', now(I.held)], ['שולם למשקיעים', sum(I.paid)], ['לתשלום למשקיעים', now(I.due)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <h2>מחכה לך</h2>${todo ? `<div class="list">${todo}</div>` : '<div class="box ok">אין כרגע משהו שמחכה לך.</div>'}
       <h2>העסקאות שלי</h2>${I.items.length ? `<div class="list">${I.items.map(dashCard).join('')}</div>` : '<div class="box">אין נתונים. עסקאות יופיעו כאן אחרי שמשקיע יביע עניין בעסק.</div>'}
       ${pastDeals(I.past)}
@@ -1313,13 +1385,12 @@ const VIEWS = {
     ${foot}`; },
   /* The investor's investments: totals of money that really moved, then one card for each (my_portfolio). */
   portfolio: () => { const I = st.folio?.info, sum = v => Number(v) ? money(v) : 'אין נתונים';
-    const head = `<h1 id="title" tabindex="-1">תיק ההשקעות שלי</h1>${msgHtml()}`;
-    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" id="folio-reload" type="button">רענון</button></div>${who()}`;
-    if (!I) return `${head}${st.busy ? '<p role="status">טוענים…</p>' : ''}${foot}`;
+    const head = `${topArt(3)}<div class="flow"><section class="sumtop"><h1 id="title" tabindex="-1">תיק ההשקעות שלי</h1>${I ? `<dl class="tot">${[['קיבלתי עד היום', sum(I.received)], ['השקעתי', sum(I.invested)], ['בנאמנות, בדרך אליך', Number(I.held) ? money(I.held) : 'אין כרגע'], ['מחכה לתשלום מהעסק', Number(I.due) ? money(I.due) : 'אין כרגע']].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : `<p role="status">${st.busy ? 'טוענים…' : 'אין נתונים'}</p>`}</section>${msgHtml()}`;
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button><button class="link" id="folio-reload" type="button">רענון</button></div>${who()}</div>`;
+    if (!I) return `${head}${foot}`;
     if (!I.items.length) return `${head}<div class="box">עוד אין השקעות. הן יופיעו כאן אחרי ששני הצדדים יחתמו על החוזה.</div>
       <div class="btns"><button type="button" data-go="feed">לעסקים שמתאימים לי</button></div>${foot}`;
     return `${head}
-      <dl class="tot">${[['הושקע', sum(I.invested)], ['התקבל', sum(I.received)], ['בנאמנות, בדרך אליך', Number(I.held) ? money(I.held) : 'אין כרגע'], ['מחכה לתשלום מהעסק', Number(I.due) ? money(I.due) : 'אין כרגע']].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <h2>לפי עסק</h2>
       <div class="list">${I.items.map(folioCard).join('')}</div>
       <p class="note">סביבת בדיקות: התשלומים הם סימולציה (MockPay). השקעה בעסק קטן עלולה לאבד את כולה, ותשלומי עבר לא מבטיחים תשלומים בעתיד.</p>
@@ -1475,12 +1546,20 @@ function paintScene() {
   if (st.step === 'signup') for (const id in done) app.querySelector(`#f > :has(#${id})`)?.classList.toggle('done', done[id]);
   hero.dataset.p = st.step === 'signup' ? done.name + done.email + done.pw : st.step === 'signin' ? mail + 2 * !!v.pw : 3;
 }
+/* When a deal has moved on since its scene was last drawn, draw the old state first, so the new span is seen falling into place. */
+function layStone() {
+  const a = app.querySelector('[data-deal-art]'), id = a?.dataset.dealArt; if (!id) return;
+  const p = a.dataset.p, old = st.built[id]; st.built[id] = p;
+  if (old < p) { a.dataset.p = old; a.getBoundingClientRect(); a.dataset.p = p; }
+}
 function render(focusTitle) {
   app.removeAttribute('aria-busy');
   document.body.dataset.step = st.step;
   document.documentElement.dataset.world = worldOf();
   document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
+  document.body.toggleAttribute('data-scene', SCENE_STEPS.includes(st.step));
   app.innerHTML = VIEWS[st.step]();
+  layStone();
   paintScene();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }

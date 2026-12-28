@@ -36,6 +36,8 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
     await expect(biz.page.locator('#chat-log')).toContainText('אפשר לשמוע על התנור?');
     await biz.page.locator('#msg').fill('<b>בשמחה</b>'); await biz.page.locator('#msg').press('Enter');
     await expect(inv.page.locator('#chat-log')).toContainText('<b>בשמחה</b>'); // shown as text, not as HTML
+    await expect(biz.page.locator('.way [aria-current]')).toContainText('תנאים');
+    await biz.fitsPhone(); await inv.fitsPhone();
   });
 
   await test.step('the business offers other terms and the investor accepts', async () => {
@@ -51,6 +53,8 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
 
   await test.step('both sign the contract, the investor only after the risk warning', async () => {
     await biz.page.locator('#deal-reload').click(); await biz.title('החוזה');
+    await expect(biz.page.locator('.way [aria-current]')).toContainText('חוזה');
+    await biz.fitsPhone();
     await biz.page.locator('#c-purpose').fill('תנור חדש ומקרר'); await biz.page.locator('#save-contract').click(); await biz.told('החוזה נשמר');
     await biz.confirm(biz.page.locator('#sign'), 'לחתום על החוזה'); await biz.told('מחכים לצד השני');
     await inv.page.locator('#deal-reload').click();
@@ -59,6 +63,8 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
     await expect(inv.page.locator('#risk-e')).toBeVisible();
     await inv.page.locator('#risk').check();
     await inv.confirm(inv.page.locator('#sign'), 'לחתום על החוזה'); await inv.told('שני הצדדים חתמו');
+    await expect(inv.page.locator('.way [aria-current]')).toContainText('הפקדה');
+    await inv.fitsPhone();
   });
 
   await test.step('the deposit: declined once, then paid', async () => {
@@ -68,6 +74,7 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
     await inv.page.locator('#pay-decline').click(); await inv.told('דחה את התשלום');
     await inv.page.locator('#deposit').click(); await inv.title('תשלום לנאמנות');
     await inv.confirm(inv.page.locator('#pay-approve'), money(22000)); await inv.told('העסקה נסגרה');
+    await expect(inv.page.locator('.way .done')).toHaveCount(3);
   });
 
   await test.step('the team passes the money on, less the 0.8% fee', async () => {
@@ -76,12 +83,14 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
     await team.told('הכסף הועבר ל' + SHOP);
     await biz.home(); await biz.button('לוח הבקרה').click();
     await expect(biz.page.locator('.tot')).toContainText(money(21824));
+    await biz.fitsPhone();
   });
 
   await test.step('a year later the business sends its report', async () => {
     const moved = await (await biz.page.request.post('/test/age', { data: { business: SHOP, days: 370 } })).json();
     expect(moved.changed).toBe(1);
-    await biz.button('דוחות ותשלומים עם ' + inv.name).first().click(); await biz.title('דוחות ותשלומים');
+    await biz.button('דוחות ותשלומים עם ' + inv.name).first().click(); await biz.title('דוחות ותשלומים'); await expect(biz.page.locator('#r-pre')).toBeVisible();
+    await biz.fitsPhone();
     await biz.page.locator('#r-file').setInputFiles(file('report.pdf'));
     await biz.page.locator('#r-pre').fill('100000'); await biz.page.locator('#r-a').fill('5000');
     await expect(biz.page.locator('#r-calc')).toContainText(money(12600)); // 12% of 105,000
@@ -102,5 +111,6 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
     const card = inv.page.locator('.deal', { hasText: SHOP });
     await expect(card).toContainText('השקעה פעילה'); await expect(card).toContainText('1 מתוך 2');
     await expect(card.locator('.got')).toContainText(money(12600));
+    await inv.fitsPhone();
   });
 });

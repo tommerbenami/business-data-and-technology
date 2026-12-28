@@ -18,6 +18,13 @@ export class Person {
   /** The error under one field. */
   async refused(field, text) { await expect(this.page.locator(`#${field}-e`)).toContainText(text); }
   async title(text) { await expect(this.page.locator('#title')).toContainText(text); }
+  /** The screen that is open now also fits a phone. */
+  async fitsPhone() {
+    const size = this.page.viewportSize();
+    await this.page.setViewportSize({ width: 375, height: 812 });
+    expect(await this.page.evaluate(() => document.documentElement.scrollWidth), 'page width').toBeLessThanOrEqual(375);
+    await this.page.setViewportSize(size);
+  }
   button(name) { return this.page.getByRole('button', { name }); }
   async home() { await this.button('חזרה לחשבון').click(); await this.title('שלום'); }
   /** Clicks a button that asks "are you sure?", checks the question, and answers yes. */
