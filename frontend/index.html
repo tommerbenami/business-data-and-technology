@@ -237,7 +237,7 @@ body[data-auth]{display:grid;padding:0;place-items:stretch;grid-template:auto 1f
   --line:light-dark(#E8D2BF,#3A5D68);--field:light-dark(#87746A,#8AA5AC);--accent:light-dark(#0B6470,#5CC7CF);--accent-ink:light-dark(#fff,#05262B);--accent-soft:light-dark(#D6EEEE,#1C4A53);
   --brand:#0B4A52;--sky:linear-gradient(180deg,light-dark(#FFE6C7,#16323D),light-dark(#FFB585,#8A4B4A) 78%);--on-sky:light-dark(#0B3A42,#FFE9D2)}
 :root[data-world=inv],.w-inv{color-scheme:dark;
-  --bg:#0B2036;--surface:#132F4A;--surface2:#1C3D5C;--ink:#F2F7FB;--muted:#B4C6D6;--line:#33536F;--field:#7F9DB6;--accent:#FF8A73;--accent-ink:#2B0B05;--accent-soft:#4B3442;
+  --bg:#0B2036;--surface:#132F4A;--surface2:#1C3D5C;--ink:#F2F7FB;--muted:#B4C6D6;--line:#33536F;--field:#7F9DB6;--accent:#FFD27A;--accent-ink:#0B2036;--accent-soft:#474331;
   --brand:#081A2D;--stat:#1D4568;--av:#FFD27A;--av-ink:#0B2036;--sky:#0B2036;--on-sky:#fff}
 /* A business signing up keeps the navy of the first screen, and gets its own line of text. */
 [data-world=biz] body:is([data-step=signup],[data-step=verify],[data-step=biz],[data-step=docs],[data-step=home]){--accent:light-dark(#0B2036,#5CC7CF);--on-sky:light-dark(#0B2036,#FFE9D2)}
@@ -402,7 +402,7 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 .side .scene{flex:1;min-height:150px;height:150px;transition:scale .6s ease;transform-origin:50% 100%}
 .side:hover .scene{scale:1.04}
 .side.w-biz{--on-sky:light-dark(#0B2036,#FFE9D2);--accent:light-dark(#0B2036,#5CC7CF)}
-.side.w-inv{--on-sky:#C9DDF0;--accent:#A9DDFF;--accent-ink:#0B2036}
+.side.w-inv{--on-sky:#C9DDF0;--accent:#FFD27A;--accent-ink:#0B2036}
 /* The investors' heading comes out of an old dot-matrix printer, one letter at a time (--n), with the print head running ahead of it.
    Without motion it is simply there. */
 /* Only the investors' side is set in the printer's dots. Their letters are lower and much narrower than Heebo's at the same
@@ -411,9 +411,9 @@ button.side{display:flex;flex-direction:column;text-align:start;border:0;border-
 .side.w-inv b{font-size:calc(var(--b)*1.2)}
 .side.w-inv .d{text-wrap:balance;font-size:calc(var(--d)*1.22);font-weight:500}
 .side.w-inv .cta{font-size:calc(var(--c)*1.22);font-weight:600}
-.side.w-inv .print{font-weight:430;color:#EAF7FF;text-shadow:0 0 3px #8FD3FF,0 0 12px #2F9BFF,0 0 32px #2F9BFF}
+.side.w-inv .print{font-weight:430;color:#FFE3A6;text-shadow:0 0 3px #FFD27A,0 0 12px #FFB52E,0 0 32px #FF9F1A}
 .print i{font-style:normal;position:relative;animation:print .01s linear calc(.5s + var(--n)*.12s) backwards}
-.print i::after{content:'';position:absolute;inset-inline-start:100%;bottom:.12em;width:.3em;height:.62em;background:#A9DDFF;box-shadow:0 0 14px #2F9BFF;opacity:0;animation:head .12s linear calc(.5s + var(--n)*.12s)}
+.print i::after{content:'';position:absolute;inset-inline-start:100%;bottom:.12em;width:.3em;height:.62em;background:#FFD27A;box-shadow:0 0 14px #FFB52E;opacity:0;animation:head .12s linear calc(.5s + var(--n)*.12s)}
 .print i:last-child::after{animation:head .5s linear calc(.5s + var(--n)*.12s) 4}
 @keyframes print{from{opacity:0}to{opacity:1}}
 @keyframes head{0%,60%{opacity:1}61%,100%{opacity:0}}
@@ -426,7 +426,8 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 .bub small{display:block;color:var(--muted);font-size:12px}
 .chip.new{background:var(--accent);color:var(--accent-ink)}
 /* After sign-in the investors' buttons are the yellow of the lit windows; the coral stays for the neon. */
-[data-world=inv] body:not([data-auth],[data-step=start]){--accent:#FFD27A;--accent-ink:#0B2036;--accent-soft:#474331}
+/* Investors: one yellow for every title, amount and main button. Coral is only for the neon in the pictures. */
+:root[data-world=inv] body:not([data-step=start],[data-step=role]) :is(main :is(h1,h2,h3):not(.look *),.logo,.pitch,.sumtop .tot dd){color:#FFD27A}
 /* Good news in each world's own colors instead of green, and a business in review on the river's petrol instead of yellow. */
 :root[data-world=biz]{--good:light-dark(#0F5560,#9ADCE0);--good-soft:light-dark(#FFF6EA,#1F4A55)}
 :root[data-world=inv]{--good:#DCEEFB;--good-soft:#1F4C70}
@@ -436,7 +437,7 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 :is([data-world=biz],[data-world=inv]) .stat.wait{color:#fff}:is([data-world=biz],[data-world=inv]) .stat.wait p{color:#E3F1F2}
 :is([data-world=biz],[data-world=inv]) .stat.wait :focus-visible{outline-color:#fff}
 [data-world=biz] .stat.wait button{background:#FFE9D2;border-color:#FFE9D2;color:#0B2036}[data-world=inv] .stat.wait button{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-body:is([data-step=start],[data-step=role]){--accent:light-dark(#0B2036,#A9DDFF);--accent-ink:light-dark(#fff,#0B2036)}
+body:is([data-step=start],[data-step=role]){--accent:light-dark(#0B2036,#FFD27A);--accent-ink:light-dark(#fff,#0B2036)}
 /* All the screens after sign-in, in both worlds: the same font, round buttons and corners. */
 :root:is([data-world=biz],[data-world=inv]) body:not([data-auth],[data-step=start]){font-family:Rubik,Heebo,Arial,sans-serif}
 :root:is([data-world=biz],[data-world=inv]) body:not([data-auth],[data-step=start]) main button:not(.link,.back){border-radius:999px;padding-inline:20px}
@@ -497,7 +498,7 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 .sumtop .tot div:first-child dd{font-size:clamp(38px,12vw,56px);font-weight:800;line-height:1.1;margin:0}
 .sumtop .tot div{display:flex;flex-direction:column;justify-content:space-between}
 [data-world=inv] .sumtop{background:#132F4A;border:1.5px solid #FF8A73;box-shadow:0 0 26px rgba(255,138,115,.35)}
-[data-world=inv] .sumtop .tot dt{color:#C9D8E6}[data-world=inv] .sumtop .tot div:first-child dd{color:#FFD27A}
+[data-world=inv] .sumtop .tot dt{color:#C9D8E6}
 [data-world=biz] .sumtop{padding-top:58px;border-radius:0 0 24px 24px}
 [data-world=biz] .sumtop::before{content:"";position:absolute;inset:-6px -6px auto;height:54px;filter:drop-shadow(0 4px 4px rgba(60,20,0,.28));
   background:repeating-linear-gradient(90deg,#C8402F 0 calc(100%/11),#FFF6EA 0 calc(200%/11));
