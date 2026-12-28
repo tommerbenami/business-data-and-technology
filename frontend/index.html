@@ -1155,7 +1155,37 @@ const VIEWS = {
       ${pwField('pw', 'סיסמה', 'הסיסמה', { auto: 'current-password' })}
       ${busyBtn('התחברות', 'מתחברים…')}
     </form>
+    <div class="row"><button class="link" data-go="forgot">שכחתי סיסמה</button></div>
     <div class="row"><span>אין לך חשבון?</span><button class="link" data-go="start">להרשמה</button></div>`,
+
+  /* Forgotten password: the email, then the emailed code with a new password. The answer never says whether the email has an account. */
+  forgot: () => `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">שכחת סיסמה?</h1>
+    <p>נשלח קוד לאימייל שנרשמת איתו, ואיתו בוחרים סיסמה חדשה.</p>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('email', 'אימייל', 'email', { req: 1, auto: 'email', val: st.email })}
+      ${busyBtn('שליחת קוד', 'שולחים…')}
+    </form>
+    <div class="row"><button class="link" data-go="signin">חזרה להתחברות</button></div>`,
+
+  reset: () => `
+    <p class="brand">MiniVest</p>
+    <h1 id="title" tabindex="-1">סיסמה חדשה</h1>
+    <p>אם יש חשבון עם האימייל הזה, שלחנו אליו קוד בן 6 ספרות:<br><strong dir="ltr" class="addr">${esc(st.email)}</strong><br>הקוד בתוקף ל־${OTP_MIN} דקות.</p>
+    ${msgHtml()}
+    <form id="f" novalidate>
+      ${field('otp', 'קוד מהמייל', 'text', { req: 1, auto: 'one-time-code', attrs: 'class="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"' })}
+      ${pwField('pw', 'סיסמה חדשה', 'הסיסמה החדשה', { auto: 'new-password', hint: `לפחות ${MIN_PW} תווים` })}
+      ${busyBtn('שמירת הסיסמה', 'שומרים…')}
+    </form>
+    <div class="row">
+      <button id="resend" type="button" ${st.wait > 0 || st.busy ? 'disabled' : ''}>${resendLabel()}</button>
+      <button class="link" data-go="forgot">אימייל אחר</button>
+    </div>
+    <div class="row"><button class="link" data-go="signin">חזרה להתחברות</button></div>
+    <p class="note">לא הגיע? כדאי לבדוק גם בתיקיית הספאם. המייל נשלח מ־<bdi dir="ltr">auth@mail.myneon.app</bdi>.</p>`,
 
   verify: () => `
     <p class="brand">MiniVest</p>
@@ -1608,7 +1638,7 @@ function render(focusTitle) {
   app.removeAttribute('aria-busy');
   document.body.dataset.step = st.step;
   document.documentElement.dataset.world = worldOf();
-  document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify'].includes(st.step));
+  document.body.toggleAttribute('data-auth', ['signup', 'signin', 'verify', 'forgot', 'reset'].includes(st.step));
   document.body.toggleAttribute('data-team', teamStep());
   const duo = document.querySelector('.duo');
   if (teamStep() && !duo.firstChild) duo.innerHTML = [['inv', 'l'], ['biz', 'r']].map(([w, side]) => `<span class="${side} w-${w}" data-p="3">${scene(w).replace('xMaxYMax meet', w === 'biz' ? 'xMidYMin slice' : 'xMidYMid slice')}</span>`).join('');
@@ -1618,8 +1648,8 @@ function render(focusTitle) {
   paintScene();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
-  /* On the code screen the only thing to do is type the code, so go straight to its field. */
-  if (focusTitle) (st.step === 'verify' ? document.getElementById('otp') : document.getElementById('title'))?.focus();
+  /* On the code screens the first thing to do is type the code, so go straight to its field. */
+  if (focusTitle) (['verify', 'reset'].includes(st.step) ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
 function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {
@@ -1700,11 +1730,34 @@ async function onVerify(v) {
   } catch (e) { fail(e.message, 'otp'); }
 }
 
+async function onForgot(v) {
+  st.email = v.email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.email)) return fail(ERR.INVALID_EMAIL, 'email');
+  setBusy(true);
+  try {
+    await call('/email-otp/send-verification-otp', { email: st.email, type: 'forget-password' });
+    st.busy = false; startWait(); go('reset');
+  } catch (e) { fail(e.message, e.code === 'INVALID_EMAIL' ? 'email' : null); }
+}
+async function onReset(v) {
+  const otp = v.otp.replace(/\D/g, '');
+  if (otp.length !== 6) return fail('הקוד צריך להכיל 6 ספרות.', 'otp');
+  if (v.pw.length < MIN_PW) return fail(ERR.PASSWORD_TOO_SHORT, 'pw');
+  setBusy(true);
+  try {
+    await call('/email-otp/reset-password', { email: st.email, otp, password: v.pw });
+    st.busy = false; clearInterval(timer); st.wait = 0; go('signin', 'הסיסמה הוחלפה. אפשר להתחבר עם הסיסמה החדשה.', 'ok');
+  } catch (e) {
+    /* A valid code whose account is gone looks like a wrong code. */
+    fail(e.code === 'USER_NOT_FOUND' ? ERR.INVALID_OTP : e.message, e.code?.startsWith('PASSWORD') ? 'pw' : e.code === 'NETWORK' ? null : 'otp');
+  }
+}
+
 async function onResend() {
   setBusy(true);
   try {
-    await call('/email-otp/send-verification-otp', { email: st.email, type: 'email-verification' });
-    st.busy = false; startWait(); st.msg = 'שלחנו קוד חדש.'; st.kind = 'ok'; render(false); announce(st.msg);
+    await call('/email-otp/send-verification-otp', { email: st.email, type: st.step === 'reset' ? 'forget-password' : 'email-verification' });
+    st.busy = false; startWait(); st.msg = st.step === 'reset' ? 'אם יש חשבון עם האימייל הזה, שלחנו קוד חדש.' : 'שלחנו קוד חדש.'; st.kind = 'ok'; repaint(); document.getElementById('otp').value = ''; announce(st.msg);
     document.getElementById('otp').focus();
   } catch (e) { fail(e.message, null); }
 }
@@ -2217,7 +2270,7 @@ async function onSignout() {
 app.addEventListener('submit', e => {
   e.preventDefault(); if (st.busy) return;
   const v = keep();
-  ({ signup: onSignup, signin: onSignin, verify: onVerify, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend, deal: onPropose, reports: onReport })[st.step]?.(v);
+  ({ signup: onSignup, signin: onSignin, verify: onVerify, forgot: onForgot, reset: onReset, biz: onBiz, inv: onInv, docs: onDocs, chat: onSend, deal: onPropose, reports: onReport })[st.step]?.(v);
 });
 app.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || st.busy) return;
@@ -2252,7 +2305,7 @@ app.addEventListener('click', e => {
   else if (t.id === 'sign') onSign();
   else if (t.id === 'end-deal') onEndDeal();
   else if (t.dataset.answer) onAnswer(+t.dataset.deal, t.dataset.answer === 'yes');
-  else if (t.dataset.go) { clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
+  else if (t.dataset.go) { if (t.dataset.go === 'forgot' && st.step === 'signin') st.email = keep().email.trim(); clearInterval(timer); st.wait = 0; st.editing = false; go(t.dataset.go); }
   else if (t.dataset.world) { setWorld(t.dataset.world); go('signup'); }
   else if (t.dataset.role) { setWorld(t.dataset.role); st.editing = false; go(t.dataset.role); }
   else if (t.dataset.doc) openDoc(t.dataset.doc);

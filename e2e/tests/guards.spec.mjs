@@ -18,6 +18,28 @@ test('sign-up and sign-in: short password, wrong code, wrong password', async ({
   await p.signIn(); await p.title('פרופיל העסק'); // this browser remembers the choice made at sign-up
 });
 
+test('forgotten password: a code by email and a new password, and the old one stops working', async ({ people }) => {
+  const p = await people.business(), NEW = 'e2e-password-2';
+  const ask = async email => { await p.page.locator('#email').fill(email); await p.button('שליחת קוד').click(); await p.title('סיסמה חדשה'); };
+  await p.signUp('biz'); await p.page.locator('#out').click(); await p.told('התנתקת');
+  await p.page.locator('#email').fill(p.email); await p.button('שכחתי סיסמה').click(); await p.title('שכחת סיסמה?');
+  await expect(p.page.locator('#email')).toHaveValue(p.email); // carried over from sign-in
+  await p.page.locator('#email').fill('not-an-email'); await p.button('שליחת קוד').click(); await p.refused('email', 'לא תקינה');
+
+  // An email without an account gets the same screen, and no code works for it
+  await ask('nobody-' + p.email); await expect(p.page.locator('main')).toContainText('אם יש חשבון עם האימייל הזה');
+  await p.page.locator('#otp').fill('123456'); await p.page.locator('#pw').fill(NEW); await p.button('שמירת הסיסמה').click(); await p.refused('otp', 'הקוד שגוי');
+
+  await p.button('אימייל אחר').click(); await ask(p.email); await p.fitsPhone();
+  const right = await p.code();
+  await p.page.locator('#otp').fill(right); await p.page.locator('#pw').fill('short'); await p.button('שמירת הסיסמה').click(); await p.refused('pw', 'לפחות 8 תווים');
+  await p.page.locator('#pw').fill(NEW); await p.page.locator('#otp').fill(right === '111111' ? '222222' : '111111');
+  await p.button('שמירת הסיסמה').click(); await p.refused('otp', 'הקוד שגוי');
+  await p.page.locator('#otp').fill(right); await p.button('שמירת הסיסמה').click(); await p.told('הסיסמה הוחלפה');
+  await p.signIn(); await p.refused('pw', 'האימייל או הסיסמה שגויים');
+  await p.signIn(NEW); await p.title('פרופיל העסק');
+});
+
 test('details: a wrong ID number and a wrong file type are refused, and nothing is sent while something is missing', async ({ people }) => {
   const p = await people.investor();
   await p.signUp('inv');
