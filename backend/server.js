@@ -69,14 +69,15 @@ async function me(token, uid) {
   const [i] = b ? [] : await neon(token, `/investors?select=*&user_id=eq.${q(uid)}`);
   const row = b || i;
   if (!row) return null;
-  const [kyc, docs, interests] = await Promise.all([
+  const [kyc, docs, interests, look] = await Promise.all([
     neon(token, `/owner_kyc?select=full_name,id_number&user_id=eq.${q(uid)}`),
     neon(token, b ? `/business_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&business_id=eq.${q(row.id)}`
       : `/investor_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&investor_id=eq.${q(row.id)}`),
     // PGRST202: db/migrations/001_deal_chat.sql has not run on this database yet; the rest of the account still works.
     i ? rpc(token, 'my_interests') : rpc(token, 'business_interests').catch(e => { if (e.code === 'PGRST202') return null; throw e; }),
+    b && 'design' in b ? rpc(token, 'my_design') : null, // null until db/migrations/009_own_design.sql has run
   ]);
-  return { role: b ? 'biz' : 'inv', row, kyc: kyc[0] || null, docs, interests };
+  return { role: b ? 'biz' : 'inv', row, kyc: kyc[0] || null, docs, interests, look };
 }
 
 async function saveProfile(token, uid, role, body) {
@@ -93,6 +94,7 @@ async function route(method, url, body, token, uid) {
   const is = (m, path) => method === m && p === path;
   const team = p.match(/^\/api\/team\/(biz|inv)$/);
   const doc = p.match(/^\/api\/documents\/(\d{1,15})$/);
+  const photo = p.match(/^\/api\/photos\/(\d{1,15})(\/remove)?$/);
   const deal = p.match(/^\/api\/deals\/(\d{1,15})\/(answer|chat|messages|contract|propose|accept|sign|end|deposit|reports)$/);
   const rep = p.match(/^\/api\/deals\/(\d{1,15})\/reports\/(\d{1,2})\/(file|audit|pay)$/);
   const annual = p.match(/^\/api\/annual-checkout\/([^/]{1,64})$/);
@@ -108,6 +110,14 @@ async function route(method, url, body, token, uid) {
     return rpc(token, 'upload_document', { p_kind: d.kind, p_file_name: d.file_name, p_mime_type: d.mime_type, p_data: d.data });
   }
   if (doc && method === 'GET') return rpc(token, 'get_document', { p_id: Number(doc[1]) });
+  // The owner's design and photos (db/migrations/009_own_design.sql). The database decides who may see each photo.
+  if (is('PUT', '/api/design')) { const d = V.design(body); return rpc(token, 'save_design', { p_design: d.design, p_send: d.send }); }
+  if (is('POST', '/api/design/withdraw')) return rpc(token, 'withdraw_design');
+  if (is('POST', '/api/photos')) { const f = V.photo(body); limit('up:' + uid, UPLOADS); return rpc(token, 'upload_photo', { p_caption: f.caption, p_data: f.data }); }
+  if (photo && !photo[2] && method === 'GET') return rpc(token, 'get_photo', { p_id: Number(photo[1]) });
+  if (photo && photo[2] && method === 'POST') return rpc(token, 'remove_photo', { p_id: Number(photo[1]) });
+  if (is('GET', '/api/team/designs')) return rpc(token, 'team_designs', { p_status: V.designStatus(url.searchParams.get('status')) });
+  if (is('POST', '/api/team/designs')) { const r = V.designReview(body); return rpc(token, 'review_design', { p_business_id: r.id, p_version: r.version, p_approve: r.approve, p_note: r.note }); }
   if (is('POST', '/api/submit')) return rpc(token, 'submit_for_review');
   if (is('GET', '/api/dashboard')) return rpc(token, 'my_dashboard'); // db/migrations/008_dashboard.sql
   if (is('GET', '/api/portfolio')) return rpc(token, 'my_portfolio'); // db/migrations/007_portfolio.sql
