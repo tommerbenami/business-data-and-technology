@@ -29,7 +29,7 @@ const as = (uid, fn) => locked(async () => {
 });
 
 // ---------------------------------------------------------------- Neon Auth
-const accounts = new Map(), sessions = new Map(), codes = new Map(), secret = randomBytes(32);
+const accounts = new Map(), sessions = new Map(), codes = new Map(), forReset = new Set(), secret = randomBytes(32);
 async function addUser(name, email, password, role = 'user', verified = false) {
   const u = { id: randomUUID(), name, email, emailVerified: verified, password };
   await locked(() => db.query('insert into neon_auth."user" (id, name, email, role, "emailVerified") values ($1,$2,$3,$4,$5)', [u.id, name, email, role, verified]));
@@ -43,7 +43,7 @@ function userOf(header) {
   const [h, p, s] = String(header || '').replace(/^Bearer /, '').split('.');
   return s && sign(h + '.' + p) === s ? JSON.parse(Buffer.from(p, 'base64url')).sub : null;
 }
-const newCode = email => codes.set(email, String(Math.floor(100000 + Math.random() * 900000)));
+const newCode = (email, reset = false) => { forReset[reset ? 'add' : 'delete'](email); codes.set(email, String(Math.floor(100000 + Math.random() * 900000))); };
 const no = (status, code) => { throw { status, body: { code, message: code } }; };
 
 async function auth(route, body, sid) {
@@ -62,12 +62,19 @@ async function auth(route, body, sid) {
     if (!u.emailVerified) { newCode(email); no(403, 'EMAIL_NOT_VERIFIED'); }
     return open(u);
   }
-  if (route === '/email-otp/send-verification-otp') { if (u) newCode(email); return { body: { success: true } }; }
+  if (route === '/email-otp/send-verification-otp') { if (u) newCode(email, body.type === 'forget-password'); return { body: { success: true } }; }
   if (route === '/email-otp/verify-email') {
-    if (!u || codes.get(email) !== body.otp) no(400, 'INVALID_OTP');
+    if (!u || forReset.has(email) || codes.get(email) !== body.otp) no(400, 'INVALID_OTP');
     codes.delete(email); u.emailVerified = true;
     await locked(() => db.query('update neon_auth."user" set "emailVerified" = true where id = $1', [u.id]));
     return open(u);
+  }
+  if (route === '/email-otp/reset-password') {
+    if (String(body.password || '').length < 8) no(400, 'PASSWORD_TOO_SHORT');
+    if (!u || !forReset.has(email) || codes.get(email) !== body.otp) no(400, 'INVALID_OTP');
+    codes.delete(email); u.password = body.password; u.emailVerified = true;
+    await locked(() => db.query('update neon_auth."user" set "emailVerified" = true where id = $1', [u.id]));
+    return { body: { success: true } };
   }
   no(404, 'NOT_FOUND');
 }
