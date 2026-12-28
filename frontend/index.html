@@ -174,7 +174,7 @@ main h1{text-wrap:balance}
 .who{display:flex;align-items:center;gap:12px}
 .who>div{flex:1}.who b{display:block;font-size:18px;line-height:1.25}
 .who .hint{display:block}
-.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--av,var(--brand));color:var(--av-ink,#fff);font-size:21px;font-weight:800}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--av,var(--brand));color:var(--av-ink,#fff);font-size:19px;font-weight:800}
 .terms{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
 .terms span{font-size:13px;color:var(--muted)}
 .terms b{display:block;font-size:20px;line-height:1.2;color:var(--ink)}
@@ -430,27 +430,38 @@ button.side:focus-visible{outline:4px solid var(--on-sky);outline-offset:-10px}
 .chip.new{background:var(--accent);color:var(--accent-ink)}
 /* After sign-in the investors' buttons are the yellow of the lit windows; the coral stays for the neon. */
 [data-world=inv] body:not([data-auth],[data-step=start]){--accent:#FFD27A;--accent-ink:#0B2036;--accent-soft:#474331}
+/* All the screens after sign-in, in both worlds: the same font, round buttons and corners. */
+:root:is([data-world=biz],[data-world=inv]) body:not([data-auth],[data-step=start]){font-family:Rubik,Heebo,Arial,sans-serif}
+:root:is([data-world=biz],[data-world=inv]) body:not([data-auth],[data-step=start]) main button:not(.link,.back){border-radius:999px;padding-inline:20px}
+[data-world=inv] body:not([data-auth],[data-step=start],[data-scene]) main{border-radius:28px}
+[data-world=inv] body[data-step=home] main{border-radius:0}
+[data-world=inv] body:not([data-auth],[data-step=start]) :is(.panel,.stat){border-radius:24px}
+[data-world=inv] body:not([data-auth],[data-step=start]) :is(.deal,.doc,.card){border-radius:20px}
+[data-world=inv] body:not([data-auth],[data-step=start]) :is(input:not([type=checkbox]),select,textarea),[data-scene] main :is(input:not([type=checkbox],[type=file]),select,textarea){border-radius:18px;padding-inline:16px;min-height:48px}
+[data-world=inv] body:not([data-auth],[data-step=start]) input::file-selector-button{border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+[data-world=inv] body:not([data-auth],[data-step=start]) :is(.box,.msg){border-radius:16px;padding:12px 16px}
+main input[type=checkbox]{min-height:0}
+main .btns+.hint{margin-top:10px}
+[data-scene] :is(.sheet,#clo-text)>label,[data-scene] fieldset>label:not(:last-child){margin-bottom:16px}
 /* The inner screens (data-scene, set by render): the world's scene on top (topArt), and the content on a sheet or on cards that overlap it. */
 :root:is([data-world=biz],[data-world=inv]) body[data-scene]:not([data-auth],[data-step=start]){background:var(--bg);font-family:Rubik,Heebo,Arial,sans-serif;position:relative;
   --sheet:light-dark(#FFF8F0,#183540);--them:light-dark(#fff,#21434F);--mine:#B5482E;--mine-ink:#fff;--mine-soft:#FFEDE3}
 :root[data-world=biz] body[data-scene]:not([data-auth],[data-step=start]){--accent:light-dark(#0B2036,#5CC7CF)}
 :root[data-world=inv] body[data-scene]:not([data-auth],[data-step=start]){--sheet:#132F4A;--them:#1C3D5C;--mine:#FFD27A;--mine-ink:#0B2036;--mine-soft:#3F3823}
 :root:is([data-world=biz],[data-world=inv]) body[data-scene]:not([data-auth],[data-step=start]) .hero{display:none}
-[data-scene] .bar .logo{justify-content:flex-end}
 [data-scene] .bar{position:absolute;inset:0 0 auto;z-index:2;background:none;pointer-events:none}
 [data-world=biz] [data-scene] .bar .logo{color:var(--on-sky)}
 body[data-scene][data-step] main{width:100%;max-width:760px;margin:0 0 40px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;position:relative}
 .top-art{height:236px;position:relative}
 .top-art .scene{overflow:visible}
 .top-art.w-biz .scene{transform:scaleX(-1)} /* the first span is on the right, where Hebrew starts */
-body[data-scene] main .back{border-radius:50%;position:absolute;top:10px;inset-inline-start:16px;z-index:3;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;background:light-dark(#FFF6EA,#F2F7FB);color:#0B2036;box-shadow:0 2px 8px rgba(11,32,54,.25)}
+body[data-scene] main .back{border-radius:50%;position:absolute;top:10px;inset-inline-end:16px;z-index:3;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;background:light-dark(#FFF6EA,#F2F7FB);color:#0B2036;box-shadow:0 2px 8px rgba(11,32,54,.25)}
 .back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sheet{position:relative;margin-top:-26px;border-radius:28px;background:var(--sheet);padding:18px clamp(16px,4vw,32px) 24px}
 .flow{position:relative;margin-top:-34px;padding:0 16px}
 .way{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px;padding:0;text-align:center;font-size:15px;color:var(--muted)}
 .way .done{color:var(--ink);font-weight:600}.way [aria-current]{color:light-dark(#8A2F1B,#FFD27A);font-weight:700}
 [data-scene] main :is(button,.file label):not(.link,.back){border-radius:999px;padding-inline:20px}
-[data-scene] main textarea{border-radius:18px;padding-inline:16px}
 [data-scene] main h2{font-size:21px;font-weight:800;margin:20px 0 10px}
 [data-scene] .chat-head h1{font-size:26px;line-height:1.2}
 [data-scene] .chat-head .terms{background:none;padding:0}
@@ -485,7 +496,7 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
   background:repeating-linear-gradient(90deg,#C8402F 0 calc(100%/11),#FFF6EA 0 calc(200%/11));
   --m:linear-gradient(#000 0 0) top/100% 39px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 38px/calc(100%/11) 16px repeat-x;-webkit-mask:var(--m);mask:var(--m)}
 @media (min-width:800px){
-  [data-scene] .bar{position:static;padding-block:14px}[data-scene] .bar .logo{justify-content:flex-start}
+  [data-scene] .bar{position:static;padding-block:14px}
   .top-art,body[data-scene][data-step=chat] .top-art{height:320px;border-radius:28px}
   .sheet{margin-top:-40px}.flow{margin-top:-56px;padding:0 32px}
 }
@@ -581,7 +592,7 @@ const INV_DOCS = [{ kind: 'id_card', label: 'צילום תעודת זהות', hi
 const docsFor = role => role === 'inv' ? INV_DOCS : BIZ_DOCS;
 const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
 const STATUS = { draft: 'טיוטה', pending: 'ממתין לבדיקה', approved: 'אושר', rejected: 'הוחזר לתיקון' };
-const DEAL = { interested: 'ממתין לתגובת העסק', negotiating: 'במשא ומתן', contract: 'בשלב החוזה', signed: 'נחתם', closed: 'נסגר', rejected: 'העסק דחה', ended: 'הסתיים' };
+const DEAL = { interested: 'ממתין לתגובת העסק', negotiating: 'במשא ומתן', contract: 'בשלב החוזה', signed: 'נחתם', closed: 'השקעה פעילה', rejected: 'העסק דחה', ended: 'הסתיים' };
 /* The same deals seen by the business owner, where the wording differs. */
 const DEAL_BIZ = { ...DEAL, interested: 'ממתין לתשובה שלך', rejected: 'דחית' };
 const CAN_CHAT = ['negotiating', 'contract', 'signed', 'closed'], HAS_CHAT = [...CAN_CHAT, 'ended'];
@@ -893,7 +904,7 @@ const join = (name, on) => `<div class="join" aria-hidden="true">${avatar(st.pro
 const SCENE_STEPS = ['chat', 'deal', 'reports', 'dash', 'portfolio'], SCENE_BOX = { biz: '60 0 480 334', inv: '40 -50 520 390' };
 const topArt = (p, id = '') => { const w = st.profile.role;
   return `<div class="top-art art w-${w}" data-p="${p}" data-deal-art="${id}">${scene(w).replace(/viewBox="[^"]*" preserveAspectRatio="[^"]*"/, `viewBox="${SCENE_BOX[w]}" preserveAspectRatio="xMidYMid meet"`)}</div>
-    <button class="back" type="button" data-go="home" aria-label="לחשבון שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; };
+    <button class="back" type="button" data-go="home" aria-label="לחשבון שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>`; };
 /* A deal's three spans: terms, contract, deposit. How many are done, by its status. */
 const WAY = ['תנאים', 'חוזה', 'הפקדה'], BUILT = { negotiating: 0, contract: 1, signed: 2, closed: 3 };
 const dealArt = id => topArt(BUILT[dealStatus(id)] ?? 0, id);
@@ -936,7 +947,7 @@ function bizCard(b) {
     ${t('description', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
     ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}</div>`;
 }
-const avatar = name => `<span class="av" aria-hidden="true">${esc([...String(name || '?').trim()][0])}</span>`;
+const avatar = name => `<span class="av" aria-hidden="true">${esc([...String(name || '?').trim()].slice(0, 2).join('').trim())}</span>`; /* two letters: a single yod looks like a dot */
 const terms = rows => `<div class="terms">${rows.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div>`;
 /* ---------- Annual reports: the pieces of the screen ---------- */
 const day = t => new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
@@ -1059,7 +1070,7 @@ function payBox(I) {
   if (I.status === 'closed') return (P?.status === 'released'
     ? `<div class="box ok"><b>הכסף הועבר לעסק</b> ב־${when(P.released_at)}: ${money(P.net)} נטו, אחרי עמלת פלטפורמה של ${money(P.fee)} שמשולמת על ידי העסק.</div>`
     : `<div class="box ok"><b>העסקה נסגרה.</b> ${money(P?.amount ?? I.amount)} הופקדו ב־${P?.deposited_at ? when(P.deposited_at) : ''} ומוחזקים בנאמנות אצל ספק התשלומים. הצוות יעביר לעסק ${net} נטו (אחרי עמלה של ${FEE * 100}%).</div>`) + sim;
-  const signed = `שני הצדדים חתמו ב־${when(I.signed_at)}.`;
+  const signed = st.msg.includes('שני הצדדים חתמו') ? '' : `שני הצדדים חתמו ב־${when(I.signed_at)}.`;
   if (!inv) return `<div class="box ok">${signed} ${P?.status === 'pending' ? 'המשקיע התחיל את ההפקדה וטרם השלים אותה.' : 'מחכים שהמשקיע יפקיד את הכסף.'} העסקה נסגרת רק אחרי ההפקדה, ואז הכסף מוחזק בנאמנות עד שהצוות מעביר לעסק ${net} נטו.</div>${sim}`;
   return `<div class="box ok">${signed} עכשיו מפקידים ${money(I.amount)} דרך ספק התשלומים. הכסף מוחזק בנאמנות ועובר לעסק רק דרך הצוות. העסקה נסגרת עם ההפקדה.</div>
     ${P?.status === 'failed' ? `<div class="box bad">הניסיון הקודם נדחה: ${esc(P.fail_reason || '')}. לא עבר כסף, ואפשר לנסות שוב.</div>` : ''}
