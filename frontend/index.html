@@ -396,6 +396,22 @@ body[data-step=home] main>.note{background:var(--surface);border-radius:12px;pad
 .join .segs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);max-width:420px}
 .join .seg{height:34px}
 [data-world=biz] .join{align-items:start}[data-world=biz] .join .segs{margin-top:20px}
+/* Welcome: one picture over the whole screen. On an upright phone the words are under the face. */
+body[data-step=hello]{background:#0B2036;font-family:Rubik,Heebo,Arial,sans-serif}body[data-step=hello] .bar{display:none}
+body[data-step=hello] main{max-width:none;width:100%;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none;display:grid;position:relative;overflow:hidden}
+.film{position:absolute;inset:0;background:url(media/dana.jpg) 64% 30%/cover}.film video{display:block;width:100%;height:100%;object-fit:cover;object-position:64% 30%}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(#0B203600 30%,#0B2036C4 62%,#0B2036F2)}
+.say{position:relative;align-self:end;justify-self:center;display:grid;justify-items:center;gap:clamp(8px,1.6vh,16px);text-align:center;padding:24px 20px max(18px,env(safe-area-inset-bottom));color:#fff}
+.say .logo{direction:ltr;gap:.22em;font-size:clamp(46px,8vw,92px);line-height:1;color:#fff}.say .logo svg{width:.95em;height:.95em}
+.say h1{margin:0;color:#FFD27A;font-size:clamp(22px,3.2vw,38px);outline-offset:6px}
+.say .next{background:#FFD27A;color:#0B2036;border:0;border-radius:999px;min-height:56px;min-width:min(260px,80vw);font-size:20px;font-weight:700;margin-top:6px}.say .next:hover{background:#FFE0A0}
+.say .link{color:#fff;min-height:44px}.say :is(button,h1):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.say .fine{margin:0;font-size:14px;color:#DCE6F0}
+/* On a wide screen the words stand beside the face, so they never cover the smile. */
+@media (orientation:landscape){.film::after{background:linear-gradient(90deg,#0B2036F5,#0B2036D9 32%,#0B203600 58%)}
+.say{align-self:center;justify-self:end;width:46%;padding:12px 2vw 12px 3vw}.say .logo{font-size:min(6vw,92px)}.say h1{font-size:min(2.9vw,40px)}}
+@media (orientation:portrait) and (max-height:640px){.say{gap:4px;padding-top:0;padding-bottom:8px}.say .logo{font-size:38px}.say h1{font-size:20px}.say .next{min-height:48px}.film{bottom:22%}.film::after{bottom:-29%}}
+@media (orientation:landscape) and (max-height:420px){.say{gap:4px}.say .next{min-height:46px}}
 /* First screen, and the same choice for an account without a role: one half per world. */
 body:is([data-step=start],[data-step=role]) main{max-width:none;width:100%;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none;display:grid;grid-template-rows:auto 1fr auto}
 body:is([data-step=start],[data-step=role]) .bar{display:none}
@@ -730,8 +746,8 @@ const WORLD_KEY = 'minivest-world';
 const savedWorld = () => { try { const w = localStorage.getItem(WORLD_KEY); return ['biz', 'inv'].includes(w) ? w : ''; } catch (e) { return ''; } };
 function setWorld(w) { st.world = w; try { localStorage.setItem(WORLD_KEY, w); } catch (e) {} }
 const teamStep = () => ['team', 'teamItem'].includes(st.step);
-const worldOf = () => ['start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
-const st = { built: {}, step: 'start', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
+const worldOf = () => ['hello', 'start', 'role', 'team', 'teamItem'].includes(st.step) ? '' : st.profile?.role || (['biz', 'inv'].includes(st.step) ? st.step : st.world);
+const st = { built: {}, step: 'hello', world: savedWorld(), email: '', name: '', msg: '', kind: 'bad', user: null, busy: false, wait: 0,
   profile: null, editing: false, loadErr: false, upl: {}, feed: null, chat: null, deal: null, pay: null, reports: null, folio: null, dash: null, team: { who: 'biz', tab: 'pending', list: [], open: null } };
 let timer = null;
 
@@ -1309,6 +1325,18 @@ function payBox(I) {
 
 const VIEWS = {
   loading: () => `<p class="brand">MiniVest</p><p role="status">טוענים את החשבון…</p>`,
+
+  /* Welcome: the closing shot of the demo film. It plays once, without sound, and stops on the smile; the picture stands in for it
+     until it plays, where it cannot, and for whoever asked for less motion. Someone who is already signed in never sees it. */
+  hello: () => `
+    <div class="film" aria-hidden="true">${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<video src="media/dana.mp4" autoplay muted playsinline disablepictureinpicture tabindex="-1"></video>'}</div>
+    <div class="say">
+      <p class="logo"><span dir="ltr">MiniVest</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg></p>
+      <h1 id="title" tabindex="-1">כל השקעה מתחילה בחיבור</h1>
+      <button class="next" type="button" data-go="start">המשך</button>
+      <button class="link" type="button" data-go="signin">כבר יש לי חשבון</button>
+      <p class="fine">הדמות להמחשה בלבד</p>
+    </div>`,
 
   /* First screen: the choice comes before the form, so the sign-up already has the right look. */
   start: () => `

@@ -39,6 +39,7 @@ export class Person {
   async signUp(world) {
     const p = this.page;
     await p.goto('/');
+    await this.button('המשך').click();
     await p.locator(`[data-world="${world}"]`).click();
     await p.locator('#name').fill(this.name); await p.locator('#email').fill(this.email); await p.locator('#pw').fill(PASSWORD);
     await this.button('הרשמה').click();
@@ -49,7 +50,7 @@ export class Person {
   }
   async signIn(password = PASSWORD) {
     await this.page.goto('/');
-    await this.button('להתחברות').click();
+    await this.button('כבר יש לי חשבון').click();
     await this.page.locator('#email').fill(this.email); await this.page.locator('#pw').fill(password);
     await this.page.getByRole('button', { name: 'התחברות', exact: true }).click();
   }

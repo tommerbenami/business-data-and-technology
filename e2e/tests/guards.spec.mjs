@@ -4,6 +4,7 @@ import { test, expect, file, PASSWORD } from './people.mjs';
 test('sign-up and sign-in: short password, wrong code, wrong password', async ({ people }) => {
   const p = await people.business();
   await p.page.goto('/');
+  await p.button('המשך').click();
   await p.page.locator('[data-world="biz"]').click();
   await p.page.locator('#name').fill(p.name); await p.page.locator('#email').fill(p.email); await p.page.locator('#pw').fill('short');
   await p.button('הרשמה').click(); await p.refused('pw', 'לפחות 8 תווים');
@@ -103,12 +104,28 @@ test('the server refuses team actions and other people\'s deals from a regular a
   expect(tried.chat.status).toBeGreaterThanOrEqual(400); expect(tried.none.status).toBe(401);
 });
 
+test('welcome: the picture leads to the choice or to sign-in, and a signed-in user skips it', async ({ people }) => {
+  const p = await people.business('דנה הפותחת'), page = p.page;
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // the other tests ask for less motion
+  await page.goto('/'); await p.title('כל השקעה מתחילה בחיבור');
+  await expect(page.locator('.film video')).toHaveJSProperty('muted', true);
+  await expect.poll(() => page.locator('.film video').evaluate(v => v.currentTime)).toBeGreaterThan(0);
+  await p.button('המשך').click();
+  await expect(page.locator('[data-world="biz"]')).toBeVisible(); await expect(page.locator('[data-world="inv"]')).toBeVisible();
+  await page.goto('/'); await p.button('כבר יש לי חשבון').click(); await p.title('התחברות');
+  await p.signUp('biz');
+  await page.goto('/'); await p.title('פרופיל העסק');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.context().clearCookies();
+  await page.goto('/'); await p.title('כל השקעה מתחילה בחיבור'); await expect(page.locator('.film video')).toHaveCount(0);
+});
+
 test('phone: the main screens fit the width in both worlds', async ({ people }) => {
   const phone = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true };
   // Not innerWidth: a phone browser zooms out and widens it when the page is too wide.
   const fits = async p => expect(await p.page.evaluate(() => document.documentElement.scrollWidth), 'page width').toBeLessThanOrEqual(375);
   const biz = await people.business('דנה הנייד', phone), inv = await people.investor('יואב הנייד', phone);
-  await biz.page.goto('/'); await fits(biz);
+  await biz.page.goto('/'); await biz.title('כל השקעה'); await fits(biz);
+  await biz.button('המשך').click(); await fits(biz);
   await biz.join({ name: 'מאפיית הנייד', amount: 60000, pct: 10 }); await fits(biz);
   await inv.join({ min: 59000, max: 61000 }); await fits(inv);
   await inv.button('לעסקים שמתאימים לי').click(); await inv.title('עסקים שמתאימים לך'); await fits(inv);
