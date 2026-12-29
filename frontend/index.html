@@ -104,6 +104,20 @@ button.item b{font-weight:700}
 body:not([data-auth]){grid-template:auto 1fr/minmax(0,1fr);padding:0;place-items:start center}
 .bar{width:100%;background:var(--brand);padding:14px max(20px,calc((100% - 720px)/2))}
 .bar .logo{margin:0}
+/* The bell and its list: owners and investors only. */
+.bar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between}
+#bell,#notes{pointer-events:auto}
+#bell{position:relative;width:44px;height:44px;min-height:0;padding:9px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);box-shadow:0 2px 10px rgba(11,32,54,.18)}
+#bell svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bell-n{position:absolute;top:-4px;inset-inline-end:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#B0342A;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+#notes{position:absolute;top:calc(100% + 6px);inset-inline-end:max(16px,calc((100% - 720px)/2));width:min(400px,calc(100% - 32px));max-height:min(70vh,560px);overflow:auto;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 18px 44px rgba(11,32,54,.32)}
+#bell[hidden],#bell-n[hidden],#notes[hidden]{display:none}
+#notes h2{margin:0;font-size:20px}#notes .top2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+#notes ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#notes li button{display:grid;gap:2px;width:100%;text-align:start;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font-weight:500;line-height:1.4}
+#notes li.new button{background:var(--surface2);border-inline-start:5px solid var(--accent);font-weight:700}
+#notes li .hint{font-weight:400;overflow-wrap:anywhere}
+#notes .small{min-height:44px;border-radius:999px}
 [data-auth] .bar{display:none}
 main .brand{display:none}
 body:not([data-auth]) main{width:calc(100% - 32px);margin:28px 0 40px}
@@ -457,7 +471,7 @@ main .btns+.hint{margin-top:10px}
 :root[data-world=biz] body[data-scene]:not([data-auth],[data-step=start]){--accent:light-dark(#0B2036,#5CC7CF)}
 :root[data-world=inv] body[data-scene]:not([data-auth],[data-step=start]){--sheet:#132F4A;--them:#1C3D5C;--mine:#FFD27A;--mine-ink:#0B2036;--mine-soft:#3F3823}
 :root:is([data-world=biz],[data-world=inv]) body[data-scene]:not([data-auth],[data-step=start]) .hero{display:none}
-[data-scene] .bar{position:absolute;inset:0 0 auto;z-index:2;background:none;pointer-events:none}
+[data-scene] .bar{position:absolute;inset:0 0 auto;z-index:5;background:none;pointer-events:none}
 [data-world=biz] [data-scene] .bar .logo{color:var(--on-sky)}
 body[data-scene][data-step] main{width:100%;max-width:760px;margin:0 0 40px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;position:relative}
 .top-art{height:236px;position:relative}
@@ -504,7 +518,7 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
   background:repeating-linear-gradient(90deg,#C8402F 0 calc(100%/11),#FFF6EA 0 calc(200%/11));
   --m:linear-gradient(#000 0 0) top/100% 39px no-repeat,radial-gradient(50% 100% at 50% 0,#000 97%,#0000) 0 38px/calc(100%/11) 16px repeat-x;-webkit-mask:var(--m);mask:var(--m)}
 @media (min-width:800px){
-  [data-scene] .bar{position:static;padding-block:14px}
+  [data-scene] .bar{position:relative;padding-block:14px}
   .top-art,body[data-scene][data-step=chat] .top-art{height:320px;border-radius:28px}
   .sheet{margin-top:-40px}.flow{margin-top:-56px;padding:0 32px}
 }
@@ -592,7 +606,9 @@ body[data-team]{padding:0;overflow-x:hidden}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#F3C969"/><path d="M7 26V15a9 9 0 0 1 18 0v11z" fill="#0C5647"/><path d="M16 24V15m0 4c-4 0-5-2-5-4 3 0 5 1 5 4zm0-2c0-3 2-4 5-4 0 3-2 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol><defs><radialGradient id="g-halo"><stop offset="0" stop-color="#FFF3C4" stop-opacity="1"/><stop offset="0.3" stop-color="#FFE09A" stop-opacity="0.75"/><stop offset="0.65" stop-color="#FFC98A" stop-opacity="0.3"/><stop offset="1" stop-color="#FFC98A" stop-opacity="0"/></radialGradient><radialGradient id="g-sun"><stop offset="0" stop-color="#FFFDF0" stop-opacity="1"/><stop offset="0.7" stop-color="#FFF3C4" stop-opacity="1"/><stop offset="1" stop-color="#FFE39A" stop-opacity="1"/></radialGradient><radialGradient id="g-lamp"><stop offset="0" stop-color="#FFF0B0" stop-opacity="0.95"/><stop offset="0.35" stop-color="#FFD873" stop-opacity="0.5"/><stop offset="1" stop-color="#FFC95C" stop-opacity="0"/></radialGradient><linearGradient id="g-far" x2="0" y2="1"><stop offset="0" stop-color="#F6A98C"/><stop offset="1" stop-color="#FFD0A6"/></linearGradient><linearGradient id="g-mid" x2="0" y2="1"><stop offset="0" stop-color="#DF8573"/><stop offset="1" stop-color="#F9B592"/></linearGradient><linearGradient id="g-near" x2="0" y2="1"><stop offset="0" stop-color="#B9666A"/><stop offset="1" stop-color="#E99A85"/></linearGradient><linearGradient id="g-water" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="222" y2="360"><stop offset="0" stop-color="#FFCB93"/><stop offset=".28" stop-color="#7FB0A2"/><stop offset=".6" stop-color="#2F8A8E"/><stop offset="1" stop-color="#125A66"/></linearGradient><linearGradient id="g-stone" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="170" y2="316"><stop offset="0" stop-color="#F2A56C"/><stop offset=".45" stop-color="#D77F50"/><stop offset="1" stop-color="#9C4C3A"/></linearGradient><linearGradient id="g-cliff" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="170" y2="360"><stop offset="0" stop-color="#1C6A6B"/><stop offset=".4" stop-color="#0E4E57"/><stop offset="1" stop-color="#083840"/></linearGradient><linearGradient id="g-leaf" x2="0" y2="1"><stop offset="0" stop-color="#6CBF86"/><stop offset="1" stop-color="#17705F"/></linearGradient><linearGradient id="g-wall" x2="0" y2="1"><stop offset="0" stop-color="#FFF6E4"/><stop offset="1" stop-color="#FBD9B0"/></linearGradient><linearGradient id="g-win" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset="1" stop-color="#FFC255"/></linearGradient><filter id="neon" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="420" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="26" result="far"/><feGaussianBlur in="SourceGraphic" stdDeviation="11" result="mid"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="near"/><feMerge><feMergeNode in="far"/><feMergeNode in="far"/><feMergeNode in="mid"/><feMergeNode in="mid"/><feMergeNode in="near"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="fade" x2="0" y2="1"><stop offset=".79" stop-color="#0B2036"/><stop offset="1" stop-color="#0B2036" stop-opacity="0"/></linearGradient></defs></svg>
-<header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p></header>
+<header class="bar"><p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
+  <button id="bell" type="button" aria-expanded="false" aria-controls="notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.5L4 17h16l-2-3.5V9a6 6 0 0 0-6-6zM9.5 20a2.6 2.6 0 0 0 5 0"/></svg><span class="sr-only">התראות</span><span id="bell-n" hidden></span></button>
+  <section id="notes" aria-labelledby="notes-t" hidden></section></header>
 <header class="hero">
   <div>
     <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">MiniVest</span></p>
@@ -852,7 +868,7 @@ async function db(path, method = 'GET', body, base = DATA) {
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) {
     const c = data?.code, m = data?.message || '';
-    let message = DB_ERR[m];
+    let message = res.status === 429 ? DB_ERR.RATE_LIMIT : DB_ERR[m];
     if (!message && m.startsWith('MISSING:')) message = 'חסר עוד: ' + m.slice(8).split(',').map(k => MISSING[k] || k).join(', ') + '.';
     if (!message) message = res.status === 413 ? DB_ERR.TOO_BIG
       : c === '23505' ? 'לחשבון הזה כבר יש פרופיל. כל חשבון הוא בעל עסק או משקיע, לא שניהם.'
@@ -1866,6 +1882,7 @@ function render(focusTitle) {
   layStone();
   paintScene();
   loadPhotos();
+  paintBell();
   if (st.step === 'feed') wireDrag();
   if (st.step === 'chat') { const l = document.getElementById('chat-log'); l.scrollTop = l.scrollHeight; }
   /* On the code screens the first thing to do is type the code, so go straight to its field. */
@@ -2550,9 +2567,104 @@ async function onReview(approve) {
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
+/* ---------- Notifications (db/migrations/010_notifications.sql): a bell for owners and investors. Until the migration runs it stays hidden. ---------- */
+const NOTE_POLL = 30000;
+const NOTES = { /* what happened, in the reader's words, and the screen it opens */
+  review_ok: [() => st.profile.role === 'inv' ? 'הזהות שלך אומתה. אפשר להביע עניין בעסקים' : 'העסק אומת, והוא מוצג למשקיעים', 'home'],
+  review_back: [() => 'הצוות החזיר את הבקשה לתיקון', 'home'],
+  design_ok: [() => 'עיצוב העמוד אושר, והמשקיעים רואים אותו', 'home'],
+  design_back: [() => 'הצוות החזיר את עיצוב העמוד לתיקון', 'design'],
+  interest: [() => 'משקיע חדש מתעניין בעסק שלך', 'home'],
+  matched: [() => 'העסק אישר את ההתאמה, והצ׳אט פתוח', 'chat'],
+  declined: [() => 'העסק בחר לא להמשיך', 'home'],
+  message: [() => 'הודעה חדשה בצ׳אט', 'chat'],
+  terms: [() => 'הצעת תנאים חדשה מחכה לתשובה שלך', 'deal'],
+  agreed: [() => 'התנאים אושרו, והחוזה מוכן לחתימה', 'deal'],
+  sign: [() => 'הצד השני חתם. החוזה מחכה לחתימה שלך', 'deal'],
+  signed: [() => 'שני הצדדים חתמו על החוזה' + (st.profile.role === 'inv' ? '. אפשר להפקיד את הכסף' : ''), 'deal'],
+  ended: [() => 'הצד השני סיים את המשא ומתן', 'deal'],
+  deposited: [() => 'הכסף הופקד בנאמנות, והעסקה נסגרה', 'deal'],
+  released: [() => 'הכסף הועבר לעסק שלך', 'deal'],
+  report: [y => `הדוח של שנה ${y} הוגש`, 'reports'],
+  audit: [y => `המשקיע ביקש בדיקת רו״ח לדוח של שנה ${y}`, 'reports'],
+  audited: [y => `בדיקת רו״ח לדוח של שנה ${y} הסתיימה`, 'reports'],
+  yearly: [y => `התשלום על שנה ${y} הועבר אליך`, 'reports'],
+};
+const bell = document.getElementById('bell'), notesBox = document.getElementById('notes'), bellN = document.getElementById('bell-n');
+/* noteUser: the account being checked, so a new account starts at once and never sees the previous one's list.
+   notes: { list, seen (the newest id already announced), fresh (ids shown as new while the list is open) }, or null while signed out or without the migration. */
+let notes = null, noteTimer = null, noteUser = null;
+const noteText = n => NOTES[n.kind][0](Number(n.year));
+const notesOpen = () => !notesBox.hidden;
+/* A message in the chat that is on screen is being read right now. */
+const reading = n => n.kind === 'message' && st.step === 'chat' && n.deal_id === st.chat?.id && !document.hidden;
+function paintBell() {
+  if (st.profile && uid && noteUser !== uid) { noteUser = uid; notes = null; pollNotes(); }
+  const on = !!notes && !!st.profile && !['loading', 'pay', 'signin'].includes(st.step), n = on ? notes.unread : 0;
+  bell.hidden = !on; if (!on) closeNotes();
+  bellN.hidden = !n; bellN.innerHTML = n ? `${n > 99 ? '99+' : n}<span class="sr-only"> חדשות</span>` : '';
+}
+function drawNotes() {
+  notesBox.innerHTML = `<div class="top2"><h2 id="notes-t" tabindex="-1">התראות</h2><button class="small" type="button" data-notes="close">סגירה</button></div>
+    ${notes.list.length ? `<ul>${notes.list.map(n => `<li class="${notes.fresh.has(n.id) ? 'new' : ''}"><button type="button" data-note="${Number(n.id)}"><span>${notes.fresh.has(n.id) ? '<span class="sr-only">חדש: </span>' : ''}${esc(noteText(n))}</span>
+      <span class="hint">${n.name ? esc(n.name) + ' · ' : ''}${when(n.created_at)}</span></button></li>`).join('')}</ul>` : '<p>אין עדיין התראות. נעדכן כאן כשיקרה משהו חדש.</p>'}`;
+}
+function takeNotes(r) {
+  const list = r.items.filter(n => NOTES[n.kind]), unread = list.filter(n => !n.read && !reading(n));
+  const first = !notes, news = first ? [] : unread.filter(n => n.id > notes.seen);
+  notes ||= { fresh: new Set() };
+  notes.list = list; notes.unread = Math.max(0, r.unread - list.filter(n => !n.read && reading(n)).length);
+  notes.seen = Math.max(notes.seen || 0, ...list.map(n => n.id));
+  if (news.length) announce(news.length === 1 ? 'התראה חדשה: ' + noteText(news[0]) : `${news.length} התראות חדשות`);
+  paintBell();
+}
+/* Checks every 30 seconds while the page is on screen. A failed check only waits for the next one. */
+async function pollNotes() {
+  clearTimeout(noteTimer);
+  const me = uid; if (!me || !st.profile || noteUser !== me) return;
+  if (!document.hidden && !notesOpen()) try {
+    const r = await api('/api/notifications'); if (uid !== me || !st.profile) return;
+    if (!notesOpen()) takeNotes(r);
+  } catch (e) { if (e.code === 'PGRST202' || e.code === 'NOT_FOUND' || e.code === 'NO_SESSION' || uid !== me) return; }
+  clearTimeout(noteTimer); if (!document.hidden) noteTimer = setTimeout(pollNotes, NOTE_POLL);
+}
+function closeNotes(back) {
+  if (!notesOpen()) return;
+  notesBox.hidden = true; bell.setAttribute('aria-expanded', 'false'); if (back) bell.focus();
+}
+async function openNotes() {
+  notes.fresh = new Set(notes.list.filter(n => !n.read).map(n => n.id));
+  drawNotes(); notesBox.hidden = false; bell.setAttribute('aria-expanded', 'true'); document.getElementById('notes-t').focus();
+  if (!notes.fresh.size) return;
+  const me = uid;
+  try { const r = await api('/api/notifications/read', 'POST', { upto: notes.list[0].id }); if (uid === me && notes) takeNotes(r); } catch (e) {}
+}
+/* Opens the screen a notification is about, after loading the account again so the screen is up to date. */
+async function openNote(id) {
+  const n = notes?.list.find(x => x.id === id); if (!n || st.busy) return;
+  if (st.step === 'design' && st.design.dirty && !confirm('לצאת בלי לשמור את העיצוב?')) return;
+  closeNotes(); clearInterval(timer);
+  st.chat = null; st.deal = null; st.reports = null; st.pay = null; st.folio = null; st.dash = null; st.editing = false; st.msg = ''; st.step = 'loading'; render(false);
+  try { st.profile = await loadProfile(); } catch (e) { if (!lostSession(e)) { st.loadErr = true; go('home', e.message); } return; }
+  const to = NOTES[n.kind][1], deal = st.profile.interests?.find(d => d.id === n.deal_id);
+  if (to === 'design' && st.profile.look) openDesign();
+  else if (to === 'chat' && deal) openChat(deal.id);
+  else if (to === 'deal' && deal) openDeal(deal.id);
+  else if (to === 'reports' && deal) openReports(deal.id);
+  else go('home');
+}
+bell.addEventListener('click', () => notesOpen() ? closeNotes(true) : openNotes());
+notesBox.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.notes) closeNotes(true); else openNote(+t.dataset.note);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && notesOpen()) closeNotes(true); });
+document.addEventListener('click', e => { if (notesOpen() && !e.target.closest('.bar')) closeNotes(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollNotes(); });
+
 async function onSignout() {
   try { await call('/sign-out', {}); } catch (e) {}
-  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.reports = null; st.folio = null; st.dash = null; st.design = null; PHOTOS.clear(); st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
+  st.user = null; st.profile = null; st.feed = null; st.chat = null; st.reports = null; st.folio = null; st.dash = null; st.design = null; notes = null; noteUser = null; clearTimeout(noteTimer); PHOTOS.clear(); st.editing = false; st.upl = {}; jwt = null; uid = null; go('signin', 'התנתקת.', 'ok');
 }
 
 app.addEventListener('submit', e => {

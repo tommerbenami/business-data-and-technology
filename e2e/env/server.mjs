@@ -140,5 +140,5 @@ http.createServer(async (req, res) => {
 
 // The real backend, as its own process.
 const api = spawn(process.execPath, ['server.js'], { cwd: path.join(ROOT, 'backend'), stdio: 'inherit',
-  env: { PATH: process.env.PATH, PORT: String(API_PORT), NEON_DATA_API_URL: ME + '/data', NEON_AUTH_URL: ME + '/auth' } });
+  env: { PATH: process.env.PATH, PORT: String(API_PORT), IP_RATE: process.env.E2E_IP_RATE || '5000', NEON_DATA_API_URL: ME + '/data', NEON_AUTH_URL: ME + '/auth' } });
 for (const s of ['SIGINT', 'SIGTERM', 'exit']) process.on(s, () => { api.kill(); if (s !== 'exit') process.exit(0); });
