@@ -399,7 +399,7 @@ body[data-step=home] main>.note{background:var(--surface);border-radius:12px;pad
 /* Welcome: one picture over the whole screen. On an upright phone the words are under the face. */
 body[data-step=hello]{background:#0B2036;font-family:Rubik,Heebo,Arial,sans-serif}body[data-step=hello] .bar{display:none}
 body[data-step=hello] main{max-width:none;width:100%;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none;display:grid;position:relative;overflow:hidden}
-.film{position:absolute;inset:0;background:url(media/dana.jpg) 64% 30%/cover}.film :is(video,img){display:block;width:100%;height:100%;object-fit:cover;object-position:64% 30%}.film video:not(.on){opacity:0}
+.film{position:absolute;inset:0;background:url(media/dana.jpg) 64% 30%/cover}.film :is(video,img){display:block;width:100%;height:100%;object-fit:cover;object-position:64% 30%}.film video:not(.on),.film img.end{opacity:0}.film img{transition:opacity .25s}
 .film::after{content:"";position:absolute;inset:0;background:linear-gradient(#0B203600 30%,#0B2036C4 62%,#0B2036F2)}
 .say{position:relative;align-self:end;justify-self:center;display:grid;justify-items:center;gap:clamp(8px,1.6vh,16px);text-align:center;padding:24px 20px max(18px,env(safe-area-inset-bottom));color:#fff}
 .say .logo{direction:ltr;gap:.22em;font-size:clamp(46px,8vw,92px);line-height:1;color:#fff}.say .logo svg{width:.95em;height:.95em}
@@ -1918,12 +1918,22 @@ function render(focusTitle) {
   if (focusTitle) (['verify', 'reset'].includes(st.step) ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
 /* The welcome clip starts by itself. A phone or a computer that saves battery refuses to play any video and shows a play button instead,
-   so there the same shot comes as a moving picture, which is not a video and needs no tap. The video stays hidden until it really plays. */
+   so there the same shot comes as a moving picture, which is not a video and needs no tap. Safari can show the .mp4 itself as a picture,
+   smoothly but over and over, so it fades into the still smile at the end; any other browser gets the .webp, which stops by itself. The video stays hidden until it really plays. */
 function playFilm() {
   const v = app.querySelector('.film video'); if (!v) return;
   v.muted = true;
   v.addEventListener('playing', () => v.classList.add('on'), { once: true });
-  v.play().catch(() => { if (v.isConnected) { const i = new Image(); i.alt = ''; i.src = 'media/dana.webp'; v.replaceWith(i); } });
+  v.play().catch(() => {
+    const i = new Image(); i.alt = '';
+    i.onload = () => {
+      if (!v.isConnected) return;
+      v.replaceWith(i);
+      if (i.src.endsWith('.mp4')) setTimeout(() => { i.classList.add('end'); setTimeout(() => i.remove(), 300); }, 4500);
+    };
+    i.onerror = () => { i.onerror = null; i.src = 'media/dana.webp'; };
+    i.src = 'media/dana.mp4';
+  });
 }
 function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {
