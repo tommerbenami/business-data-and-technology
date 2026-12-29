@@ -119,6 +119,15 @@ test('welcome: the picture leads to the choice or to sign-in, and a signed-in us
   await page.goto('/'); await p.title('כל השקעה מתחילה בחיבור'); await expect(page.locator('.film video')).toHaveCount(0);
 });
 
+test('welcome: a device that refuses to play videos gets the moving picture, with nothing to tap', async ({ people }) => {
+  const p = await people.business('דנה החוסכת'), page = p.page;
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
+  await page.goto('/'); await p.title('כל השקעה מתחילה בחיבור');
+  await expect.poll(() => page.locator('.film img').evaluate(i => i.naturalWidth)).toBe(1280);
+  await expect(page.locator('.film video')).toHaveCount(0);
+});
+
 test('phone: the main screens fit the width in both worlds', async ({ people }) => {
   const phone = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true };
   // Not innerWidth: a phone browser zooms out and widens it when the page is too wide.
