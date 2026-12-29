@@ -270,6 +270,10 @@ function designReview(b) {
   if (!Number.isSafeInteger(b.version) || b.version < 1) throw new Bad(400, 'INVALID', 'version');
   return { ...r, version: b.version };
 }
+function upto(b) { // the newest notification the page showed
+  if (!Number.isSafeInteger(obj(b).upto) || b.upto < 1) throw new Bad(400, 'INVALID', 'upto');
+  return { upto: b.upto };
+}
 function designStatus(s) {
   if (s == null) return 'pending';
   if (!['pending', 'approved', 'rejected'].includes(s)) throw new Bad(400, 'INVALID', 'status');
@@ -279,4 +283,4 @@ function designStatus(s) {
 module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
   terms, contractFields, signBody, checkoutRef, outcome, payStatus, release,
   report, reportYear, releaseAnnual, auditStatus, audit,
-  design, photo, designReview, designStatus };
+  design, photo, designReview, designStatus, upto };

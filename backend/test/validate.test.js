@@ -137,6 +137,11 @@ test('yearly payment release', () => {
   assert.strictEqual(code(() => V.releaseAnnual(null)), 'INVALID');
 });
 
+test('reading notifications', () => {
+  assert.deepStrictEqual(V.upto({ upto: 7, user_id: 'x' }), { upto: 7 });
+  for (const bad of [null, {}, { upto: '7' }, { upto: 0 }, { upto: 1.5 }, { upto: 2 ** 60 }]) assert.strictEqual(code(() => V.upto(bad)), 'INVALID');
+});
+
 test('the owner\'s design and photos', () => {
   const d = { color: 'sea', sign: 'old', night: true, deco: ['cat', 'lights'] };
   assert.deepStrictEqual(V.design({ design: { ...d, extra: '<b>' }, send: true }), { design: d, send: true });

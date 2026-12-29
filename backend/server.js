@@ -9,6 +9,7 @@
 //   NEON_DATA_API_URL  https://...apirest...neon.tech/neondb/rest/v1   (required)
 //   NEON_AUTH_URL      https://...neonauth...neon.tech/neondb/auth      (the token's "iss" must be on its host)
 //   ALLOWED_ORIGINS    comma-separated origins that may call the API, e.g. https://minivest.up.railway.app
+//   IP_RATE            requests per minute from one address (default 360); the end-to-end tests raise it, because all their users share one
 //   PORT               provided by Railway
 'use strict';
 const http = require('http');
@@ -20,7 +21,7 @@ const AUTH = (process.env.NEON_AUTH_URL || '').replace(/\/+$/, '');
 const ORIGINS = new Set((process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean));
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // local development only
 const MAX_BODY = Math.ceil(V.MAX_FILE * 4 / 3) + 64 * 1024; // a 4 MB file in base64 plus the JSON around it
-const RATE = 120, IP_RATE = 360, UPLOADS = 12, WINDOW = 60000; // requests per minute
+const RATE = 120, IP_RATE = Number(process.env.IP_RATE) || 360, UPLOADS = 12, WINDOW = 60000; // requests per minute
 
 // ---------------------------------------------------------------- rate limit
 const hits = new Map();
@@ -119,6 +120,9 @@ async function route(method, url, body, token, uid) {
   if (is('GET', '/api/team/designs')) return rpc(token, 'team_designs', { p_status: V.designStatus(url.searchParams.get('status')) });
   if (is('POST', '/api/team/designs')) { const r = V.designReview(body); return rpc(token, 'review_design', { p_business_id: r.id, p_version: r.version, p_approve: r.approve, p_note: r.note }); }
   if (is('POST', '/api/submit')) return rpc(token, 'submit_for_review');
+  // The bell (db/migrations/010_notifications.sql): only the caller's own notifications.
+  if (is('GET', '/api/notifications')) return rpc(token, 'my_notifications');
+  if (is('POST', '/api/notifications/read')) return rpc(token, 'read_notifications', { p_upto: V.upto(body).upto });
   if (is('GET', '/api/dashboard')) return rpc(token, 'my_dashboard'); // db/migrations/008_dashboard.sql
   if (is('GET', '/api/portfolio')) return rpc(token, 'my_portfolio'); // db/migrations/007_portfolio.sql
   if (is('GET', '/api/feed')) return rpc(token, 'investor_feed');
