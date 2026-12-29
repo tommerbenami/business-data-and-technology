@@ -399,7 +399,7 @@ body[data-step=home] main>.note{background:var(--surface);border-radius:12px;pad
 /* Welcome: one picture over the whole screen. On an upright phone the words are under the face. */
 body[data-step=hello]{background:#0B2036;font-family:Rubik,Heebo,Arial,sans-serif}body[data-step=hello] .bar{display:none}
 body[data-step=hello] main{max-width:none;width:100%;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none;display:grid;position:relative;overflow:hidden}
-.film{position:absolute;inset:0;background:url(media/dana.jpg) 64% 30%/cover}.film :is(video,img){display:block;width:100%;height:100%;object-fit:cover;object-position:64% 30%}.film video:not(.on){opacity:0}
+.film{position:absolute;inset:0;background:url(media/dana.jpg) 64% 30%/cover}.film :is(video,img){display:block;width:100%;height:100%;object-fit:cover;object-position:64% 30%}.film video:not(.on){opacity:0}.film [hidden]{display:none}
 .film::after{content:"";position:absolute;inset:0;background:linear-gradient(#0B203600 30%,#0B2036C4 62%,#0B2036F2)}
 .say{position:relative;align-self:end;justify-self:center;display:grid;justify-items:center;gap:clamp(8px,1.6vh,16px);text-align:center;padding:24px 20px max(18px,env(safe-area-inset-bottom));color:#fff}
 .say .logo{direction:ltr;gap:.22em;font-size:clamp(46px,8vw,92px);line-height:1;color:#fff}.say .logo svg{width:.95em;height:.95em}
@@ -407,6 +407,8 @@ body[data-step=hello] main{max-width:none;width:100%;min-height:100dvh;margin:0;
 .say .next{background:#FFD27A;color:#0B2036;border:0;border-radius:999px;min-height:56px;min-width:min(260px,80vw);font-size:20px;font-weight:700;margin-top:6px}.say .next:hover{background:#FFE0A0}
 .say .link{color:#fff;min-height:44px}.say :is(button,h1):focus-visible{outline:3px solid #fff;outline-offset:3px}
 .say .fine{margin:0;font-size:14px;color:#DCE6F0}
+#still{position:absolute;inset-block-end:max(10px,env(safe-area-inset-bottom));inset-inline-start:10px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#0B2036B3;display:grid;place-items:center}#still[hidden]{display:none}
+#still svg{width:20px;height:20px;fill:#fff}#still .g,#still.off .p{display:none}#still.off .g{display:block}#still:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* On a wide screen the words stand beside the face, so they never cover the smile. */
 @media (orientation:landscape){.film::after{background:linear-gradient(90deg,#0B2036F5,#0B2036D9 32%,#0B203600 58%)}
 .say{align-self:center;justify-self:end;width:46%;padding:12px 2vw 12px 3vw}.say .logo{font-size:min(6vw,92px)}.say h1{font-size:min(2.9vw,40px)}}
@@ -1326,17 +1328,18 @@ function payBox(I) {
 const VIEWS = {
   loading: () => `<p class="brand">MiniVest</p><p role="status">טוענים את החשבון…</p>`,
 
-  /* Welcome: the closing shot of the demo film. It plays once, without sound, and stops on the smile; the picture stands in for it
+  /* Welcome: the closing shot of the demo film. It repeats, without sound, from the smile and back to it; the picture stands in for it
      until it plays, where it cannot, and for whoever asked for less motion. Someone who is already signed in never sees it. */
   hello: () => `
-    <div class="film" aria-hidden="true">${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<video src="media/dana.mp4" muted playsinline disablepictureinpicture tabindex="-1"></video>'}</div>
+    <div class="film" aria-hidden="true">${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<video src="media/dana.mp4" loop muted playsinline disablepictureinpicture tabindex="-1"></video>'}</div>
     <div class="say">
       <p class="logo"><span dir="ltr">MiniVest</span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg></p>
       <h1 id="title" tabindex="-1">כל השקעה מתחילה בחיבור</h1>
       <button class="next" type="button" data-go="start">המשך</button>
       <button class="link" type="button" data-go="signin">כבר יש לי חשבון</button>
       <p class="fine">הדמות להמחשה בלבד</p>
-    </div>`,
+    </div>
+    <button id="still" type="button" aria-label="עצירת התנועה ברקע" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="g" d="M8 5l11 7-11 7z"/></svg></button>`,
 
   /* First screen: the choice comes before the form, so the sign-up already has the right look. */
   start: () => `
@@ -1917,13 +1920,26 @@ function render(focusTitle) {
   /* On the code screens the first thing to do is type the code, so go straight to its field. */
   if (focusTitle) (['verify', 'reset'].includes(st.step) ? document.getElementById('otp') : document.getElementById('title'))?.focus();
 }
-/* The welcome clip starts by itself. A phone or a computer that saves battery refuses to play any video and shows a play button instead,
-   so there the same shot comes as a moving picture, which is not a video and needs no tap. The video stays hidden until it really plays. */
+/* The welcome clip starts by itself and repeats. A phone or a computer that saves battery refuses to play any video and shows a play
+   button instead, so there the same shot comes as a moving picture, which is not a video and needs no tap: Safari can show the .mp4
+   itself as a picture, and any other browser gets the .webp. The video stays hidden until it really plays.
+   Anything that keeps moving needs a way to stop it (WCAG 2.2.2), hence the small button. */
 function playFilm() {
-  const v = app.querySelector('.film video'); if (!v) return;
+  const v = app.querySelector('.film video'), stop = document.getElementById('still'); if (!v) return;
+  let film = v;
   v.muted = true;
-  v.addEventListener('playing', () => v.classList.add('on'), { once: true });
-  v.play().catch(() => { if (v.isConnected) { const i = new Image(); i.alt = ''; i.src = 'media/dana.webp'; v.replaceWith(i); } });
+  v.addEventListener('playing', () => { v.classList.add('on'); stop.hidden = false; }, { once: true });
+  v.play().catch(() => {
+    const i = new Image(); i.alt = '';
+    i.onload = () => { if (v.isConnected) { v.replaceWith(i); film = i; stop.hidden = false; } };
+    i.onerror = () => { i.onerror = null; i.src = 'media/dana.webp'; };
+    i.src = 'media/dana.mp4';
+  });
+  stop.onclick = () => {
+    const on = stop.classList.toggle('off');
+    stop.setAttribute('aria-label', on ? 'הפעלת התנועה ברקע' : 'עצירת התנועה ברקע');
+    if (film === v) { if (on) v.pause(); else v.play().catch(() => {}); } else film.hidden = on; // without the moving picture, the still smile shows
+  };
 }
 function go(step, msg = '', kind = 'bad') { st.step = step; st.msg = msg; st.kind = kind; render(true); if (msg) announce(msg); }
 function fail(msg, focusId) {

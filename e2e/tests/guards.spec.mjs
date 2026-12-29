@@ -110,6 +110,9 @@ test('welcome: the picture leads to the choice or to sign-in, and a signed-in us
   await page.goto('/'); await p.title('כל השקעה מתחילה בחיבור');
   await expect(page.locator('.film video')).toHaveJSProperty('muted', true);
   await expect.poll(() => page.locator('.film video').evaluate(v => v.currentTime)).toBeGreaterThan(0);
+  await expect(page.locator('.film video')).toHaveJSProperty('loop', true);
+  await p.button('עצירת התנועה').click(); await expect(page.locator('.film video')).toHaveJSProperty('paused', true);
+  await p.button('הפעלת התנועה').click(); await expect(page.locator('.film video')).toHaveJSProperty('paused', false);
   await p.button('המשך').click();
   await expect(page.locator('[data-world="biz"]')).toBeVisible(); await expect(page.locator('[data-world="inv"]')).toBeVisible();
   await page.goto('/'); await p.button('כבר יש לי חשבון').click(); await p.title('התחברות');
@@ -124,8 +127,10 @@ test('welcome: a device that refuses to play videos gets the moving picture, wit
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
   await page.goto('/'); await p.title('כל השקעה מתחילה בחיבור');
-  await expect.poll(() => page.locator('.film img').evaluate(i => i.naturalWidth)).toBe(1280);
+  await expect.poll(() => page.locator('.film img').evaluate(i => i.naturalWidth)).toBe(800);
   await expect(page.locator('.film video')).toHaveCount(0);
+  await p.button('עצירת התנועה').click(); await expect(page.locator('.film img')).toBeHidden();
+  await p.button('הפעלת התנועה').click(); await expect(page.locator('.film img')).toBeVisible();
 });
 
 test('phone: the main screens fit the width in both worlds', async ({ people }) => {
