@@ -2642,6 +2642,10 @@ const NOTES = { /* what happened, in the reader's words, and the screen it opens
   audit: [y => `המשקיע ביקש בדיקת רו״ח לדוח של שנה ${y}`, 'reports'],
   audited: [y => `בדיקת רו״ח לדוח של שנה ${y} הסתיימה`, 'reports'],
   yearly: [y => `התשלום על שנה ${y} הועבר אליך`, 'reports'],
+  report_soon: [y => `בקרוב ייפתח הדוח של שנה ${y}. כדאי להתחיל להכין את הנתונים`, 'reports'],
+  report_open: [y => `הדוח של שנה ${y} נפתח, ואפשר להגיש אותו`, 'reports'],
+  report_due: [y => `המועד האחרון להגשת הדוח של שנה ${y} מתקרב`, 'reports'],
+  report_late: [y => `המועד להגשת הדוח של שנה ${y} עבר, והוא עדיין לא הוגש`, 'reports'],
 };
 const bell = document.getElementById('bell'), notesBox = document.getElementById('notes'), bellN = document.getElementById('bell-n');
 /* noteUser: the account being checked, so a new account starts at once and never sees the previous one's list.

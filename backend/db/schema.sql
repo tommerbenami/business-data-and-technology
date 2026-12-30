@@ -1569,13 +1569,17 @@ create table public.notifications (
   id          bigint generated always as identity primary key,
   user_id     uuid not null references neon_auth."user"(id) on delete cascade,
   kind        text not null check (kind in ('review_ok','review_back','design_ok','design_back','interest','matched','declined','message',
-                'terms','agreed','sign','signed','ended','deposited','released','report','audit','audited','yearly')),
+                'terms','agreed','sign','signed','ended','deposited','released','report','audit','audited','yearly',
+                'report_soon','report_open','report_due','report_late')),
   deal_id     bigint references public.deals(id) on delete cascade,
   year        smallint,
   created_at  timestamptz not null default now(),
   read_at     timestamptz
 );
 create index notifications_user_idx on public.notifications (user_id, id desc);
+-- One reminder of a kind for each report, also when two tabs check at the same moment.
+create unique index notifications_remind_key on public.notifications (user_id, deal_id, year, kind)
+  where kind in ('report_soon','report_open','report_due','report_late');
 -- No policies and no grants: reached only through the functions below.
 alter table public.notifications enable row level security;
 
@@ -1681,15 +1685,35 @@ begin
 end $$;
 create trigger annual_reports_notice after insert or update on public.annual_reports for each row execute function public.notice_report();
 
+-- The caller's own reminders about the next yearly report they have to send: a month before it opens, when it opens, two weeks
+-- before the deadline, and after it. There is no scheduler: they are worked out whenever the bell is checked. Each report
+-- has one reminder, the newest stage, and it goes away once the report is sent.
+create function public.remind_reports() returns void language sql security definer set search_path = public as $$
+  with cur as (
+    select x.id, x.n, case when now() > x.opens + interval '90 days' then 'report_late' when now() > x.opens + interval '76 days' then 'report_due'
+                           when now() >= x.opens then 'report_open' when now() > x.opens - interval '30 days' then 'report_soon' end as kind
+    from (select d.id, r.n, d.closed_at + make_interval(years => r.n) as opens
+          from businesses b join deals d on d.business_id = b.id
+          cross join lateral (select count(*)::int + 1 as n from annual_reports where deal_id = d.id) r
+          where b.owner_user_id = auth.uid() and d.status = 'closed' and r.n <= d.term_years) x),
+  gone as (
+    delete from notifications o where o.user_id = auth.uid() and o.kind in ('report_soon','report_open','report_due','report_late')
+      and not exists (select 1 from cur where cur.id = o.deal_id and cur.n = o.year and cur.kind = o.kind))
+  insert into notifications (user_id, kind, deal_id, year) select auth.uid(), kind, id, n from cur where kind is not null
+  on conflict do nothing $$;
+
 -- The caller's own notifications: the latest 30, newest first, with the other side's name, and how many are unread.
-create function public.my_notifications() returns json language sql stable security definer set search_path = public as $$
-  select json_build_object(
+create function public.my_notifications() returns json language plpgsql security definer set search_path = public as $$
+begin
+  perform remind_reports();
+  return json_build_object(
     'unread', (select count(*) from notifications where user_id = auth.uid() and read_at is null),
     'items', coalesce((select json_agg(x order by x.id desc) from (
       select n.id, n.kind, n.deal_id, n.year, n.created_at, n.read_at is not null as read,
              case when b.owner_user_id = auth.uid() then i.name else b.name end as name
       from notifications n left join deals d on d.id = n.deal_id left join businesses b on b.id = d.business_id left join investors i on i.id = d.investor_id
-      where n.user_id = auth.uid() order by n.id desc limit 30) x), '[]'::json)) $$;
+      where n.user_id = auth.uid() order by n.id desc limit 30) x), '[]'::json));
+end $$;
 
 -- Marks the caller's own notifications as read, up to the newest one the page showed.
 create function public.read_notifications(p_upto bigint) returns json language plpgsql security definer set search_path = public as $$
@@ -1701,5 +1725,5 @@ end $$;
 revoke all on public.notifications from public;
 revoke execute on function public.add_notice(uuid, text, bigint, int), public.deal_notice(bigint, text, text, int), public.notice_review(),
   public.notice_design(), public.notice_deal(), public.notice_message(), public.notice_contract(), public.notice_payment(), public.notice_report(),
-  public.my_notifications(), public.read_notifications(bigint) from public;
+  public.remind_reports(), public.my_notifications(), public.read_notifications(bigint) from public;
 grant execute on function public.my_notifications(), public.read_notifications(bigint) to authenticated;
