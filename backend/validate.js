@@ -252,7 +252,13 @@ function design(b) {
   if (d === null) return { design: null, send };
   if (!d || typeof d !== 'object' || !DESIGN.color.includes(d.color) || !DESIGN.sign.includes(d.sign) || typeof d.night !== 'boolean'
     || !Array.isArray(d.deco) || d.deco.some(x => !DESIGN.deco.includes(x)) || new Set(d.deco).size !== d.deco.length) throw new Bad(400, 'BAD_DESIGN');
-  return { design: { color: d.color, sign: d.sign, night: d.night, deco: d.deco }, send };
+  const out = { color: d.color, sign: d.sign, night: d.night, deco: d.deco }, c = d.cover;
+  if (c != null) { // one of the page's photos, and which part of it to keep in view; the database checks whose photo it is
+    const at = n => Number.isInteger(n) && n >= 0 && n <= 100;
+    if (typeof c !== 'object' || !Number.isSafeInteger(c.id) || c.id < 1 || c.id > 999999999999999 || !at(c.x) || !at(c.y)) throw new Bad(400, 'BAD_DESIGN');
+    out.cover = { id: c.id, x: c.x, y: c.y };
+  }
+  return { design: out, send };
 }
 
 const MAX_PHOTO = 700 * 1024; // same limit as business_photos.size_bytes
