@@ -563,7 +563,7 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 .look :is(.ask span,.two-n span,.q,.hint){color:var(--l3)!important}
 .look i{color:var(--l3)!important;border-color:var(--l3)!important}
 .pv .look .pic{height:190px}
-@media (min-width:720px){.pv.wide .look .art-box{display:grid;align-items:end}.pv.wide .look .pic{height:100%;min-height:250px}}
+@media (min-width:720px){.pv.wide .look .art-box{display:grid;align-items:end;position:relative}.pv.wide .look .pic{height:100%;min-height:250px}.pv.wide .look .cover{position:absolute;inset:0}}
 /* The owner's design screen: the page itself stays in sight while the choices under it (or beside it) change. */
 .f-plain{font-family:Rubik,sans-serif;font-weight:700}.f-old{font-family:'Suez One',Rubik,serif}.f-fun{font-family:'Playpen Sans Hebrew',Rubik,sans-serif;font-weight:700}.f-thin{font-family:Bellefair,Rubik,serif}
 .dz{display:grid;gap:18px;margin:14px 0}
@@ -574,6 +574,11 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 [data-world] main .seg2 button{flex:1;margin:0;border:0;background:none;color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;white-space:nowrap}
 [data-world] main .seg2 button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .wide3 button{padding:0 6px!important}
+@media (max-width:520px){.tabs4{display:grid;grid-template-columns:1fr 1fr;border-radius:26px}}
+.look .cover{object-fit:cover;background:var(--l4)}.slide{display:grid;gap:4px}.slide>span{display:flex;align-items:center;gap:10px;font-weight:400;font-size:14px}.slide input{flex:1;min-width:0;height:44px;padding:0;margin:0;border:0;background:none;accent-color:var(--accent)}
+.frames{display:flex;gap:12px;align-items:flex-end}.frames figure{margin:0;min-width:0;flex:576 1 0}.frames figure+figure{flex:303 1 0}.frames img{display:block;width:100%;aspect-ratio:576/280;object-fit:cover;border-radius:10px;background:var(--surface2)}.frames .phoneshot{aspect-ratio:303/200}.frames figcaption{font-size:14px;margin-top:4px;text-align:center}
+.pick .mix{display:block;padding-bottom:8px;text-align:center}.mix img,.shotpick img{display:block;width:100%;height:72px;object-fit:cover}.mix .n,.mix span{display:block}.mix .n{font-size:16px!important;padding:6px 4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mix span{font-size:14px;color:var(--l3)}
+.canva summary{cursor:pointer;font-weight:700;min-height:28px}.canva ol{margin:10px 0;padding-inline-start:22px;display:grid;gap:6px}.canva .out{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:inherit}
 .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picks.four{grid-template-columns:repeat(4,1fr)}.picks.two2{grid-template-columns:1fr 1fr}
 [data-world] main .pick{position:relative;display:block;width:100%;margin:0;padding:0!important;overflow:hidden;border:1px solid var(--field);border-radius:16px!important;background:var(--surface);color:var(--ink);font-size:15px;font-weight:500;min-width:0}
 .pick>svg{display:block;width:100%;height:auto}.pick>span{display:block;line-height:30px}
@@ -1127,7 +1132,7 @@ function shopFront(sector, [wall, roof, sky], T, flip) {
 }
 /* { look, font, svg } for a business; the same text always gives the same look. */
 function lookOf(b) {
-  if (b.design && Object.hasOwn(HUES, b.design.color)) return { look: b.design.color, font: b.design.sign, svg: ownFront(b, b.design) };
+  if (b.design && Object.hasOwn(HUES, b.design.color)) return { look: b.design.color, font: b.design.sign, svg: coverImg(b) || ownFront(b, b.design) };
   const T = lookText(b), hits = Object.entries(LOOKS).map(([k, re]) => [k, (T.match(re) || []).length]).sort((x, y) => y[1] - x[1])[0];
   const look = hits[1] ? hits[0] : SECTOR_LOOK[b.sector] || 'sea', font = Object.keys(FONTS).find(k => FONTS[k].test(T)) || 'plain';
   const scene = Object.values(SCENES).find(s => s.on.includes(b.sector) && s.re.test(T)), flip = [...String(b.name ?? '')].reduce((n, c) => n + c.charCodeAt(0), 0) % 2 === 1;
@@ -1165,6 +1170,24 @@ function ownFront(b, d) {
     + (has('lights') ? ln('M-200 90Q-70 130 45 116' + each(10, () => 'q15 9 30 0') + 'Q460 130 590 90', '#3A2A20', 2.2) + [-140, -100, -60, -20, 20, 370, 410, 450, 490, 530].map(x => bulb(x, 119 - Math.abs(Math.abs(x - 195) - 230) * .1)).join('') + each(10, i => bulb(60 + i * 30, 122)) : '')
     + (has('pots') ? DECO.pots(22, 298, 1.05) + DECO.pots(368, 298, 1.05) : '') + (has('cat') ? DECO.cat(250, 304, .95) : '') + (has('board') ? DECO.board(72, 308, 1.05) : '') + (has('table') ? DECO.table(155, 308, 1) : '') + '</svg>';
 }
+/* The cover: one of the page's own photos instead of the drawn shop. x and y say which part stays in view. */
+const coverOf = b => b.design?.cover && b.photos?.find(p => p.id === b.design.cover.id);
+const spot = c => `${Number(c.x)}% ${Number(c.y)}%`;
+const coverImg = b => { const p = coverOf(b); return p ? photoImg(p.id, p.caption).replace('<img ', `<img class="pic cover" style="object-position:${spot(b.design.cover)}" `) : ''; };
+/* Colors that go with a photo: every pixel votes for the color sets near its hue, strong colors more than pale ones. */
+const NEAR = { sea: 205, rose: 342, garden: 115, plum: 285, sun: 46, stone: 28, brick: 8 };
+function matchColors(px) {
+  const S = Object.fromEntries(Object.keys(COLOR_NAMES).map(k => [k, 0])); let all = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const [r, g, b] = [px[i], px[i + 1], px[i + 2]].map(x => x / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), c = hi - lo; all += c;
+    if (c < .08) continue;
+    const h = ((hi === r ? (g - b) / c : hi === g ? 2 + (b - r) / c : 4 + (r - g) / c) * 60 + 360) % 360;
+    for (const k in NEAR) S[k] += c * Math.max(0, 1 - Math.min(Math.abs(h - NEAR[k]), 360 - Math.abs(h - NEAR[k])) / 45);
+  }
+  S.coal = all / (px.length / 4) < .1 ? Infinity : 0; // hardly any color in the photo
+  const rest = ['stone', 'sea', 'coal']; // when the photo has only one or two colors
+  return Object.keys(S).sort((x, y) => S[y] - S[x] || rest.indexOf(y) - rest.indexOf(x)).slice(0, 3);
+}
 /* The small pictures on the design screen's buttons. */
 const miniShop = c => { const [wall, roof, sky] = HUES[c]; return `<svg viewBox="0 8 100 50" aria-hidden="true">` + el('M-60 0h220v70H-60z', sky) + el('M16 16h68v54H16z', wall) + el('M12 10h76v8H12z', roof) + each(7, i => el(`M${15 + i * 10} 18h10v9a5 5 0 0 1-10 0z`, i % 2 ? '#FFF9F0' : roof)) + el('M24 38h30v20H24zM62 38h15v32H62z', roof) + el('M27 41h24v14H27z', '#FFF0CC') + '</svg>'; };
 const miniDeco = k => `<svg viewBox="0 0 106 84" aria-hidden="true">` + el('M-60 0h230v84H-60z', '#E6F0EE') + (k === 'lights' ? ln('M-60 6Q53 80 170 6', '#3A2A20', 2.4) + [[16, 33], [40, 41], [66, 41], [90, 33]].map(([x, y]) => bulb(x, y, 1.2)).join('') : k === 'flags' ? ln('M-60 0Q53 56 170 0', '#7A5A3A', 2) + pennant(20, 25, 0) + pennant(53, 28, 1) + pennant(86, 25, 2) : DECO[k](51, 76, k === 'table' ? 1.3 : 1.1)) + '</svg>';
@@ -1173,11 +1196,12 @@ const miniDeco = k => `<svg viewBox="0 0 106 84" aria-hidden="true">` + el('M-60
 const PHOTOS = new Map(), DESIGN_ST = { pending: 'ממתין לאישור', rejected: 'הוחזר לתיקון', approved: 'אושר' }, MAX_PHOTOS = 6, PHOTO_BYTES = 700 * 1024;
 const photoImg = (id, alt = '') => `<img data-photo="${Number(id)}" alt="${esc(alt)}" draggable="false">`;
 const snaps = list => list?.length ? `<div class="snaps">${list.map(p => `<figure>${photoImg(p.id)}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>` : '';
+const others = b => { const c = coverOf(b); return c ? b.photos.filter(p => p !== c) : b.photos; };
 function loadPhotos() {
   for (const img of app.querySelectorAll('img[data-photo]:not([src])')) {
     const id = img.dataset.photo;
     if (!PHOTOS.has(id)) PHOTOS.set(id, api('/api/photos/' + id).then(d => 'data:image/jpeg;base64,' + d.data));
-    PHOTOS.get(id).then(src => { img.src = src; }, () => { PHOTOS.delete(id); img.closest('figure')?.remove(); });
+    PHOTOS.get(id).then(src => { img.src = src; }, () => { PHOTOS.delete(id); (img.closest('figure') || (img.matches('.cover') ? img : null))?.remove(); });
   }
 }
 /* A business as investors see it. What is still missing is marked, and the shop is dark until its line of business is chosen. */
@@ -1189,7 +1213,7 @@ function bizCard(b) {
     <div class="two-n"><div><span>מבקש</span><b>${t('requested_amount', 'סכום', money)}</b></div><div><span>מציע מהרווח</span><b>${t('offered_pct', 'אחוז', x => Number(x) + '%')}</b></div></div>
     <p><b>ייעוד הכסף:</b> ${t('purpose', 'למה צריך את הכסף')}</p>
     ${t('description', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
-    ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}${snaps(b.photos)}</div></div>`;
+    ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}${snaps(others(b))}</div></div>`;
 }
 /* A shop for a business and a person for an investor, like the pins on the map. */
 const FACE = { biz: '<path d="M4 9l2-5h12l2 5M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M5.5 12v8h13v-8M10 20v-5h4v5"/>', inv: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z"/>' };
@@ -1559,21 +1583,37 @@ const VIEWS = {
       <div class="dz sent">${page}</div><div class="btns"><button id="design-back" type="button" ${st.busy ? 'disabled' : ''}>ביטול השליחה וחזרה לעריכה</button></div>${foot}`;
     const pick = (k, v, label, body, on, cls = '') => `<button type="button" class="pick ${cls}" data-dz="${k}:${v}" aria-pressed="${on}"${label ? ` aria-label="${label}"` : ''}>${body}</button>`;
     const group = (label, cls, body) => `<div class="${cls}" role="group" aria-label="${label}">${body}</div>`;
-    const tab = Z.tab === 'look' ? `<div class="hd"><h2>הצבעים של החנות</h2>${group('שעת היום', 'seg2', [[false, 'יום'], [true, 'ערב']].map(([v, l]) => `<button type="button" data-dz="night:${v}" aria-pressed="${!!d && d.night === v}">${l}</button>`).join(''))}</div>
+    const cover = coverOf({ design: d, photos }), adding = `<form id="f" novalidate>
+          <label for="ph">${Z.file ? 'תמונה אחרת' : 'בחירת תמונה'}<input id="ph" type="file" accept="image/*"></label>${Z.file ? `<p class="hint">נבחרה: <bdi>${esc(Z.file.name)}</bdi></p>` : ''}
+          ${field('cap', 'מה רואים בתמונה?', 'text', { req: 1, hint: Z.tab === 'cover' ? 'עד 40 תווים. מוקרא למי שלא רואה את התמונה.' : 'עד 40 תווים. מופיע מתחת לתמונה.', attrs: 'maxlength="40"' })}
+          ${busyBtn(Z.tab === 'cover' ? 'הוספה כתמונת נושא' : 'הוספת התמונה', 'מעלים…')}</form>`;
+    const full = photos.length >= MAX_PHOTOS, instead = cover ? '<p class="hint">עכשיו מוצגת תמונת נושא במקום הציור. מה שבוחרים כאן יופיע אם מסירים אותה.</p>' : '';
+    const tab = Z.tab === 'cover' ? `<h2>תמונת הנושא</h2>
+        ${cover ? `<p class="hint">התמונה מופיעה בראש העמוד, במקום הציור של החנות.</p><p class="box warn" id="small" hidden>התמונה קטנה, ועלולה להיראות מטושטשת. כדאי להחליף לתמונה ברוחב 1200 פיקסלים.</p>
+          <div class="frames"><figure>${photoImg(cover.id).replace('<img ', `<img class="wideshot" style="object-position:${spot(d.cover)}" `)}<figcaption>במחשב</figcaption></figure><figure>${photoImg(cover.id).replace('<img ', `<img class="phoneshot" style="object-position:${spot(d.cover)}" `)}<figcaption>בטלפון</figcaption></figure></div>
+          ${[['y', 'למעלה או למטה', 'למעלה', 'למטה'], ['x', 'שמאלה או ימינה', 'שמאל', 'ימין']].map(([k, l, a, b]) => `<label class="slide" for="at-${k}">מה רואים בתמונה: ${l}<span dir="ltr"><span aria-hidden="true">${a}</span><input id="at-${k}" type="range" min="0" max="100" step="5" value="${Number(d.cover[k])}"><span aria-hidden="true">${b}</span></span></label>`).join('')}
+          <h2>עיצובים שמתאימים לתמונה</h2>${group('עיצובים שמתאימים לתמונה', 'picks', (Z.match || []).map((c, n) => { const s = ['plain', 'fun', 'thin'][n]; return pick('mix', `${c}-${s}`, `${COLOR_NAMES[c]}, כתב ${SIGN_NAMES[s]}`, `<span class="look mix" data-look="${c}" data-font="${s}">${photoImg(cover.id)}<b class="n">${esc(p.row.name)}</b><span>${COLOR_NAMES[c]}</span></span>`, d.color === c && d.sign === s); }).join('') || '<p class="hint">מחפשים צבעים מתאימים…</p>')}
+          <button type="button" class="link" data-dz="cover:0">הסרת תמונת הנושא וחזרה לציור</button>`
+        : '<p>תמונה רחבה בראש העמוד, במקום הציור של החנות: העסק, המוצרים או אתם בעבודה.</p>'}
+        ${photos.length > (cover ? 1 : 0) ? `<h2>${cover ? 'החלפה לתמונה אחרת מהעמוד' : 'בחירה מהתמונות שבעמוד'}</h2>${group('תמונות מהעמוד', 'picks', photos.map(x => pick('cover', x.id, esc(x.caption), photoImg(x.id), cover === x, 'shotpick')).join(''))}` : ''}
+        ${full ? '<p class="hint">יש כבר 6 תמונות בעמוד. כדי להעלות תמונה חדשה, מסירים אחת בלשונית "תמונות".</p>' : `<h2>${photos.length ? 'או תמונה חדשה' : 'העלאת תמונה'}</h2>${adding}`}
+        <details class="box canva"><summary>רוצים לעצב תמונה ב-Canva?</summary><ol>
+          <li>פותחים ב-Canva עיצוב חדש במידות <b dir="ltr">1200 × 700</b> פיקסלים.</li><li>מעצבים, ומשאירים את הדברים החשובים באמצע, כי הקצוות נחתכים במסכים שונים.</li><li>מורידים כתמונה (JPG או PNG), חוזרים לכאן ומעלים אותה.</li></ol>
+          <a class="out" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">פתיחת Canva<span class="sr-only"> בלשונית חדשה</span></a>
+          <p class="hint">צריך חשבון Canva משלכם. האתר לא מתחבר אליו ולא מקבל ממנו מידע.</p></details>
+        <p class="note">בלי סכומים, הבטחות לרווח או פרטי קשר בתוך התמונה, ובלי אנשים שלא הסכימו להצטלם. הצוות בודק את התמונה לפני שהמשקיעים רואים אותה.</p>`
+      : Z.tab === 'look' ? `${instead}<div class="hd"><h2>הצבעים של החנות</h2>${group('שעת היום', 'seg2', [[false, 'יום'], [true, 'ערב']].map(([v, l]) => `<button type="button" data-dz="night:${v}" aria-pressed="${!!d && d.night === v}">${l}</button>`).join(''))}</div>
         ${group('צבעים', 'picks four', Object.entries(COLOR_NAMES).map(([c, l]) => pick('color', c, '', `${miniShop(c)}<span>${l}</span>`, d?.color === c)).join(''))}
         <h2>השלט</h2>${group('סגנון השלט', 'picks two2', Object.entries(SIGN_NAMES).map(([f, l]) => pick('sign', f, `שלט ${l}`, `<bdi class="f-${f}">${esc(p.row.name)}</bdi>`, d?.sign === f, 'sign')).join(''))}`
-      : Z.tab === 'deco' ? `<h2>מה יש ליד החנות?</h2>${group('קישוטים', 'picks', Object.entries(DECO_NAMES).map(([k, l]) => pick('deco', k, '', `${miniDeco(k)}<span>${l}</span>`, !!d?.deco.includes(k))).join(''))}`
+      : Z.tab === 'deco' ? `${instead}<h2>מה יש ליד החנות?</h2>${group('קישוטים', 'picks', Object.entries(DECO_NAMES).map(([k, l]) => pick('deco', k, '', `${miniDeco(k)}<span>${l}</span>`, !!d?.deco.includes(k))).join(''))}`
       : `<div class="hd"><h2>תמונות מהעסק</h2><span class="hint">${photos.length} מתוך ${MAX_PHOTOS}</span></div>
-        ${photos.length ? `<ul class="ph">${photos.map(x => `<li>${photoImg(x.id, x.caption)}<div><b>${esc(x.caption)}</b>
+        ${photos.length ? `<ul class="ph">${photos.map(x => `<li>${photoImg(x.id, x.caption)}<div><b>${esc(x.caption)}</b>${cover === x ? '<span class="hint">תמונת הנושא</span>' : ''}
           <button type="button" class="link" data-photo-del="${x.id}">הסרה<span class="sr-only"> של ${esc(x.caption)}</span></button></div></li>`).join('')}</ul>` : ''}
-        ${photos.length < MAX_PHOTOS ? `<form id="f" novalidate>
-          <label for="ph">${Z.file ? 'תמונה אחרת' : 'בחירת תמונה'}<input id="ph" type="file" accept="image/*"></label>${Z.file ? `<p class="hint">נבחרה: <bdi>${esc(Z.file.name)}</bdi></p>` : ''}
-          ${field('cap', 'מה רואים בתמונה?', 'text', { req: 1, hint: 'עד 40 תווים. מופיע מתחת לתמונה.', attrs: 'maxlength="40"' })}
-          ${busyBtn('הוספת התמונה', 'מעלים…')}</form>` : '<p class="hint">כדי להוסיף תמונה, מסירים אחת קודם.</p>'}
+        ${!full ? adding : '<p class="hint">כדי להוסיף תמונה, מסירים אחת קודם.</p>'}
         <p class="note">הצוות רואה את התמונות כשהעמוד נשלח לאישור. בלי מסמכים, פרטים אישיים או אנשים שלא הסכימו להצטלם.</p>`;
     return `${head}${K.status === 'rejected' ? `<div class="box warn"><b>הצוות החזיר את העיצוב לתיקון:</b> ${esc(K.note)}</div>` : ''}
       <div class="dz">${page}
-      <div class="ctl">${group('מה משנים', 'seg2 wide3', [['look', 'צבע ושלט'], ['deco', 'קישוטים'], ['photos', 'תמונות']].map(([k, l]) => `<button type="button" data-dz="tab:${k}" aria-pressed="${Z.tab === k}">${l}</button>`).join(''))}
+      <div class="ctl">${group('מה משנים', 'seg2 wide3' + (K.covers ? ' tabs4' : ''), [...(K.covers ? [['cover', 'תמונת נושא']] : []), ['look', 'צבע ושלט'], ['deco', 'קישוטים'], ['photos', 'תמונות']].map(([k, l]) => `<button type="button" data-dz="tab:${k}" aria-pressed="${Z.tab === k}">${l}</button>`).join(''))}
         ${tab}
         ${Z.tab === 'look' ? `<p class="hint">${d ? '<button id="design-auto" class="link" type="button">חזרה לעיצוב האוטומטי</button>' : 'עכשיו מוצג העיצוב האוטומטי, לפי הפרופיל. בחירה כאן מחליפה אותו.'}</p>` : ''}
         <div class="done"><div class="btns"><button id="design-send" class="pri" type="button" ${st.busy ? 'disabled' : ''}>סיימתי, לשלוח לאישור</button><button id="design-save" type="button" ${st.busy ? 'disabled' : ''}>שמירת טיוטה</button></div>
@@ -1748,7 +1788,7 @@ const VIEWS = {
         <p><b>ייעוד הכסף:</b> ${esc(b.purpose)}</p>
         ${b.description ? `<p>${esc(b.description)}</p>` : ''}
         ${b.strengths ? `<p><b>חוזקות:</b> ${esc(b.strengths)}</p>` : ''}
-        ${snaps(b.photos)}<p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל: ${b.profile_score} מתוך 10` : ''}</p>
+        ${snaps(others(b))}<p class="hint">מחזור שנתי משוער: ${b.annual_turnover == null ? 'לא צוין' : money(b.annual_turnover)}${b.profile_score ? ` · שלמות פרופיל: ${b.profile_score} מתוך 10` : ''}</p>
         <p class="hint">הצוות אימת את זהות בעל העסק ואת מסמכי העסק. שאר המידע נמסר על ידי העסק. ציון השלמות אומר רק כמה הפרופיל מלא. זה לא ייעוץ השקעות, והשקעה בעסק קטן עלולה לאבד את כולה.</p></div>
       </article>
       <div class="deck">${/* same sides as the drag: interested on the right, skip on the left */''}
@@ -1913,6 +1953,7 @@ function render(focusTitle) {
   layStone();
   paintScene();
   loadPhotos();
+  studyCover();
   playFilm();
   paintBell();
   if (st.step === 'feed') wireDrag();
@@ -2534,21 +2575,40 @@ async function onReleaseYear(id) {
 const ownStart = r => { const L = lookOf({ ...r, design: null }); return { color: L.look, sign: SIGN_NAMES[L.font] ? L.font : 'plain', night: false, deco: [] }; };
 function openDesign(msg = '', kind = 'ok') {
   const K = st.profile.look;
-  st.design = { tab: 'look', dirty: false, file: null, d: structuredClone((K.status === 'none' ? st.profile.row.design : K.design) ?? null) };
+  st.design = { tab: K.covers ? 'cover' : 'look', dirty: false, file: null, d: structuredClone((K.status === 'none' ? st.profile.row.design : K.design) ?? null) };
   go('design', msg, kind);
 }
 function onDesign(what) {
   const [k, v] = what.split(':'), Z = st.design; st.msg = '';
-  if (k === 'tab') Z.tab = v;
+  if (k === 'tab') { if (v !== Z.tab) Z.file = null; Z.tab = v; }
   else {
     const d = Z.d ||= ownStart(st.profile.row); Z.dirty = true;
-    if (k === 'deco') d.deco = d.deco.includes(v) ? d.deco.filter(x => x !== v) : [...d.deco, v]; else d[k] = k === 'night' ? v === 'true' : v;
+    if (k === 'cover') setCover(+v); else if (k === 'mix') [d.color, d.sign] = v.split('-');
+    else if (k === 'deco') d.deco = d.deco.includes(v) ? d.deco.filter(x => x !== v) : [...d.deco, v]; else d[k] = k === 'night' ? v === 'true' : v;
   }
-  repaint(); app.querySelector(`[data-dz="${what}"]`)?.focus({ preventScroll: true });
+  repaint(); (app.querySelector(`[data-dz="${what}"]`) || app.querySelector('[data-dz="tab:cover"]'))?.focus({ preventScroll: true });
+  if (k === 'cover') announce(+v ? 'התמונה נבחרה כתמונת הנושא.' : 'תמונת הנושא הוסרה.');
+}
+/* Puts one of the page's photos on top (0 = back to the drawing), and looks for colors that go with it. */
+function setCover(id) {
+  const Z = st.design, d = Z.d ||= ownStart(st.profile.row); Z.dirty = true; Z.match = null;
+  if (id) d.cover = { id, x: 50, y: 50 }; else delete d.cover;
+}
+/* After the cover has loaded in the editor: is it big enough, and which color sets go with it. */
+async function studyCover() {
+  const Z = st.design, img = app.querySelector('.dz .cover'), id = Z?.d?.cover?.id; if (st.step !== 'design' || Z.tab !== 'cover' || !id || !img) return;
+  try { await PHOTOS.get(String(id)); await img.decode(); } catch (e) { return; }
+  if (!img.isConnected || Z !== st.design || Z.d?.cover?.id !== id) return;
+  const small = document.getElementById('small'); if (small) small.hidden = img.naturalWidth >= 800;
+  if (Z.match) return;
+  const c = document.createElement('canvas'); c.width = 48; c.height = 32;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 48, 32); Z.match = matchColors(g.getImageData(0, 0, 48, 32).data);
+  const a = document.activeElement, mark = a?.dataset?.dz, at = a?.id; repaint();
+  (mark ? app.querySelector(`[data-dz="${mark}"]`) : at ? document.getElementById(at) : null)?.focus({ preventScroll: true });
 }
 async function onDesignSave(send) {
   const Z = st.design;
-  if (Z.file) { Z.tab = 'photos'; return fail('התמונה שנבחרה עוד לא נוספה לעמוד. כותבים מה רואים בה ולוחצים על "הוספת התמונה".', null); }
+  if (Z.file) { if (Z.tab !== 'cover') Z.tab = 'photos'; return fail('התמונה שנבחרה עוד לא נוספה לעמוד. כותבים מה רואים בה ולוחצים על כפתור ההוספה.', null); }
   setBusy(true);
   try {
     st.profile.look = await api('/api/design', 'PUT', { design: Z.d, send }); st.busy = false; Z.dirty = false;
@@ -2571,20 +2631,21 @@ async function shrink(file) {
   throw { message: 'התמונה גדולה מדי. אפשר לנסות תמונה אחרת.' };
 }
 async function onPhotoAdd(v) {
-  const Z = st.design, caption = (v.cap || '').trim();
+  const Z = st.design, caption = (v.cap || '').trim(), had = new Set(st.profile.look.photos.map(x => x.id));
   if (!Z.file) return fail('צריך לבחור תמונה.', 'ph');
   if (!caption) return fail('צריך לכתוב מה רואים בתמונה.', 'cap');
   setBusy(true);
   try {
     st.profile.look = await api('/api/photos', 'POST', { caption, data: await shrink(Z.file) }); Z.file = null; st.busy = false;
-    document.getElementById('cap').value = ''; st.msg = 'התמונה נוספה לעמוד.'; st.kind = 'ok'; repaint(); announce(st.msg);
+    if (Z.tab === 'cover') setCover(st.profile.look.photos.find(x => !had.has(x.id)).id);
+    document.getElementById('cap').value = ''; st.msg = Z.tab === 'cover' ? 'התמונה נוספה כתמונת הנושא.' : 'התמונה נוספה לעמוד.'; st.kind = 'ok'; repaint(); announce(st.msg);
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 async function onPhotoDel(id) {
   if (!confirm('להסיר את התמונה מהעמוד?')) return;
   setBusy(true);
   try {
-    st.profile.look = await api(`/api/photos/${id}/remove`, 'POST', {});
+    st.profile.look = await api(`/api/photos/${id}/remove`, 'POST', {}); if (st.design.d?.cover?.id === id) delete st.design.d.cover;
     st.busy = false; st.msg = 'התמונה הוסרה.'; st.kind = 'ok'; repaint(); announce(st.msg); document.getElementById('title')?.focus();
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
@@ -2806,6 +2867,7 @@ app.addEventListener('change', e => {
 });
 app.addEventListener('input', e => {
   if (!e.target.matches('input,select,textarea')) return;
+  if (/^at-[xy]$/.test(e.target.id)) { const c = st.design.d.cover; c[e.target.id.slice(3)] = +e.target.value; st.design.dirty = true; for (const i of app.querySelectorAll('.dz .cover, .frames img')) i.style.objectPosition = spot(c); return; }
   paintScene();
   e.target.removeAttribute('aria-invalid');
   document.getElementById(e.target.id + '-e')?.remove();

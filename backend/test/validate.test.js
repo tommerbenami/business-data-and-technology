@@ -148,6 +148,11 @@ test('the owner\'s design and photos', () => {
   assert.deepStrictEqual(V.design({ design: null, send: 'yes' }), { design: null, send: false });
   for (const bad of [undefined, 'sea', [], { ...d, color: 'red' }, { ...d, color: 'constructor' }, { ...d, sign: 1 }, { ...d, night: 'yes' }, { ...d, deco: ['cat', 'cat'] }, { ...d, deco: ['dog'] }, { ...d, deco: 'cat' }])
     assert.strictEqual(code(() => V.design({ design: bad })), 'BAD_DESIGN');
+  const cover = { id: 7, x: 50, y: 0 };
+  assert.deepStrictEqual(V.design({ design: { ...d, cover: { ...cover, src: 'x' } } }).design, { ...d, cover });
+  assert.deepStrictEqual(V.design({ design: { ...d, cover: null } }).design, d);
+  for (const bad of ['7', [], { ...cover, id: '7' }, { ...cover, id: 0 }, { ...cover, x: 101 }, { ...cover, y: -1 }, { ...cover, y: 1.5 }, { id: 7 }])
+    assert.strictEqual(code(() => V.design({ design: { ...d, cover: bad } })), 'BAD_DESIGN');
   const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(30)]).toString('base64');
   assert.deepStrictEqual(V.photo({ caption: ' המנה שלנו ', data: jpg }), { caption: 'המנה שלנו', data: jpg });
   assert.strictEqual(code(() => V.photo({ caption: '', data: jpg })), 'INVALID');
