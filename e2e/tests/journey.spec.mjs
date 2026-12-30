@@ -86,16 +86,36 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
     await biz.fitsPhone();
   });
 
+  await test.step('the bell reminds only the business about the report, one reminder at a time', async () => {
+    const REMIND = /הדוח של שנה 1/, note = who => who.page.locator('#notes').getByRole('button', { name: REMIND });
+    const later = async days => {
+      const moved = await (await biz.page.request.post('/test/age', { data: { business: SHOP, days } })).json(); expect(moved.changed).toBe(1);
+      await biz.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    };
+    const see = async text => {
+      await expect(biz.page.locator('#live')).toContainText(text);
+      await biz.page.locator('#bell').click(); await expect(note(biz)).toHaveCount(1); await expect(note(biz)).toContainText(text); await expect(note(biz)).toContainText(inv.name);
+    };
+    const close = () => biz.page.keyboard.press('Escape');
+    await biz.page.locator('#bell').click(); await expect(note(biz)).toHaveCount(0); await close(); // nothing a year ahead
+    await later(345); await see('בקרוב ייפתח'); await biz.fitsPhone(); await close();
+    await later(100); await see('המועד האחרון'); await close();
+    await later(20); await see('עדיין לא הוגש'); await close();
+    await later(-95); await see('ואפשר להגיש אותו');
+    await note(biz).click(); await biz.title('דוחות ותשלומים');
+    await inv.reload(); await inv.page.locator('#bell').click(); await expect(inv.page.locator('#notes-t')).toBeFocused(); await expect(note(inv)).toHaveCount(0); await inv.page.keyboard.press('Escape');
+  });
+
   await test.step('a year later the business sends its report', async () => {
-    const moved = await (await biz.page.request.post('/test/age', { data: { business: SHOP, days: 370 } })).json();
-    expect(moved.changed).toBe(1);
-    await biz.button('דוחות ותשלומים עם ' + inv.name).first().click(); await biz.title('דוחות ותשלומים'); await expect(biz.page.locator('#r-pre')).toBeVisible();
+    await biz.title('דוחות ותשלומים'); await expect(biz.page.locator('#r-pre')).toBeVisible();
     await biz.fitsPhone();
     await biz.page.locator('#r-file').setInputFiles(file('report.pdf'));
     await biz.page.locator('#r-pre').fill('100000'); await biz.page.locator('#r-a').fill('5000');
     await expect(biz.page.locator('#r-calc')).toContainText(money(12600)); // 12% of 105,000
     await biz.page.locator('#r-ack').check();
     await biz.confirm(biz.button('הגשת הדוח'), money(105000)); await biz.told('הדוח של שנה 1 הוגש');
+    await biz.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await biz.page.locator('#bell').click(); await expect(biz.page.locator('#notes')).not.toContainText('נפתח, ואפשר להגיש'); await biz.page.keyboard.press('Escape');
   });
 
   await test.step('the business pays the share and the team passes it to the investor', async () => {
@@ -107,7 +127,7 @@ test('from sign-up to the first yearly payment', async ({ people }) => {
   });
 
   await test.step('the investor sees it in the portfolio', async () => {
-    await inv.home(); await inv.button('תיק ההשקעות שלי').click();
+    await inv.button('תיק ההשקעות שלי').click();
     const card = inv.page.locator('.deal', { hasText: SHOP });
     await expect(card).toContainText('השקעה פעילה'); await expect(card).toContainText('1 מתוך 2');
     await expect(card.locator('.got')).toContainText(money(12600));
