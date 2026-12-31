@@ -76,7 +76,8 @@ async function me(token, uid) {
       : `/investor_documents?select=id,kind,file_name,mime_type,size_bytes,uploaded_at&investor_id=eq.${q(row.id)}`),
     // PGRST202: db/migrations/001_deal_chat.sql has not run on this database yet; the rest of the account still works.
     i ? rpc(token, 'my_interests') : rpc(token, 'business_interests').catch(e => { if (e.code === 'PGRST202') return null; throw e; }),
-    b && 'design' in b ? rpc(token, 'my_design') : null, // null until db/migrations/009_own_design.sql has run
+    // null until db/migrations/009_own_design.sql, or 013_investor_page.sql for an investor, has run
+    b && 'design' in b ? rpc(token, 'my_design') : i && 'page' in i ? rpc(token, 'my_page') : null,
   ]);
   return { role: b ? 'biz' : 'inv', row, kyc: kyc[0] || null, docs, interests, look };
 }
@@ -119,6 +120,13 @@ async function route(method, url, body, token, uid) {
   if (photo && photo[2] && method === 'POST') return rpc(token, 'remove_photo', { p_id: Number(photo[1]) });
   if (is('GET', '/api/team/designs')) return rpc(token, 'team_designs', { p_status: V.designStatus(url.searchParams.get('status')) });
   if (is('POST', '/api/team/designs')) { const r = V.designReview(body); return rpc(token, 'review_design', { p_business_id: r.id, p_version: r.version, p_approve: r.approve, p_note: r.note }); }
+  // The investor's own page (db/migrations/013_investor_page.sql). Its photo is read through /api/photos/:id.
+  if (is('PUT', '/api/page')) { const d = V.page(body); return rpc(token, 'save_page', { p_page: d.page, p_send: d.send }); }
+  if (is('POST', '/api/page/withdraw')) return rpc(token, 'withdraw_page');
+  if (is('POST', '/api/page/remove')) return rpc(token, 'remove_page');
+  if (is('POST', '/api/page/photo')) { const f = V.jpeg(body); limit('up:' + uid, UPLOADS); return rpc(token, 'upload_page_photo', { p_data: f.data }); }
+  if (is('GET', '/api/team/pages')) return rpc(token, 'team_pages', { p_status: V.designStatus(url.searchParams.get('status')) });
+  if (is('POST', '/api/team/pages')) { const r = V.designReview(body); return rpc(token, 'review_page', { p_investor_id: r.id, p_version: r.version, p_approve: r.approve, p_note: r.note }); }
   if (is('POST', '/api/submit')) return rpc(token, 'submit_for_review');
   // The bell (db/migrations/010_notifications.sql): only the caller's own notifications.
   if (is('GET', '/api/notifications')) return rpc(token, 'my_notifications');

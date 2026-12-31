@@ -142,6 +142,21 @@ test('reading notifications', () => {
   for (const bad of [null, {}, { upto: '7' }, { upto: 0 }, { upto: 1.5 }, { upto: 2 ** 60 }]) assert.strictEqual(code(() => V.upto(bad)), 'INVALID');
 });
 
+test('the investor\'s own page', () => {
+  const d = { color: 'sea', sign: 'old', scene: 'hills', icon: 'bike', night: true, about: 'גרתי בנחלאות 20 שנה', why: '', kinds: '', ask: 'איך הכול התחיל?' };
+  assert.deepStrictEqual(V.page({ page: { ...d, about: ' ' + d.about + ' ', why: null, extra: '<b>' }, send: true }), { page: d, send: true });
+  assert.deepStrictEqual(V.page({ page: { ...d, cover: { id: 7, x: 50, y: 0, src: 'x' } } }), { page: { ...d, cover: { id: 7, x: 50, y: 0 } }, send: false });
+  for (const bad of [null, 'x', { ...d, color: '#fff' }, { ...d, scene: 'url(x)' }, { ...d, icon: '<svg>' }, { ...d, sign: 1 }, { ...d, night: 'true' }, { ...d, cover: { id: 7 } }])
+    assert.strictEqual(code(() => V.page({ page: bad })), 'BAD_DESIGN');
+  for (const words of ['me@example.test', 'http://x', 'חפשו www.x', 'האתר שלי example.com', 'טלפון 050-000 0000', '(02) 000.0000'])
+    assert.strictEqual(code(() => V.page({ page: { ...d, why: words } })), 'NO_CONTACT');
+  assert.strictEqual(code(() => V.page({ page: { ...d, kinds: 'א'.repeat(301) } })), 'INVALID');
+  assert.strictEqual(code(() => V.page({ page: { ...d, about: ' ' }, send: true })), 'ABOUT_REQUIRED');
+  assert.strictEqual(V.page({ page: { ...d, about: '' } }).page.about, '');
+  assert.strictEqual(V.page({ page: { ...d, why: 'בין 1990-2010 ניהלתי חנות, 20,000 לקוחות' } }).page.why, 'בין 1990-2010 ניהלתי חנות, 20,000 לקוחות');
+  assert.strictEqual(code(() => V.jpeg({ data: Buffer.from('%PDF-').toString('base64') + '=' })), 'BAD_FILE');
+});
+
 test('the owner\'s design and photos', () => {
   const d = { color: 'sea', sign: 'old', night: true, deco: ['cat', 'lights'] };
   assert.deepStrictEqual(V.design({ design: { ...d, extra: '<b>' }, send: true }), { design: d, send: true });
