@@ -594,8 +594,22 @@ body[data-scene][data-step=chat] .chat{background:none;border:0;padding:4px 2px;
 .shot{display:grid;gap:18px}.shot h2{margin:0}.shot .full{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
 .shot figure{margin:0}.shot .full img{display:block;width:100%;height:190px;object-fit:contain;border-radius:12px;background:#EFE8EE}.shot .full figcaption{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
 .dz .done{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.dz .done .btns{margin:0 0 8px}
-@media (max-width:739px){.dz:not(.sent) .pv .in{display:none}.dz .pv{margin:0 -6px}}
-@media (min-width:740px){[data-world=biz] body[data-step=design] main{max-width:1000px}.dz{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}.dz .pv .pic{height:280px}.dz .pv{top:16px;align-self:start}.shot{grid-template-columns:300px minmax(0,1fr)}.dz.sent{grid-template-columns:minmax(0,440px)}}
+/* The investor's page (invCard): three short texts under the picture, and in the owner's list it opens under the investor's name. */
+.look .in p.wrd{margin:12px 0 0!important;overflow-wrap:anywhere}.look .wrd b{display:block}.look .wrd span{white-space:pre-line}
+.look.inv .in>.me{display:flex;align-items:flex-end;gap:12px;margin-top:-44px;position:relative}.look .me>div{min-width:0;overflow-wrap:anywhere}.look .me p{margin:0}
+.look .seal{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--l2);color:var(--l1);border:4px solid var(--l1)}.look .seal svg,.icn svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.look .seal .ico-person,.icn .ico-person{fill:currentColor;stroke:none}.pick.icn>svg{margin:10px auto 0;width:32px;height:32px}
+.look .ask1{background:var(--l4);border-radius:18px 4px 18px 18px;padding:10px 14px 12px!important}.look .ask1 span{font-weight:600;color:var(--l2)}
+.look .lead span{display:block;font-size:20px;line-height:1.45;color:var(--l2)}.look .lead.long span{font-size:17px}.look[data-font=old] .lead span{font-family:'Suez One',Rubik,serif}.look[data-font=fun] .lead span{font-family:'Playpen Sans Hebrew',Rubik,sans-serif}.look[data-font=thin] .lead span{font-family:Bellefair,Rubik,serif;font-size:1.5em}
+.look .wrd b{font-size:14px;font-weight:600;color:var(--l3)}.look div.wrd{margin:12px 0 0}.look .tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0}.look .tags li{background:var(--l4);color:var(--l2);border-radius:99px;padding:5px 13px;font-size:15px;font-weight:500;margin:0}
+.taps{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px}[data-world] main .taps button{min-height:44px;margin:0;padding:6px 14px!important;font-size:15px;font-weight:500;border:1px solid var(--field);background:var(--surface);color:var(--ink)}[data-world] main .taps button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.asbiz{color-scheme:light;background:var(--sky);color:var(--ink);border-radius:24px;padding:12px;box-shadow:0 10px 26px rgba(11,32,54,.35)}.asbiz>p{margin:0 6px 10px;font-weight:700;color:var(--on-sky)}.asbiz .deal{background:var(--surface);border:0;border-radius:20px;padding:14px}.dz .pv .asbiz .meet{max-width:230px;height:auto;aspect-ratio:300/124}
+/* Twice as wide as high at most: that is as far as the drawings reach. */
+.ipage .look .pic,.dz .pv .asbiz .pic{height:auto;aspect-ratio:2;min-height:200px}
+.dz.words .pv{position:static}
+.deal .ipage summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}.deal .ipage summary::before{content:'+';content:'+' / '';font-size:20px;line-height:1}.deal .ipage[open] summary::before{content:'−';content:'−' / ''}
+.deal .ipage .look{border-radius:18px;overflow:hidden}.deal .ipage .in{padding:14px 18px 18px}.deal .ipage .n{font-size:22px;margin:0}
+@media (max-width:739px){.dz:not(.sent,.words) .pv :is(.look:not(.inv) .in,.inv .in>:not(.me)){display:none}.dz:not(.sent,.words) .pv .inv .in{padding-block:0 10px}.dz:not(.sent,.words) .pv .asbiz .pic{min-height:0}.dz:not(.sent,.words) .asbiz{max-width:360px;margin:0 auto}.dz:not(.sent,.words) .asbiz :is(.meet,.deal>b){display:none}.dz:not(.sent,.words) .asbiz{padding:0 8px 8px}.dz:not(.sent,.words) .asbiz>p{margin:0;padding:6px;font-size:14px}.dz:not(.sent,.words) .asbiz .deal{padding:0}.dz .pv{margin:0 -6px}}
+@media (min-width:740px){:root:is([data-world=biz],[data-world=inv]) body[data-step=design] main{max-width:1000px}.dz{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}.dz .pv .pic{height:280px}.dz .pv{top:16px;align-self:start}.shot{grid-template-columns:300px minmax(0,1fr)}.dz.sent{grid-template-columns:minmax(0,440px)}}
 /* The team's screens: the investors' city runs into the business owners' bridge (.duo), over a plum of their own. */
 body[data-team]{--bg:#F4ECF1;--surface:#fff;--surface2:#F6EEF3;--ink:#2B1A38;--muted:#6A5A75;--line:#E3D3DF;--field:#8B7896;--accent:#4B2A63;--accent-ink:#fff;--accent-soft:#EEE1F0;--good:#0F5560;--good-soft:#E2F1F2;--warn:#8A3A12;--warn-soft:#FFE6D3;
  background:var(--bg);font-family:Rubik,Heebo,Arial,sans-serif;padding:0;display:block;color-scheme:light}
@@ -793,7 +807,8 @@ const DB_ERR = {
   NOT_APPROVED: 'אפשר להביע עניין אחרי שהצוות יאשר את הזהות שלך.',
   BAD_TYPE: 'אפשר להעלות רק קובץ PDF, JPG או PNG.',
   BAD_DESIGN: 'העיצוב לא נשמר. רעננו את הדף ונסו שוב.', BAD_CAPTION: 'צריך לכתוב מה רואים בתמונה, עד 40 תווים.', TOO_MANY: 'אפשר להעלות עד 6 תמונות.',
-  DESIGN_LOCKED: 'העמוד כבר נשלח לאישור. כדי לשנות אותו, מבטלים קודם את השליחה.', DESIGN_CHANGED: 'בעל העסק שינה את העמוד בינתיים. רעננו את הרשימה ובדקו שוב.',
+  NO_CONTACT: 'אי אפשר לכתוב בעמוד מייל, טלפון או קישור. אחרי התאמה מדברים בצ׳אט.', ABOUT_REQUIRED: 'כדי לשלוח, צריך לכתוב כמה מילים ב"קצת עליי".',
+  DESIGN_LOCKED: 'העמוד כבר נשלח לאישור. כדי לשנות אותו, מבטלים קודם את השליחה.', DESIGN_CHANGED: 'העמוד השתנה בינתיים. רעננו את הרשימה ובדקו שוב.',
   TOO_BIG: 'הקובץ גדול מ־4MB. אפשר לסרוק ברזולוציה נמוכה יותר או לשמור כ־PDF.',
   BAD_FILE: 'הקובץ ריק או פגום.',
   NOTE_REQUIRED: 'כשמחזירים לתיקון צריך לכתוב לבעל העסק מה לתקן.',
@@ -983,7 +998,7 @@ function dealRow(x, inv) {
     ${inv ? join(HAS_CHAT.includes(x.status)) : meet(CAN_CHAT.includes(x.status))}
     <div class="who"><div><b>${esc(x.name)}</b><span class="hint">${about.filter(Boolean).map(esc).join(' · ')}</span></div></div>
     ${terms([['סכום', money(x.amount)], ['מהרווח השנתי', Number(x.pct) + '%'], ...(x.term_years ? [['תקופה', Number(x.term_years) === 1 ? 'שנה' : Number(x.term_years) + ' שנים']] : [])])}
-    ${!inv && x.strengths ? `<p>מה מביא חוץ מכסף: ${esc(x.strengths)}</p>` : ''}
+    ${!inv && x.page ? `<details class="ipage"${x.status === 'interested' ? ' open' : ''}><summary>העמוד של ${esc(x.name)}</summary>${invCard(x, x.page)}</details>` : !inv && x.strengths ? `<p>מה מביא חוץ מכסף: ${esc(x.strengths)}</p>` : ''}
     ${!inv && x.profile_score ? `<p class="hint">שלמות פרופיל המשקיע: ${x.profile_score} מתוך 10</p>` : ''}
     <div><span class="chip">${(inv ? DEAL : DEAL_BIZ)[x.status] || esc(x.status)}</span>${n ? ` <span class="chip new">${n === 1 ? 'הודעה חדשה' : n + ' הודעות חדשות'}</span>` : ''}</div>
     ${act ? `<div class="btns">${act}</div>` : ''}</div>`;
@@ -1188,6 +1203,10 @@ function matchColors(px) {
   const rest = ['stone', 'sea', 'coal']; // when the photo has only one or two colors
   return Object.keys(S).sort((x, y) => S[y] - S[x] || rest.indexOf(y) - rest.indexOf(x)).slice(0, 3);
 }
+/* The parts that both design screens use: a choice with a picture, a group of choices, and what stays in view of a photo. */
+const dzPick = (k, v, label, body, on, cls = '') => `<button type="button" class="pick ${cls}" data-dz="${k}:${v}" aria-pressed="${on}"${label ? ` aria-label="${label}"` : ''}>${body}</button>`;
+const dzGroup = (label, cls, body) => `<div class="${cls}" role="group" aria-label="${label}">${body}</div>`;
+const sliders = c => [['y', 'למעלה או למטה', 'למעלה', 'למטה'], ['x', 'שמאלה או ימינה', 'שמאל', 'ימין']].map(([k, l, a, b]) => `<label class="slide" for="at-${k}">מה רואים בתמונה: ${l}<span dir="ltr"><span aria-hidden="true">${a}</span><input id="at-${k}" type="range" min="0" max="100" step="5" value="${Number(c[k])}"><span aria-hidden="true">${b}</span></span></label>`).join('');
 /* The small pictures on the design screen's buttons. */
 const miniShop = c => { const [wall, roof, sky] = HUES[c]; return `<svg viewBox="0 8 100 50" aria-hidden="true">` + el('M-60 0h220v70H-60z', sky) + el('M16 16h68v54H16z', wall) + el('M12 10h76v8H12z', roof) + each(7, i => el(`M${15 + i * 10} 18h10v9a5 5 0 0 1-10 0z`, i % 2 ? '#FFF9F0' : roof)) + el('M24 38h30v20H24zM62 38h15v32H62z', roof) + el('M27 41h24v14H27z', '#FFF0CC') + '</svg>'; };
 const miniDeco = k => `<svg viewBox="0 0 106 84" aria-hidden="true">` + el('M-60 0h230v84H-60z', '#E6F0EE') + (k === 'lights' ? ln('M-60 6Q53 80 170 6', '#3A2A20', 2.4) + [[16, 33], [40, 41], [66, 41], [90, 33]].map(([x, y]) => bulb(x, y, 1.2)).join('') : k === 'flags' ? ln('M-60 0Q53 56 170 0', '#7A5A3A', 2) + pennant(20, 25, 0) + pennant(53, 28, 1) + pennant(86, 25, 2) : DECO[k](51, 76, k === 'table' ? 1.3 : 1.1)) + '</svg>';
@@ -1215,8 +1234,79 @@ function bizCard(b) {
     ${t('description', '', x => `<p>${esc(x)}</p>`)}${t('strengths', '', x => `<p><b>חוזקות:</b> ${esc(x)}</p>`)}
     ${t('annual_turnover', '', x => `<p class="q">מחזור שנתי משוער: ${money(x)}</p>`)}${snaps(others(b))}</div></div>`;
 }
-/* A shop for a business and a person for an investor, like the pins on the map. */
+/* ---------- The investor's own page ----------
+   One of four drawn places or the investor's photo, colors from the same sets, a symbol, and four short texts (investors.page).
+   Owners see it only for investors who showed interest in their business, and only after the team approved it. */
+const PLACE_NAMES = { bridge: 'הגשר', roofs: 'גגות העיר', hills: 'הרים', market: 'שוק', cafe: 'בית קפה', books: 'פינת קריאה' }, MAX_WORDS = 300;
+const WORDS = { about: ['קצת עליי', 'למשל: במה אני עוסק/ת, ומה הקשר שלי לירושלים'], why: ['למה דווקא עסקים קטנים', 'מה חשוב לי בהשקעה כזאת'], kinds: ['עסקים שמעניינים אותי', 'אפשר לבחור מהרשימה או לכתוב, עם פסיק בין אחד לשני'], ask: ['שאלה ממני אליך', 'בעלי העסקים יראו אותה, ויוכלו לענות בצ׳אט אחרי ההתאמה'] };
 const FACE = { biz: '<path d="M4 9l2-5h12l2 5M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M5.5 12v8h13v-8M10 20v-5h4v5"/>', inv: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z"/>' };
+/* The symbol next to the investor's name. */
+const ICON_NAMES = { person: 'דמות', coffee: 'קפה', book: 'ספר', leaf: 'צמח', music: 'מוזיקה', paint: 'ציור', bike: 'אופניים', paw: 'חיות' };
+const ICONS = { person: FACE.inv,
+  coffee: '<path d="M4 9h13v5.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM8 2.500q-1.500 2 0 4M12.500 2.500q-1.500 2 0 4"/><path d="M17 10.500h1.500a2.500 2.500 0 0 1 0 5H17"/>',
+  book: '<path d="M12 6.500Q8.500 4 3 4.500v13.500q5.500-.5 9 2 3.500-2.500 9-2V4.500q-5.500-.5-9 2zM12 6.500V20"/>',
+  leaf: '<path d="M5 19C3 9 9 4 20 4c0 11-5 17-15 15zM4 21q4-8 10-11"/>',
+  music: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
+  paint: '<path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500-.8-1.700.3-3 2-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M7.500 12h.01M9.500 7.700h.01M14.500 7.700h.01"/>',
+  bike: '<circle cx="5.500" cy="16" r="3.700"/><circle cx="18.500" cy="16" r="3.700"/><path d="M5.500 16l4-7.500h6l3 7.500M9.500 8.500l3.500 7.500 2.500-7.500M8 6h3M15.500 8.500L14.500 5.500h2.500"/>',
+  paw: '<path d="M12 12.500c-2.500 0-5 2.500-5 5 0 3 3 2 5 2s5 1 5-2c0-2.500-2.500-5-5-5z"/><circle cx="5" cy="11" r="1.600"/><circle cx="9.300" cy="6.500" r="1.700"/><circle cx="14.700" cy="6.500" r="1.700"/><circle cx="19" cy="11" r="1.600"/>' };
+const iconSvg = k => `<svg class="ico-${k}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ICONS.person}</svg>`;
+/* Help with the words: openings to continue, and kinds of business to tap. No sums, promises or advice. */
+const OPENINGS = { about: ['ביום־יום אני ', 'הקשר שלי לירושלים הוא ', 'בזמן הפנוי אני '], why: ['חשוב לי להכיר את האנשים שמאחורי העסק.', 'אני רוצה שהשכונה תישאר חיה.', 'גדלתי ליד עסק קטן של '], ask: ['איך הכול התחיל?', 'מה הכי משמח אותך בעבודה?', 'מה הלקוחות הקבועים מבקשים?'] };
+const KINDS = ['מאפיות', 'בתי קפה', 'מסעדות', 'סדנאות', 'מלאכת יד', 'אופנה', 'ספרים', 'טיפוח', 'חנויות שכונתיות'];
+const helpWith = (k, d) => k === 'kinds' ? dzGroup('סוגי עסקים להוספה', 'taps', KINDS.map(x => `<button type="button" data-dz="kind:${x}" aria-pressed="${kindsOf(d.kinds).includes(x)}">${x}</button>`).join(''))
+  : dzGroup('רעיונות להתחלה: ' + WORDS[k][0], 'taps', OPENINGS[k].map((x, n) => `<button type="button" data-dz="open:${k}:${n}">${x.trim()}${x.endsWith(' ') ? '…' : ''}</button>`).join(''));
+const cypress = (x, y, s, c) => at(x, y, s, el('M0-74q17 34 13 62-4 12-13 12t-13-12q-4-28 13-62z', c) + ln('M0 0v8', '#6B4A2E', 4));
+const PLACES = {
+  roofs: (FRONT, d) => { const glass = d ? '#FFD97A' : '#5E7F92';
+    const house = (x, y, w, dome, far) => { const [wall, roof] = far ? ['#43577F', '#2E3F63'] : FRONT; return el(`M${x} ${y}h${w}v${330 - y}h-${w}z`, wall) + el(`M${x - 4} ${y - 7}h${w + 8}v9h-${w + 8}z`, roof) + (dome ? el(`M${x + w / 2 - 26} ${y - 7}a26 25 0 0 1 52 0z`, roof) + ln(`M${x + w / 2} ${y - 32}v-9`, roof, 3) : '')
+      + each(Math.floor((w - 12) / 30), i => el(`M${x + 14 + i * 30} ${y + 46}v-18a7 7 0 0 1 14 0v18z`, (i + x) % 3 ? glass : '#00000026')) + el(`M${x} ${y + 60}h${w}v3h-${w}z`, '#00000014'); };
+    return `<g opacity="${d ? 1 : .55}">${[[-190, 172, 84], [-90, 150, 70], [4, 166, 80], [96, 140, 66], [176, 160, 86], [276, 146, 74], [362, 168, 92], [470, 150, 100]].map(([x, y, w], i) => house(x, y, w, i % 3 === 1, d)).join('')}</g>`
+      + cypress(60, 262, 1.1, '#2F6B4E') + cypress(334, 256, 1.3, '#2F6B4E') + [[-200, 226, 120, 0], [-70, 212, 104, 1], [82, 222, 112, 0], [206, 204, 100, 1], [352, 224, 116, 0], [478, 210, 112, 1]].map(a => house(...a)).join('')
+      + at(120, 215, 1, el('M-10 0v-22h20v22z', '#F2EFE9') + ln('M-7 0v6M7 0v6', '#8A8A8A', 3)); },
+  hills: ([wall, roof], d) => el(WIDE + '212q90-70 190-34t180-22 160 6 260 30v140h-790z', d ? '#4A6385' : '#A9C3B4') + el(WIDE + '246q130-60 270-18t250-20 270 30v100h-790z', d ? '#38526F' : '#7FA68B') + el(WIDE + '280q160-40 330-6t460-12v70h-790z', d ? '#28405A' : '#4F8063')
+      + el('M168 330q8-34 34-46t6-30q-18-12 6-26l7 3q-15 11 7 24 20 18-12 34-20 14-18 41z', wall) + cypress(56, 268, 1, d ? '#1D4238' : '#2F6B4E') + cypress(84, 274, .8, d ? '#1D4238' : '#2F6B4E') + cypress(-80, 262, 1, d ? '#1D4238' : '#2F6B4E') + cypress(486, 264, 1.1, d ? '#1D4238' : '#2F6B4E')
+      + at(292, 246, 1, el('M-34 0v-34h68v34z', wall) + el('M-42-32l42-26 42 26z', roof) + el('M-7 0v-20h14v20z', roof) + el('M-26-24h12v11h-12zM14-24h12v11h-12z', d ? '#FFD97A' : '#5E7F92'))
+      + bush(344, 250, 13, d ? '#2C5A49' : '#3E9466') + bush(236, 256, 11, d ? '#2C5A49' : '#3E9466') + bush(130, 304, 15, d ? '#2C5A49' : '#2F7A52'),
+  /* The owners' own bridge at sunrise, the picture of their side of the site. In the evening without its sun, under a blue shade. */
+  bridge: (H, d) => { const b = scene('biz').replace(/class="scene bridge" viewBox="[^"]*" preserveAspectRatio="[^"]*"/, 'x="-50" y="40" width="480" height="288" viewBox="0 0 600 360" overflow="visible"');
+    return `<g data-p="3">${d ? b.replace(/<g class="sun">.*?<\/g>/s, '') : b}</g>`
+      + (d ? el(WIDE + '-300h790v630h-790z', '#14264A90') + dot(318, 62, 17, '#FFF0C4') + dot(310, 57, 15, '#172A4D') : ''); },
+  cafe: ([wall, roof], d) => { const glass = d ? '#FFD97A' : '#5E7F92', wood = '#8A5A38';
+    const table = (x, c) => at(x, 288, 1, el('M-30-44h60v6h-60z', wood) + ln('M0-38v38M-14 0h28', '#3A2A20', 4) + [-1, 1].map(s => ln(`M${s * 52}-62q${-s * 4} 24 0 32M${s * 52}-30h${-s * 20}M${s * 50}-30v30M${s * 33}-30v30`, c, 4.5)).join('') + el('M-9-58h16v10q0 4-4 4h-8q-4 0-4-4z', '#FFFDF7') + ln('M7-55q7 0 6 5t-6 3', '#FFFDF7', 2.5) + ln('M-1-63q-4-5 0-10', d ? '#ffffff80' : '#7A6A5C80', 2));
+    return el(WIDE + '70h790v260h-790z', wall) + el(WIDE + '62h790v10h-790z', roof) + [-172, 24, 220, 416].map((x, n) => el(`M${x} 118h146v104h-146z`, roof) + el(`M${x + 7} 125h132v90h-132z`, glass) + el(`M${x + 70} 125h6v90h-6z`, roof) + el(`M${x + 14} 186h50v5h-50zM${x + 82} 186h50v5h-50z`, '#ffffff70') + each(3, i => el(`M${x + 18 + i * 15} 186v-12h9v12zM${x + 86 + i * 15} 186v-12h9v12z`, '#ffffff90'))
+        + each(6, i => el(`M${x - 8 + i * 27} 100h27v20a13.5 11 0 0 1-27 0z`, i % 2 ? '#FFF9F0' : n % 2 ? '#2F7A72' : roof))).join('')
+      + el(WIDE + '268h790v62h-790z', d ? '#3B4766' : '#CDB79C') + [-6, 194, 392].map(x => at(x, 270, 1, el('M-13 0l-3-24h32l-3 24z', '#B5603A') + bush(0, -32, 13, d ? '#2C5A49' : '#3E9466'))).join('') + [-100, 96, 292, 490].map(x => table(x, roof)).join('')
+      + (d ? each(12, i => bulb(-170 + i * 64, 88, .8)) : ''); },
+  books: ([wall, roof], d) => { const inks = [roof, '#2F7A72', '#E9B44C', '#FFFDF7', '#5C6F9C', '#C96F4A'], wood = '#8A5A38';
+    const shelf = (x, y, w, s) => el(`M${x} ${y}h${w}v7h-${w}z`, wood) + each(Math.floor(w / 13), i => (i * 7 + s) % 9 === 0 ? '' : el(`M${x + 4 + i * 13} ${y}v-${32 + (i * 5 + s * 3) % 14}h11v${32 + (i * 5 + s * 3) % 14}z`, inks[(i * 5 + s) % 6]));
+    return el(WIDE + '-300h790v620h-790z', wall) + (d ? el(WIDE + '-300h790v620h-790z', '#1C2F5233') : '') + [-190, 18, 398].map((x, n) => el(`M${x - 8} 34h184v240h-184z`, '#6B4A2E') + el(`M${x} 42h168v224h-168z`, '#5A3C24') + [96, 152, 208, 264].map((y, i) => shelf(x, y, 168, n * 3 + i)).join('')).join('')
+      + el('M222 40h140v112h-140z', roof) + el('M230 48h124v96h-124z', d ? '#1C2F52' : '#ffffffa0') + (d ? dot(322, 74, 12, '#FFF0C4') + dot(262, 72, 2, '#fff') + dot(286, 104, 2, '#fff') : dot(322, 76, 14, '#FFE08A')) + el('M289 48h6v96h-6z', roof)
+      + el(WIDE + '274h790v60h-790z', '#A9744B') + el('M170 292h200q0 14-20 14h-160q-20 0-20-14z', '#00000018')
+      + el('M236 208q0-24 24-24h42q24 0 24 24v56h-90z', roof) + el('M222 232q0-12 12-12t12 12v24h70v-24q0-12 12-12t12 12v52h-118z', roof) + el('M244 244h74v16h-74z', '#ffffff40') + ln('M232 284v10M330 284v10', '#3A2A20', 5) + at(281, 240, 1, el('M-20-12q10-5 20 1 10-6 20-1v14q-10-5-20 1-10-6-20-1z', '#FFFDF7') + ln('M0-11v14', '#0003', 1.500))
+      + at(362, 292, 1, ln('M0 0v-118M-12 0h24', '#3A2A20', 4) + el('M-22-112l10-28h24l10 28z', d ? '#FFE08A' : '#2F7A72')) + (d ? dot(362, 172, 52, '#FFE08A30') : ''); },
+  market: ([wall, roof], d) => el(WIDE + '120h790v210h-790z', d ? '#4A4F6B' : '#E3CFB0') + each(9, i => el(`M${-170 + i * 88} 214v-46a26 26 0 0 1 52 0v46z`, d ? '#33385280' : '#C7AC8480')) + el(WIDE + '288h790v44h-790z', d ? '#3B4766' : '#CDB79C')
+      + [-186, 4, 208, 412].map((x, n) => { const c = n % 2 ? '#2F7A72' : roof; return ln(`M${x + 6} 150v138M${x + 164} 150v138`, '#6B4A2E', 5) + el(`M${x} 124h170l8 28h-186z`, c) + each(6, i => el(`M${x - 8 + i * 31} 152h31v12a15.5 13 0 0 1-31 0z`, i % 2 ? '#FFF9F0' : c)) + el(`M${x + 4} 236h162v52H${x + 4}z`, wall) + el(`M${x} 228h170v10H${x}z`, '#8A5A38')
+        + each(3, i => el(`M${x + 12 + i * 51} 228l-4-20h50l-4 20z`, '#A9744B') + each(4, j => dot(x + 17 + i * 51 + j * 10.5, 206 - (j % 3 ? 4 : 0), 7.5, [['#D9432F', '#E98A2B', '#5C9E3F'], ['#B8672A', '#F2C14E', '#8C2447']][n % 2][i]))) + (d ? bulb(x + 85, 182, 1.2) : ''); }).join('')
+      + ln('M-200 96Q-60 122 90 104T330 100T590 92', '#3A2A20', 2) + each(12, i => bulb(-170 + i * 64, 108, d ? 1 : .6)) };
+function placeArt(p) {
+  const H = HUES[p.color], sky = p.night ? '#1C2F52' : H[2];
+  return `<svg class="pic" viewBox="0 0 390 320" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` + el(WIDE + '-300h790v620h-790z', sky) + (p.night ? (p.scene === 'bridge' ? '' : dot(318, 92, 17, '#FFF0C4') + dot(310, 87, 15, sky)) + [[24, 84], [70, 104], [140, 78], [206, 98], [262, 76], [368, 112], [-60, 90], [440, 84], [110, 40], [230, 30]].map(([x, y]) => dot(x, y, 1.8, '#fff')).join('') : p.scene === 'bridge' ? '' : dot(316, 94, 22, '#ffffffb0')) + PLACES[p.scene](H, p.night) + '</svg>';
+}
+const pageStart = () => ({ color: 'stone', sign: 'plain', scene: 'bridge', icon: 'person', night: false, about: '', why: '', kinds: '', ask: '' });
+/* An investor as owners see them. empty: also say what is still missing (on the investor's own screen). */
+const kindsOf = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean), chips = l => l.every(x => x.length <= 28);
+const says = (p, empty) => Object.entries(WORDS).map(([k, [l]]) => { const x = p[k].trim(), kinds = k === 'kinds' && kindsOf(x);
+  return !x ? empty && k === 'about' ? `<p class="wrd"><b>${l}</b><i>כמה מילים עליך</i></p>` : ''
+    : kinds && chips(kinds) ? `<div class="wrd"><b>${l}</b><ul class="tags">${kinds.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>`
+    : `<p class="wrd${k === 'ask' ? ' ask1' : ''}${k === 'about' ? ' lead' + (x.length > 120 ? ' long' : '') : ''}"><b>${l}</b><span>${esc(x)}</span></p>`; }).join('');
+function invCard(r, p, photos = p.cover ? [{ id: p.cover.id, caption: '' }] : [], empty = false) {
+  const name = String(r.name || '').trim();
+  return `<div class="look inv" data-look="${esc(p.color)}" data-font="${esc(p.sign)}"><div class="art-box">${coverImg({ design: p, photos }) || placeArt(p)}</div><div class="in">
+    <div class="me"><span class="seal" aria-hidden="true">${iconSvg(p.icon)}</span><div><p class="n">${esc(name)}</p>${r.neighborhood ? `<p class="q">${esc(r.neighborhood)}</p>` : ''}</div></div>
+    <div class="says">${says(p, empty)}</div>${r.strengths ? `<p class="wrd"><b>מה אפשר לקבל ממני מעבר לכסף</b><span>${esc(r.strengths)}</span></p>` : ''}</div></div>`;
+}
+/* A shop for a business and a person for an investor, like the pins on the map. */
 const avatar = role => `<span class="av" aria-hidden="true"><svg viewBox="0 0 24 24">${FACE[role]}</svg></span>`;
 const otherSide = () => st.profile.role === 'inv' ? 'biz' : 'inv';
 const terms = rows => `<div class="terms">${rows.map(([k, v]) => `<div><span>${k}</span> <b>${v}</b></div>`).join('')}</div>`;
@@ -1567,22 +1657,25 @@ const VIEWS = {
         ${list.length ? `<div class="list">${list.map(x => dealRow(x, inv)).join('')}</div>` : '<p>עוד אין משקיעים שהביעו עניין. הם יופיעו כאן.</p>'}
         <div class="btns"><button id="reload" type="button" class="small">רענון הרשימה</button></div></section>` : '';
     const left = todo + interests, edit = '<div class="btns"><button id="edit" type="button">עריכת הפרופיל</button></div>';
-    const details = inv ? `<section class="panel" aria-labelledby="mine-t"><h2 id="mine-t">הפרופיל שלי</h2>${scoreBox(r, true)}${dl(invRows(r))}
-      ${edit}</section>`
+    const K = p.look, details = inv ? `<section class="panel" aria-labelledby="mine-t"><h2 id="mine-t">הפרופיל שלי</h2>${scoreBox(r, true)}${dl(invRows(r))}
+      ${edit}</section>${K ? `<section class="panel" aria-labelledby="page-t"><h2 id="page-t">העמוד שלי</h2>
+        <p>${K.status === 'pending' ? 'העמוד מחכה לאישור הצוות.' + (K.live ? ' עד אז בעלי העסקים רואים את העמוד הקודם.' : '') : K.live ? 'העמוד אושר. רואים אותו רק בעלי עסקים שהבעת בהם עניין.' : 'תמונה, צבעים וכמה מילים עליך. רואים אותו רק בעלי עסקים שהבעת בהם עניין, אחרי אישור הצוות.'}</p>
+        ${K.status === 'rejected' ? `<div class="box warn"><b>הצוות החזיר את העמוד לתיקון:</b> ${esc(K.note)}</div>` : ''}
+        <div class="btns"><button id="design" type="button">${K.status === 'none' ? 'יצירת העמוד שלי' : 'עיצוב העמוד שלי'}</button></div></section>` : ''}`
       : `<section class="panel pv${left ? '' : ' wide'}" aria-labelledby="mine-t"><h2 id="mine-t">כך המשקיעים ${s === 'approved' ? 'רואים' : 'יראו'} את העסק</h2>${scoreBox(r, false)}<div class="c">${bizCard({ ...r, photos: p.look?.photos.filter(x => x.live) })}</div>
         ${p.look?.status === 'pending' ? '<p class="note">העיצוב החדש מחכה לאישור הצוות. עד אז המשקיעים רואים את העמוד שכאן.</p>' : p.look?.status === 'rejected' ? `<div class="box warn"><b>הצוות החזיר את העיצוב לתיקון:</b> ${esc(p.look.note)}</div>` : ''}
         ${p.look ? `<div class="btns">${editable() ? '<button id="edit" type="button">עריכת הפרופיל</button>' : ''}<button id="design" type="button">עיצוב העמוד</button></div>` : editable() ? edit : ''}</section>`;
-    return `${head}${step ? `<div class="panel">${steps(step)}</div>` : ''}${status}${left ? `<div class="cols"><div>${left}</div>${details}</div>` : details}${who()}`;
+    return `${head}${step ? `<div class="panel">${steps(step)}</div>` : ''}${status}${left ? `<div class="cols"><div>${left}</div>${inv ? `<div>${details}</div>` : details}</div>` : details}${who()}`;
   },
 
   /* The owner's own design: the page as investors see it on top, and three tabs that change it.
      The owner sends the finished page once, and the team approves all of it together. */
-  design: () => { const Z = st.design, p = st.profile, K = p.look, d = Z.d, photos = K.photos.filter(x => !x.removed), page = `<div class="pv"><div class="c">${bizCard({ ...p.row, design: d, photos })}</div></div>`;
+  design: () => { if (st.profile.role === 'inv') return VIEWS.mypage();
+    const Z = st.design, p = st.profile, K = p.look, d = Z.d, photos = K.photos.filter(x => !x.removed), page = `<div class="pv"><div class="c">${bizCard({ ...p.row, design: d, photos })}</div></div>`;
     const head = `<h1 id="title" tabindex="-1">העיצוב של העמוד שלי</h1>${msgHtml()}`, foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button></div>${who()}`;
     if (K.status === 'pending') return `${head}<div class="box"><b>העמוד נשלח לאישור הצוות</b> ב־${when(K.submitted_at)}. עד האישור, המשקיעים ממשיכים לראות את העמוד הקודם.</div>
       <div class="dz sent">${page}</div><div class="btns"><button id="design-back" type="button" ${st.busy ? 'disabled' : ''}>ביטול השליחה וחזרה לעריכה</button></div>${foot}`;
-    const pick = (k, v, label, body, on, cls = '') => `<button type="button" class="pick ${cls}" data-dz="${k}:${v}" aria-pressed="${on}"${label ? ` aria-label="${label}"` : ''}>${body}</button>`;
-    const group = (label, cls, body) => `<div class="${cls}" role="group" aria-label="${label}">${body}</div>`;
+    const pick = dzPick, group = dzGroup;
     const cover = coverOf({ design: d, photos }), adding = `<form id="f" novalidate>
           <label for="ph">${Z.file ? 'תמונה אחרת' : 'בחירת תמונה'}<input id="ph" type="file" accept="image/*"></label>${Z.file ? `<p class="hint">נבחרה: <bdi>${esc(Z.file.name)}</bdi></p>` : ''}
           ${field('cap', 'מה רואים בתמונה?', 'text', { req: 1, hint: Z.tab === 'cover' ? 'עד 40 תווים. מוקרא למי שלא רואה את התמונה.' : 'עד 40 תווים. מופיע מתחת לתמונה.', attrs: 'maxlength="40"' })}
@@ -1591,7 +1684,7 @@ const VIEWS = {
     const tab = Z.tab === 'cover' ? `<h2>תמונת הנושא</h2>
         ${cover ? `<p class="hint">התמונה מופיעה בראש העמוד, במקום הציור של החנות.</p><p class="box warn" id="small" hidden>התמונה קטנה, ועלולה להיראות מטושטשת. כדאי להחליף לתמונה ברוחב 1200 פיקסלים.</p>
           <div class="frames"><figure>${photoImg(cover.id).replace('<img ', `<img class="wideshot" style="object-position:${spot(d.cover)}" `)}<figcaption>במחשב</figcaption></figure><figure>${photoImg(cover.id).replace('<img ', `<img class="phoneshot" style="object-position:${spot(d.cover)}" `)}<figcaption>בטלפון</figcaption></figure></div>
-          ${[['y', 'למעלה או למטה', 'למעלה', 'למטה'], ['x', 'שמאלה או ימינה', 'שמאל', 'ימין']].map(([k, l, a, b]) => `<label class="slide" for="at-${k}">מה רואים בתמונה: ${l}<span dir="ltr"><span aria-hidden="true">${a}</span><input id="at-${k}" type="range" min="0" max="100" step="5" value="${Number(d.cover[k])}"><span aria-hidden="true">${b}</span></span></label>`).join('')}
+          ${sliders(d.cover)}
           <h2>עיצובים שמתאימים לתמונה</h2>${group('עיצובים שמתאימים לתמונה', 'picks', (Z.match || []).map((c, n) => { const s = ['plain', 'fun', 'thin'][n]; return pick('mix', `${c}-${s}`, `${COLOR_NAMES[c]}, כתב ${SIGN_NAMES[s]}`, `<span class="look mix" data-look="${c}" data-font="${s}">${photoImg(cover.id)}<b class="n">${esc(p.row.name)}</b><span>${COLOR_NAMES[c]}</span></span>`, d.color === c && d.sign === s); }).join('') || '<p class="hint">מחפשים צבעים מתאימים…</p>')}
           <button type="button" class="link" data-dz="cover:0">הסרת תמונת הנושא וחזרה לציור</button>`
         : '<p>תמונה רחבה בראש העמוד, במקום הציור של החנות: העסק, המוצרים או אתם בעבודה.</p>'}
@@ -1618,6 +1711,35 @@ const VIEWS = {
         ${Z.tab === 'look' ? `<p class="hint">${d ? '<button id="design-auto" class="link" type="button">חזרה לעיצוב האוטומטי</button>' : 'עכשיו מוצג העיצוב האוטומטי, לפי הפרופיל. בחירה כאן מחליפה אותו.'}</p>` : ''}
         <div class="done"><div class="btns"><button id="design-send" class="pri" type="button" ${st.busy ? 'disabled' : ''}>סיימתי, לשלוח לאישור</button><button id="design-save" type="button" ${st.busy ? 'disabled' : ''}>שמירת טיוטה</button></div>
         <p class="hint">הצוות מאשר את כל העמוד בפעם אחת. עד אז המשקיעים רואים את העמוד הקודם.</p></div>
+      </div></div>${foot}`; },
+
+  /* The investor's own page, on the same screen as the owner's design (st.design): the page itself, and three tabs that change it. */
+  mypage: () => { const Z = st.design, p = st.profile, K = p.look, d = Z.d, page = `<div class="pv"><div class="w-biz asbiz"><p>כך זה נראה אצל בעלי העסק</p><div class="deal">${meet(false)}<b>${esc(p.row.name)}</b><div class="ipage">${invCard(p.row, d, K.photos, true)}</div></div></div></div>`;
+    const head = `<h1 id="title" tabindex="-1">העמוד שלי</h1>${msgHtml()}`, gone = K.status !== 'none' || K.live ? `<button id="page-remove" class="link" type="button" ${st.busy ? 'disabled' : ''}>מחיקת העמוד</button>` : '';
+    const foot = `<div class="row"><button class="link" data-go="home">חזרה לחשבון</button>${gone}</div>${who()}`;
+    if (K.status === 'pending') return `${head}<div class="box"><b>העמוד נשלח לאישור הצוות</b> ב־${when(K.submitted_at)}.${K.live ? ' עד האישור, בעלי העסקים ממשיכים לראות את העמוד הקודם.' : ''}</div>
+      <div class="dz sent">${page}</div><div class="btns"><button id="design-back" type="button" ${st.busy ? 'disabled' : ''}>ביטול השליחה וחזרה לעריכה</button></div>${foot}`;
+    const cover = coverOf({ design: d, photos: K.photos }), spare = K.photos.filter(x => x !== cover);
+    const tab = Z.tab === 'cover' ? `<div class="hd"><h2>תמונת הרקע</h2>${dzGroup('שעת היום', 'seg2', [[false, 'יום'], [true, 'ערב']].map(([v, l]) => `<button type="button" data-dz="night:${v}" aria-pressed="${d.night === v}">${l}</button>`).join(''))}</div>
+        ${dzGroup('ציורים', 'picks two2', Object.entries(PLACE_NAMES).map(([k, l]) => dzPick('scene', k, '', `${placeArt({ ...d, scene: k }).replace('class="pic"', '')}<span>${l}</span>`, !cover && d.scene === k)).join(''))}
+        <h2>${cover ? 'התמונה שלי' : 'או תמונה משלי'}</h2>
+        ${cover ? `<p class="box warn" id="small" hidden>התמונה קטנה, ועלולה להיראות מטושטשת. כדאי להחליף לתמונה ברוחב 1200 פיקסלים.</p>${sliders(d.cover)}
+          <button type="button" class="link" data-dz="cover:0">הסרת התמונה וחזרה לציור</button>` : ''}
+        ${spare.length ? dzGroup('תמונות שהעליתי', 'picks', spare.map(x => dzPick('cover', x.id, 'שימוש בתמונה שהעליתי', photoImg(x.id), false, 'shotpick')).join('')) : ''}
+        <label for="mine">${K.photos.length ? 'תמונה אחרת' : 'בחירת תמונה'}<input id="mine" type="file" accept="image/*" ${st.busy ? 'disabled' : ''}></label>${st.busy ? '<p class="hint" role="status">מעלים…</p>' : ''}
+        <p class="note">אפשר נוף, תחביב או תמונה שלך. בלי מסמכים, פרטי קשר או אנשים שלא הסכימו להצטלם.</p>`
+      : Z.tab === 'look' ? `<h2>הצבעים</h2>${dzGroup('צבעים', 'picks four', Object.entries(COLOR_NAMES).map(([c, l]) => dzPick('color', c, '', `${placeArt({ ...d, color: c }).replace('class="pic"', '')}<span>${l}</span>`, d.color === c)).join(''))}
+        ${cover ? `<p class="hint">כשיש תמונה, הצבעים משנים את הכרטיס שמתחתיה.</p>${Z.match ? `<p class="hint">מתאימים לתמונה: ${Z.match.map(c => COLOR_NAMES[c]).join(', ')}.</p>` : ''}` : ''}
+        <h2>סגנון הכתב</h2>${dzGroup('סגנון הכתב', 'picks two2', Object.entries(SIGN_NAMES).map(([f, l]) => dzPick('sign', f, `כתב ${l}`, `<bdi class="f-${f}">${esc(p.row.name)}</bdi>`, d.sign === f, 'sign')).join(''))}
+        <h2>הסמל ליד השם</h2>${dzGroup('הסמל ליד השם', 'picks four', Object.entries(ICON_NAMES).map(([k, l]) => dzPick('icon', k, '', `${iconSvg(k)}<span>${l}</span>`, d.icon === k, 'icn')).join(''))}`
+      : `<h2>כמה מילים</h2>${Object.entries(WORDS).map(([k, [l, hint]]) => area('w-' + k, l, { req: k === 'about', hint, val: d[k], attrs: `maxlength="${MAX_WORDS}"` }) + helpWith(k, d)).join('')}
+        <p class="note">בלי סכומים, הבטחות, מייל, טלפון או קישורים. אחרי התאמה מדברים בצ׳אט.</p>`;
+    return `${head}<p>העמוד הזה הוא בשביל בעלי העסקים שהבעת בהם עניין. ככה הם יכירו אותך, לפני שהם עונים.</p>${K.status === 'rejected' ? `<div class="box warn"><b>הצוות החזיר את העמוד לתיקון:</b> ${esc(K.note)}</div>` : ''}
+      <div class="dz${Z.tab === 'words' ? ' words' : ''}">${page}
+      <div class="ctl">${dzGroup('מה משנים', 'seg2 wide3', [['cover', 'רקע'], ['look', 'צבע וסמל'], ['words', 'קצת עליי']].map(([k, l]) => `<button type="button" data-dz="tab:${k}" aria-pressed="${Z.tab === k}">${l}</button>`).join(''))}
+        ${tab}
+        <div class="done"><div class="btns"><button id="design-send" class="pri" type="button" ${st.busy ? 'disabled' : ''}>סיימתי, לשלוח לאישור</button><button id="design-save" type="button" ${st.busy ? 'disabled' : ''}>שמירת טיוטה</button></div>
+        <p class="hint">הצוות מאשר את כל העמוד בפעם אחת, ורק אז רואים אותו.</p></div>
       </div></div>${foot}`; },
 
   /* Chat with the other side of one deal. It opens once the business owner approves the investor.
@@ -1800,25 +1922,25 @@ const VIEWS = {
 
   /* The team's review screen, for businesses and investors. The database checks the team role again on every call. */
   team: () => { const T = st.team, inv = T.who === 'inv';
-    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות'], ['year', 'תשלומים שנתיים'], ['audit', 'בדיקות רו״ח'], ['design', 'עיצובים']].map(([w, l]) =>
+    const whoTabs = `<div class="tabs" role="group" aria-label="מה בודקים">${[['biz', 'עסקים'], ['inv', 'משקיעים'], ['pay', 'כספים בנאמנות'], ['year', 'תשלומים שנתיים'], ['audit', 'בדיקות רו״ח'], ['design', 'עיצובים'], ['page', 'עמודי משקיעים']].map(([w, l]) =>
       `<button type="button" class="small" data-who="${w}" aria-pressed="${T.who === w}">${l}</button>`).join('')}</div>`;
     /* Designed pages: the team sees each one whole, as investors will, with its photos in full, and decides once (review_design). */
-    if (T.who === 'design') return `
+    if (['design', 'page'].includes(T.who)) { const mine = T.who === 'page'; return `
     <p class="brand">MiniVest · צוות</p>
-    <h1 id="title" tabindex="-1">עיצובים של עסקים</h1>
+    <h1 id="title" tabindex="-1">${mine ? 'עמודים של משקיעים' : 'עיצובים של עסקים'}</h1>
     ${msgHtml()}${whoTabs}
     <div class="tabs" role="group" aria-label="סינון לפי סטטוס">${Object.entries(DESIGN_ST).map(([t, l]) =>
       `<button type="button" class="small" data-tab="${t}" aria-pressed="${T.tab === t}">${l}</button>`).join('')}</div>
-    ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map((x, n) => `<section class="deal shot" aria-labelledby="dn-${n}"><div class="pv"><div class="c">${bizCard(x)}</div></div>
+    ${st.busy ? '<p role="status">טוענים…</p>' : T.list.length ? `<div class="list">${T.list.map((x, n) => `<section class="deal shot" aria-labelledby="dn-${n}"><div class="pv"><div class="c">${mine ? invCard(x, x.page) : bizCard(x)}</div></div>
       <div><h2 id="dn-${n}">${esc(x.name)}</h2><p class="hint">נשלח ב־${when(x.submitted_at)}</p>
-      ${x.photos ? `<div class="full">${x.photos.map(f => `<figure>${photoImg(f.id)}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : '<p>אין תמונות בעמוד.</p>'}
+      ${x.photos ? `<div class="full">${x.photos.map(f => `<figure>${photoImg(f.id)}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : mine && x.page.cover ? `<div class="full"><figure>${photoImg(x.page.cover.id, 'התמונה המלאה')}</figure></div>` : '<p>אין תמונות בעמוד.</p>'}
       ${x.note ? `<div class="box">הערת הצוות: ${esc(x.note)}</div>` : ''}
-      ${T.tab === 'pending' ? `${area('dr-' + n, 'הערה לבעל העסק', { hint: 'חובה רק כשמחזירים לתיקון.', attrs: 'maxlength="500"' })}
+      ${T.tab === 'pending' ? `${area('dr-' + n, mine ? 'הערה למשקיע' : 'הערה לבעל העסק', { hint: 'חובה רק כשמחזירים לתיקון.', attrs: 'maxlength="500"' })}
         <div class="btns"><button class="pri" type="button" data-design-ok="${n}">אישור העמוד<span class="sr-only"> של ${esc(x.name)}</span></button>
         <button class="danger" type="button" data-design-no="${n}">החזרה לתיקון<span class="sr-only"> של ${esc(x.name)}</span></button></div>` : ''}</div></section>`).join('')}</div>`
-      : `<p>אין עיצובים בסטטוס "${DESIGN_ST[T.tab]}".</p>`}
+      : `<p>אין ${mine ? 'עמודים' : 'עיצובים'} בסטטוס "${DESIGN_ST[T.tab]}".</p>`}
     <div class="btns"><button id="refresh" type="button" class="small">רענון</button></div>
-    ${who()}`;
+    ${who()}`; }
     /* The team as the trustee: deposits the provider holds, and releasing them to the business (release_funds). */
     if (T.who === 'pay') return `
     <p class="brand">MiniVest · צוות</p>
@@ -1998,7 +2120,7 @@ function fail(msg, focusId) {
 }
 /* Re-render without losing what the user typed. File inputs cannot be refilled, and do not need to be: files upload on selection. */
 const keep = () => Object.fromEntries([...app.querySelectorAll('input:not([type=file]),select,textarea')].map(i => [i.id, i.type === 'checkbox' ? i.checked : i.value]));
-const restore = v => { for (const k in v) { const el = document.getElementById(k); if (!el) continue; if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } };
+const restore = v => { for (const k in v) { const el = document.getElementById(k); if (!el || k.startsWith('at-')) continue; if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } };
 function repaint() { const vals = keep(); render(false); restore(vals); paintScene(); }
 function setBusy(b) { st.busy = b; repaint(); }
 
@@ -2104,11 +2226,13 @@ async function save(table, row) {
     const res = [await api(`/api/profile/${table === 'businesses' ? 'biz' : 'inv'}`, 'PUT', row)];
     if (!res?.[0]) throw { message: editable() || table === 'investors' ? 'השמירה נכשלה. נסו שוב.' : DB_ERR.LOCKED };
     st.busy = false; st.editing = false;
+    /* A new profile has no page yet, as my_design() and my_page() would say; without their migration there is none at all. */
+    const look = st.profile?.look || ((table === 'businesses' ? 'design' : 'page') in res[0] ? { design: null, status: 'none', version: 0, covers: true, photos: [] } : null);
     if (table === 'businesses') {
-      st.profile = { role: 'biz', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0] };
+      st.profile = { role: 'biz', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0], look };
       return isNew ? go('docs', 'הפרופיל נשמר. נשארו פרטי זיהוי ומסמכים.', 'ok') : go('home', 'הפרופיל נשמר.', 'ok');
     }
-    st.profile = { role: 'inv', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0] };
+    st.profile = { role: 'inv', kyc: st.profile?.kyc || null, docs: st.profile?.docs || [], interests: st.profile?.interests || [], row: res[0], look };
     isNew ? go('docs', 'הפרופיל נשמר. נשאר לאמת את הזהות.', 'ok') : go('home', 'הפרופיל נשמר.', 'ok');
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
@@ -2575,19 +2699,29 @@ async function onReleaseYear(id) {
 const ownStart = r => { const L = lookOf({ ...r, design: null }); return { color: L.look, sign: SIGN_NAMES[L.font] ? L.font : 'plain', night: false, deco: [] }; };
 function openDesign(msg = '', kind = 'ok') {
   const K = st.profile.look;
-  st.design = { tab: K.covers ? 'cover' : 'look', dirty: false, file: null, d: structuredClone((K.status === 'none' ? st.profile.row.design : K.design) ?? null) };
+  st.design = st.profile.role === 'inv' ? { tab: 'cover', dirty: false, file: null, d: structuredClone(K.design || pageStart()) } : { tab: K.covers ? 'cover' : 'look', dirty: false, file: null, d: structuredClone((K.status === 'none' ? st.profile.row.design : K.design) ?? null) };
   go('design', msg, kind);
 }
 function onDesign(what) {
-  const [k, v] = what.split(':'), Z = st.design; st.msg = '';
-  if (k === 'tab') { if (v !== Z.tab) Z.file = null; Z.tab = v; }
+  const [k, v, n] = what.split(':'), Z = st.design; st.msg = '';
+  if (k === 'open') { // adds an opening at the end of the field and leaves the cursor there
+    const was = Z.d[v].trimEnd(), next = (was ? was + '\n' : '') + OPENINGS[v][n]; if (next.length > MAX_WORDS) return announce('אין מקום לעוד טקסט.');
+    if (!was.includes(OPENINGS[v][n].trim())) { Z.d[v] = next; Z.dirty = true; } repaint();
+    const f = document.getElementById('w-' + v); f.value = Z.d[v]; f.focus(); return f.setSelectionRange(f.value.length, f.value.length); // repaint() kept the old text in the field
+  }
+  if (k === 'kind') {
+    const now = kindsOf(Z.d.kinds), next = (now.includes(v) ? now.filter(x => x !== v) : [...now, v]).join(', '); if (next.length > MAX_WORDS) return announce('אין מקום לעוד טקסט.');
+    Z.d.kinds = next; Z.dirty = true;
+  } else if (k === 'tab') { if (v !== Z.tab) Z.file = null; Z.tab = v; }
   else {
     const d = Z.d ||= ownStart(st.profile.row); Z.dirty = true;
+    if (k === 'scene') delete d.cover;
     if (k === 'cover') setCover(+v); else if (k === 'mix') [d.color, d.sign] = v.split('-');
     else if (k === 'deco') d.deco = d.deco.includes(v) ? d.deco.filter(x => x !== v) : [...d.deco, v]; else d[k] = k === 'night' ? v === 'true' : v;
   }
-  repaint(); (app.querySelector(`[data-dz="${what}"]`) || app.querySelector('[data-dz="tab:cover"]'))?.focus({ preventScroll: true });
-  if (k === 'cover') announce(+v ? 'התמונה נבחרה כתמונת הנושא.' : 'תמונת הנושא הוסרה.');
+  repaint(); if (k === 'kind') document.getElementById('w-kinds').value = Z.d.kinds;
+  (app.querySelector(`[data-dz="${what}"]`) || app.querySelector('[data-dz="tab:cover"]'))?.focus({ preventScroll: true });
+  if (k === 'cover') announce(+v ? 'התמונה נבחרה.' : 'התמונה הוסרה.');
 }
 /* Puts one of the page's photos on top (0 = back to the drawing), and looks for colors that go with it. */
 function setCover(id) {
@@ -2606,7 +2740,35 @@ async function studyCover() {
   const a = document.activeElement, mark = a?.dataset?.dz, at = a?.id; repaint();
   (mark ? app.querySelector(`[data-dz="${mark}"]`) : at ? document.getElementById(at) : null)?.focus({ preventScroll: true });
 }
+/* The checks of page_text() in the database, told next to the field before sending. */
+const CONTACT = /@|https?:|www\.|\.(com|net|org|co|il)([^a-z]|$)|(^|[^0-9])(0|972)([-. ()]{0,2}[0-9]){7}/i;
+async function onPageSave(send) {
+  const Z = st.design, bad = Object.keys(WORDS).find(k => CONTACT.test(Z.d[k])) || (send && !Z.d.about.trim() ? 'about' : '');
+  if (bad) { Z.tab = 'words'; st.msg = ''; render(false); return fail(CONTACT.test(Z.d[bad]) ? DB_ERR.NO_CONTACT : DB_ERR.ABOUT_REQUIRED, 'w-' + bad); }
+  setBusy(true);
+  try {
+    st.profile.look = await api('/api/page', 'PUT', { page: Z.d, send }); st.busy = false; Z.dirty = false;
+    if (send) go('home', 'העמוד נשלח לאישור הצוות.', 'ok');
+    else { st.msg = 'הטיוטה נשמרה. כשהעמוד מוכן, שולחים אותו לאישור.'; st.kind = 'ok'; repaint(); announce(st.msg); }
+  } catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
+async function onPagePhoto(file) {
+  if (!file || st.busy) return; const Z = st.design, had = new Set(st.profile.look.photos.map(x => x.id));
+  setBusy(true);
+  try {
+    st.profile.look = await api('/api/page/photo', 'POST', { data: await shrink(file) }); st.busy = false;
+    setCover(st.profile.look.photos.find(x => !had.has(x.id)).id);
+    st.msg = 'התמונה נוספה לעמוד. לא לשכוח לשמור.'; st.kind = 'ok'; repaint(); announce(st.msg); document.getElementById('mine')?.focus({ preventScroll: true });
+  } catch (e) { if (!lostSession(e)) fail(e.message, 'mine'); }
+}
+async function onPageRemove() {
+  if (!confirm('למחוק את העמוד ואת התמונה? בעלי עסקים לא יראו אותו יותר, ואי אפשר לשחזר.')) return;
+  setBusy(true);
+  try { st.profile.look = await api('/api/page/remove', 'POST', {}); st.busy = false; go('home', 'העמוד נמחק.', 'ok'); }
+  catch (e) { if (!lostSession(e)) fail(e.message, null); }
+}
 async function onDesignSave(send) {
+  if (st.profile.role === 'inv') return onPageSave(send);
   const Z = st.design;
   if (Z.file) { if (Z.tab !== 'cover') Z.tab = 'photos'; return fail('התמונה שנבחרה עוד לא נוספה לעמוד. כותבים מה רואים בה ולוחצים על כפתור ההוספה.', null); }
   setBusy(true);
@@ -2618,7 +2780,7 @@ async function onDesignSave(send) {
 }
 async function onDesignBack() {
   setBusy(true);
-  try { st.profile.look = await api('/api/design/withdraw', 'POST', {}); st.busy = false; openDesign('אפשר להמשיך לערוך. כשמסיימים, שולחים שוב.'); }
+  try { st.profile.look = await api(st.profile.role === 'inv' ? '/api/page/withdraw' : '/api/design/withdraw', 'POST', {}); st.busy = false; openDesign('אפשר להמשיך לערוך. כשמסיימים, שולחים שוב.'); }
   catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 /* Draws the photo again as a JPEG of up to 1200 pixels. That keeps it small and drops what the camera hid in it, such as the location. */
@@ -2654,15 +2816,15 @@ async function onDesignReview(n, approve) {
   if (!approve && !note) return fail(DB_ERR.NOTE_REQUIRED, 'dr-' + n);
   setBusy(true);
   try {
-    await api('/api/team/designs', 'POST', { id: x.id, version: x.version, approve, note: note || null }); st.busy = false;
-    openTeam('pending', approve ? `העמוד של "${x.name}" אושר ומוצג למשקיעים.` : `העמוד של "${x.name}" הוחזר לתיקון.`);
+    const mine = st.team.who === 'page'; await api(mine ? '/api/team/pages' : '/api/team/designs', 'POST', { id: x.id, version: x.version, approve, note: note || null }); st.busy = false;
+    openTeam('pending', approve && mine ? `העמוד של "${x.name}" אושר, ובעלי העסקים המתאימים רואים אותו.` : approve ? `העמוד של "${x.name}" אושר ומוצג למשקיעים.` : `העמוד של "${x.name}" הוחזר לתיקון.`);
   } catch (e) { if (!lostSession(e)) fail(e.message, null); }
 }
 
 /* ---------- Team review ---------- */
 async function openTeam(tab, msg = '', kind = 'ok') {
   st.team.tab = tab; st.team.open = null; st.busy = true; go('team', msg, kind);
-  const path = st.team.who === 'pay' ? '/api/team/payments' : st.team.who === 'year' ? '/api/team/annual-payments' : st.team.who === 'audit' ? '/api/team/audits' : st.team.who === 'design' ? '/api/team/designs' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
+  const path = st.team.who === 'pay' ? '/api/team/payments' : st.team.who === 'year' ? '/api/team/annual-payments' : st.team.who === 'audit' ? '/api/team/audits' : st.team.who === 'design' ? '/api/team/designs' : st.team.who === 'page' ? '/api/team/pages' : `/api/team/${st.team.who === 'inv' ? 'inv' : 'biz'}`;
   try { st.team.list = await api(`${path}?status=${tab}`); st.busy = false; repaint(); }
   catch (e) { st.team.list = []; if (!lostSession(e)) fail(e.message, null); }
 }
@@ -2686,8 +2848,8 @@ const NOTE_POLL = 30000;
 const NOTES = { /* what happened, in the reader's words, and the screen it opens */
   review_ok: [() => st.profile.role === 'inv' ? 'הזהות שלך אומתה. אפשר להביע עניין בעסקים' : 'העסק אומת, והוא מוצג למשקיעים', 'home'],
   review_back: [() => 'הצוות החזיר את הבקשה לתיקון', 'home'],
-  design_ok: [() => 'עיצוב העמוד אושר, והמשקיעים רואים אותו', 'home'],
-  design_back: [() => 'הצוות החזיר את עיצוב העמוד לתיקון', 'design'],
+  design_ok: [() => st.profile.role === 'inv' ? 'העמוד שלך אושר. בעלי עסקים שהבעת בהם עניין רואים אותו' : 'עיצוב העמוד אושר, והמשקיעים רואים אותו', 'home'],
+  design_back: [() => st.profile.role === 'inv' ? 'הצוות החזיר את העמוד שלך לתיקון' : 'הצוות החזיר את עיצוב העמוד לתיקון', 'design'],
   interest: [() => 'משקיע חדש מתעניין בעסק שלך', 'home'],
   matched: [() => 'העסק אישר את ההתאמה, והצ׳אט פתוח', 'chat'],
   declined: [() => 'העסק בחר לא להמשיך', 'home'],
@@ -2801,6 +2963,7 @@ app.addEventListener('click', e => {
   else if (t.id === 'design-send') onDesignSave(true);
   else if (t.id === 'design-save') onDesignSave(false);
   else if (t.id === 'design-back') onDesignBack();
+  else if (t.id === 'page-remove') onPageRemove();
   else if (t.id === 'design-auto') { st.design.d = null; st.design.dirty = true; st.msg = ''; repaint(); app.querySelector('[data-dz="tab:look"]').focus({ preventScroll: true }); }
   else if (t.dataset.photoDel) onPhotoDel(+t.dataset.photoDel);
   else if (t.dataset.designOk) onDesignReview(+t.dataset.designOk, true);
@@ -2860,6 +3023,7 @@ app.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.step === 'chat' && st.chat) pollChat(st.chat); });
 app.addEventListener('change', e => {
   if (e.target.id === 'ph') { st.design.file = e.target.files?.[0] || null; repaint(); document.getElementById('cap')?.focus(); }
+  else if (e.target.id === 'mine') onPagePhoto(e.target.files?.[0]);
   else if (e.target.id === 'r-file') onReportFile(e.target);
   else if (e.target.type === 'file') onFile(e.target);
   /* The closure arrangement's text is needed only for "another arrangement". */
@@ -2868,6 +3032,8 @@ app.addEventListener('change', e => {
 app.addEventListener('input', e => {
   if (!e.target.matches('input,select,textarea')) return;
   if (/^at-[xy]$/.test(e.target.id)) { const c = st.design.d.cover; c[e.target.id.slice(3)] = +e.target.value; st.design.dirty = true; for (const i of app.querySelectorAll('.dz .cover, .frames img')) i.style.objectPosition = spot(c); return; }
+  if (e.target.id.startsWith('w-')) { const Z = st.design; Z.d[e.target.id.slice(2)] = e.target.value; Z.dirty = true; app.querySelector('.dz .says').innerHTML = says(Z.d, true);
+    if (e.target.id === 'w-kinds') for (const b of app.querySelectorAll('[data-dz^="kind:"]')) b.setAttribute('aria-pressed', kindsOf(Z.d.kinds).includes(b.dataset.dz.slice(5))); }
   paintScene();
   e.target.removeAttribute('aria-invalid');
   document.getElementById(e.target.id + '-e')?.remove();

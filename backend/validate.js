@@ -252,23 +252,41 @@ function design(b) {
   if (d === null) return { design: null, send };
   if (!d || typeof d !== 'object' || !DESIGN.color.includes(d.color) || !DESIGN.sign.includes(d.sign) || typeof d.night !== 'boolean'
     || !Array.isArray(d.deco) || d.deco.some(x => !DESIGN.deco.includes(x)) || new Set(d.deco).size !== d.deco.length) throw new Bad(400, 'BAD_DESIGN');
-  const out = { color: d.color, sign: d.sign, night: d.night, deco: d.deco }, c = d.cover;
-  if (c != null) { // one of the page's photos, and which part of it to keep in view; the database checks whose photo it is
-    const at = n => Number.isInteger(n) && n >= 0 && n <= 100;
-    if (typeof c !== 'object' || !Number.isSafeInteger(c.id) || c.id < 1 || c.id > 999999999999999 || !at(c.x) || !at(c.y)) throw new Bad(400, 'BAD_DESIGN');
-    out.cover = { id: c.id, x: c.x, y: c.y };
+  return { design: { color: d.color, sign: d.sign, night: d.night, deco: d.deco, ...cover(d.cover) }, send };
+}
+function cover(c) { // one of the page's photos, and which part of it to keep in view; the database checks whose photo it is
+  if (c == null) return {};
+  const at = n => Number.isInteger(n) && n >= 0 && n <= 100;
+  if (typeof c !== 'object' || !Number.isSafeInteger(c.id) || c.id < 1 || c.id > 999999999999999 || !at(c.x) || !at(c.y)) throw new Bad(400, 'BAD_DESIGN');
+  return { cover: { id: c.id, x: c.x, y: c.y } };
+}
+
+// The investor's own page: a picture and colors from fixed lists, and four short texts without contact details.
+const SCENES = ['bridge', 'roofs', 'hills', 'market', 'cafe', 'books'], ICONS = ['person', 'coffee', 'book', 'leaf', 'music', 'paint', 'bike', 'paw'], WORDS = ['about', 'why', 'kinds', 'ask'], MAX_WORDS = 300; // same limit as page_text()
+const CONTACT = /@|https?:|www\.|\.(com|net|org|co|il)([^a-z]|$)|(^|[^0-9])(0|972)([-. ()]{0,2}[0-9]){7}/i;
+function page(b) {
+  const d = obj(b).page, send = b.send === true;
+  if (!d || typeof d !== 'object' || !DESIGN.color.includes(d.color) || !DESIGN.sign.includes(d.sign) || !SCENES.includes(d.scene) || !ICONS.includes(d.icon) || typeof d.night !== 'boolean') throw new Bad(400, 'BAD_DESIGN');
+  const words = {};
+  for (const k of WORDS) {
+    words[k] = text(d[k], k, { required: false, max: MAX_WORDS }) || '';
+    if (CONTACT.test(words[k])) throw new Bad(400, 'NO_CONTACT');
   }
-  return { design: out, send };
+  if (send && !words.about) throw new Bad(400, 'ABOUT_REQUIRED');
+  return { page: { color: d.color, sign: d.sign, scene: d.scene, icon: d.icon, night: d.night, ...words, ...cover(d.cover) }, send };
 }
 
 const MAX_PHOTO = 700 * 1024; // same limit as business_photos.size_bytes
 function photo(b) {
-  const caption = text(obj(b).caption, 'caption', { max: 40 });
+  return { caption: text(obj(b).caption, 'caption', { max: 40 }), ...jpeg(b) };
+}
+function jpeg(b) {
+  obj(b);
   if (typeof b.data !== 'string' || !b.data || b.data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.data)) throw new Bad(400, 'BAD_FILE');
   const bytes = Buffer.from(b.data, 'base64');
   if (bytes.length > MAX_PHOTO) throw new Bad(413, 'TOO_BIG');
   if (!bytes.subarray(0, 3).equals(MAGIC['image/jpeg'][0])) throw new Bad(400, 'BAD_TYPE');
-  return { caption, data: b.data };
+  return { data: b.data };
 }
 
 function designReview(b) {
@@ -289,4 +307,4 @@ function designStatus(s) {
 module.exports = { Bad, MAX_FILE, SECTORS, ilIdValid, businessRow, investorRow, kyc, documentBody, swipe, review, answer, message, after,
   terms, contractFields, signBody, checkoutRef, outcome, payStatus, release,
   report, reportYear, releaseAnnual, auditStatus, audit,
-  design, photo, designReview, designStatus, upto };
+  design, page, photo, jpeg, designReview, designStatus, upto };
